@@ -72,7 +72,7 @@ test.describe("account lifecycle", () => {
     expect((await page.request.get("/api/export")).status()).toBe(401);
 
     await login(page, email);
-    await expect(page.getByRole("heading", { level: 1, name: /hoy|today/i })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: /^(hoy|today),/i })).toBeVisible();
 
     await page.goto("/settings");
     await page.getByLabel(/escribí tu email|type your email/i).fill("wrong@e2e.local");

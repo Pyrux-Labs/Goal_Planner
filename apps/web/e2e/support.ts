@@ -56,5 +56,14 @@ export async function completeOnboarding(page: Page, username: string): Promise<
   await expect(page).toHaveURL(/\/onboarding$/);
   await page.getByLabel(/usuario|username/i).fill(username);
   await page.getByRole("button", { name: /empezar|get started/i }).click();
-  await expect(page.getByRole("heading", { level: 1, name: /hoy|today/i })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: /^(hoy|today),/i })).toBeVisible();
+}
+
+/** A fresh, onboarded user signed in on `page`. */
+export async function signedInUser(page: Page, tag: string): Promise<string> {
+  const email = uniqueEmail(tag);
+  await createUser(email);
+  await login(page, email);
+  await completeOnboarding(page, `${tag.slice(0, 6)}${String(Date.now()).slice(-7)}${String(Math.floor(Math.random() * 100))}`);
+  return email;
 }

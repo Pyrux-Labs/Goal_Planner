@@ -391,3 +391,13 @@ export function parseQuickAdd(input: string, ctx: QuickAddContext): QuickAddDraf
     rrule,
   };
 }
+
+/** Same as parseQuickAdd with plain strings in and out (for the client sheet). */
+export function quickAddDraft(
+  input: string,
+  locale: QuickAddLocale,
+  today: string,
+): { title: string; kind: QuickAddDraft["kind"]; date: string; time: string | null; durationMinutes: number; rrule: string | null } {
+  const d = parseQuickAdd(input, { locale, today: Temporal.PlainDate.from(today) });
+  return { ...d, date: d.date.toString(), time: d.time ? d.time.toString().slice(0, 5) : null };
+}

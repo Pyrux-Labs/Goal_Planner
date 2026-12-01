@@ -1,6 +1,6 @@
 # Handoff — Goal Planner v2
 
-_Last updated: 2026-12-01 (F3 merged, F4 in progress on `v2/f4-core`)._
+_Last updated: 2026-12-01 (F3 merged, F4 in PR)._
 
 ## Done
 - **F0**:
@@ -29,10 +29,8 @@ _Last updated: 2026-12-01 (F3 merged, F4 in progress on `v2/f4-core`)._
   2. Staging Auth: email templates from `supabase/templates`, site URL `https://staging.goalplanner.com.ar`, redirect `…/auth/callback`, min password 8 + letters_digits, confirmations on. With `supabase login`: `supabase config push --project-ref fzyswfbbdblgkktugpea`.
   3. ~~Migration `20261201150000_account_storage.sql`~~ already pushed to the staging DB.
 
-## Next step: F4 (goals, tasks, habits, events), see docs/PLAN-v2.md
-1. Server Actions calling the domain functions (`create_item`, `update_item` with scope, `delete_item`, `set_entry`) with the Zod schemas in `@gp/core`.
-2. Recurrence presets UI + quick-add parser `packages/core/quick-add` (chrono-node, es/en, 100+ phrase table).
-3. Today view fed by `items_in_range` + `expandSeries`; empty/error/loading states.
+## Next step: F5 (calendar), see docs/PLAN-v2.md
+- F4 is in a PR on `v2/f4-core` (merge when CI is green). Then: month/week views reusing `getAgenda` (lib/agenda.ts) + `buildAgenda`, drag to move with scope, keyboard grid, prefetch of the next range, toast with rollback.
 
 ## Resume
 ```bash

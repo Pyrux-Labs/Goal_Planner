@@ -12,6 +12,10 @@ export type ErrorKey =
   | "oauth"
   | "confirm_mismatch"
   | "upload"
+  | "invalid"
+  | "not_found"
+  | "superseded"
+  | "nothing_left"
   | "unknown";
 
 /** Maps Supabase Auth error codes to user-facing message keys. */
@@ -58,6 +62,10 @@ const KEYS: readonly ErrorKey[] = [
   "oauth",
   "confirm_mismatch",
   "upload",
+  "invalid",
+  "not_found",
+  "superseded",
+  "nothing_left",
   "unknown",
 ];
 

@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { SessionWatcher } from "@/components/account/session-watcher";
+import { NavLinks, type NavItem } from "@/components/nav-links";
 import { serverEnv } from "@/lib/env";
 import { getViewer } from "@/lib/profile";
 
@@ -11,6 +11,11 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   if (!viewer.profile.username) redirect("/onboarding");
   const t = await getTranslations("nav");
   const ts = await getTranslations("shell");
+  const items: NavItem[] = [
+    { href: "/", label: t("today"), icon: "M4 7h14M4 7v10a1 1 0 001 1h12a1 1 0 001-1V7M4 7l1-3h12l1 3M9 12h4" },
+    { href: "/goals", label: t("goals"), icon: "M11 3a8 8 0 108 8M11 7a4 4 0 104 4M11 11l7-7" },
+    { href: "/settings", label: t("settings"), icon: "M11 14a3 3 0 100-6 3 3 0 000 6zM4 11h1.5M16.5 11H18M11 4v1.5M11 16.5V18M6 6l1 1M15 15l1 1M6 16l1-1M15 7l1-1" },
+  ];
 
   return (
     <>
@@ -22,16 +27,17 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       </a>
       <header className="mx-auto flex max-w-xl items-center justify-between px-4 pt-4">
         <span className="text-sm font-semibold text-gold">Goal Planner</span>
-        <nav aria-label={t("main")} className="flex gap-1 text-sm">
-          <Link href="/" className="rounded-lg px-3 py-2 text-muted hover:bg-raised hover:text-text">
-            {t("today")}
-          </Link>
-          <Link href="/settings" className="rounded-lg px-3 py-2 text-muted hover:bg-raised hover:text-text">
-            {t("settings")}
-          </Link>
+        <nav aria-label={t("main")} className="hidden gap-1 text-sm sm:flex">
+          <NavLinks items={items} variant="top" />
         </nav>
       </header>
       {children}
+      <nav
+        aria-label={t("main")}
+        className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-3 border-t border-line bg-bg px-2 pt-1.5 pb-[max(env(safe-area-inset-bottom),12px)] sm:hidden"
+      >
+        <NavLinks items={items} variant="tabs" />
+      </nav>
       <SessionWatcher supabaseUrl={serverEnv.supabaseUrl} supabaseKey={serverEnv.supabaseKey} />
     </>
   );
