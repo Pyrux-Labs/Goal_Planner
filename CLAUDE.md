@@ -60,6 +60,7 @@ Vercel project root directory is `apps/web`. Local DB passwords for the cloud pr
 - A whole pgTAP file runs in one transaction: action ids come from `private.begin_action`, not `txid_current()`, so undo works there too.
 - Auth uses 6-digit codes, not links (`supabase/templates`). Local emails land in Mailpit (http://127.0.0.1:54624); e2e reads them through its API. `apps/web/.env.local` (gitignored) holds the local Supabase URL/keys.
 - Day data: `lib/agenda.ts` (fetch, paginated) → `lib/agenda-build.ts` (pure, tested). Item form ⇄ payloads and scope rules live in `lib/item-form.ts` (pure). The quick-add parser is imported only through `@gp/core/quick-add`, dynamically, to keep chrono out of the main bundle.
+- Next 16 keeps the previous route mounted but hidden (`<Activity>`): in e2e filter locators with `:visible` / `filter({ visible: true })` after client navigations. Week grid placement classes (`row-start-*`…) are safelisted with `@source inline` in globals.css.
 - Goal colors are palette names (`lib/goal-colors.ts`), never hex; no inline `style`.
 - PostgREST caps responses at 1000 rows: paginate (`.range`) anything that can grow (see `app/api/export`).
 - `supabase test db` needs `pnpm db:reset` first after editing a migration (it does not re-apply them).

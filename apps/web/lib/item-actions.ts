@@ -5,7 +5,7 @@ import type { Route } from "next";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { ErrorKey, FormState } from "@/lib/auth-errors";
-import { createPayload, parseItemForm, updatePlan, type Scope } from "@/lib/item-form";
+import { createPayload, movePlan, parseItemForm, updatePlan, type Scope } from "@/lib/item-form";
 import { getViewer } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
 
@@ -133,6 +133,38 @@ export async function logValue(itemId: string, occurrence: string, value: number
     value === null
       ? await supabase.rpc("set_entry", { p_item_id: itemId, p_occurrence: occurrence, p_status: "undone" })
       : await supabase.rpc("log_value", { p_item_id: itemId, p_occurrence: occurrence, p_value: value });
+  if (error) return { ok: false, error: errorKey(error.code) };
+  revalidatePath("/", "layout");
+  const actionId = actionIdOf(data);
+  return actionId === undefined ? { ok: true } : { ok: true, actionId };
+}
+
+export interface MoveInput {
+  itemId: string;
+  occurrence: string;
+  date: string;
+  /** "HH:mm"; undefined keeps the time (month view). */
+  time?: string;
+  scope: Scope;
+}
+
+/** Drag and drop (or Alt+arrows) in the calendar. */
+export async function moveOccurrence(input: MoveInput): Promise<ActionResult> {
+  await getViewer();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date) || (input.time !== undefined && !/^([01]\d|2[0-3]):[0-5]\d$/.test(input.time))) {
+    return { ok: false, error: "invalid" };
+  }
+  const supabase = await createClient();
+  const { data: old } = await supabase.from("items").select("*").eq("id", input.itemId).maybeSingle();
+  if (!old) return { ok: false, error: "not_found" };
+  const plan = movePlan(old, input.occurrence, input.date, input.time, input.scope);
+  if (!plan.ok) return { ok: false, error: plan.error };
+  const { data, error } = await supabase.rpc("update_item", {
+    p_id: input.itemId,
+    p_patch: plan.patch,
+    p_scope: plan.scope,
+    ...(plan.occurrence === null ? {} : { p_occurrence: plan.occurrence }),
+  });
   if (error) return { ok: false, error: errorKey(error.code) };
   revalidatePath("/", "layout");
   const actionId = actionIdOf(data);

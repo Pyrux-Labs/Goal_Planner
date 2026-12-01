@@ -37,7 +37,7 @@ export async function WeekStrip({ days, selected, today }: WeekStripProps) {
 
   return (
     <nav aria-label={t("week")} className="flex items-center gap-1">
-      <Link href={dayHref(prev)} aria-label={t("prevWeek")} className={arrow}>
+      <Link prefetch href={dayHref(prev)} aria-label={t("prevWeek")} className={arrow}>
         <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
           <path d="M12.5 4L6.5 10l6 6" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" />
         </svg>
@@ -67,7 +67,7 @@ export async function WeekStrip({ days, selected, today }: WeekStripProps) {
           );
         })}
       </ol>
-      <Link href={dayHref(next)} aria-label={t("nextWeek")} className={arrow}>
+      <Link prefetch href={dayHref(next)} aria-label={t("nextWeek")} className={arrow}>
         <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
           <path d="M7.5 4l6 6-6 6" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" />
         </svg>

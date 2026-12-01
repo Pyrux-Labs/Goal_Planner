@@ -1,6 +1,6 @@
 import type { ItemRow } from "@gp/db";
 import { describe, expect, it } from "vitest";
-import { createPayload, parseItemForm, updatePlan, type ItemFormValues } from "./item-form";
+import { createPayload, movePlan, parseItemForm, updatePlan, type ItemFormValues } from "./item-form";
 
 const BA = "America/Argentina/Buenos_Aires";
 
@@ -88,5 +88,32 @@ describe("updatePlan", () => {
     const single = { ...series, rrule: null } as ItemRow;
     const plan = updatePlan(values({ kind: "task", title: "x", date: "2026-12-02" }), single, "this", "2026-11-16");
     expect(plan.ok && plan.scope).toBe("all");
+  });
+});
+
+describe("movePlan", () => {
+  const gym = { ...series, title: "Gym", dtstart: "2026-11-02T19:00:00", rrule: "FREQ=WEEKLY;BYDAY=MO,WE,FR" } as ItemRow;
+
+  it("moves one occurrence, keeping its time", () => {
+    expect(movePlan(gym, "2026-12-07", "2026-12-08", undefined, "this")).toEqual({
+      ok: true, scope: "this", occurrence: "2026-12-07", patch: { dtstart: "2026-12-08T19:00:00" },
+    });
+  });
+
+  it("shifts the whole series and its weekdays under 'all'", () => {
+    const plan = movePlan(gym, "2026-12-07", "2026-12-08", "07:30", "all");
+    expect(plan.ok && plan.patch).toEqual({ dtstart: "2026-11-03T07:30:00", all_day: false, rrule: "FREQ=WEEKLY;BYDAY=TU,TH,SA" });
+  });
+
+  it("starts a new series with the COUNT left under 'following'", () => {
+    const plan = movePlan(series, "2026-11-30", "2026-12-01", undefined, "following");
+    expect(plan.ok && plan.patch).toMatchObject({ dtstart: "2026-12-01T09:00:00", rrule: "FREQ=WEEKLY;COUNT=7" });
+  });
+
+  it("moves single items whatever the scope", () => {
+    const single = { ...series, rrule: null } as ItemRow;
+    const plan = movePlan(single, "2026-11-16", "2026-11-20", "11:00", "this");
+    expect(plan.ok && plan.scope).toBe("all");
+    expect(plan.ok && plan.patch.dtstart).toBe("2026-11-20T11:00:00");
   });
 });

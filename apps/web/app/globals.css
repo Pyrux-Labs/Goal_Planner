@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Week grid placement (computed at runtime, so listed here for the scanner). */
+@source inline("row-start-{1..97} row-span-{1..96} col-start-{1..12} col-span-{3,4,6,12}");
+
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /*

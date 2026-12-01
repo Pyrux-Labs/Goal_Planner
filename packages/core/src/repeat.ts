@@ -58,3 +58,23 @@ export function fromRrule(rrule: string | null): Repeat {
   if (freq === "YEARLY") return { kind: "yearly", interval, count };
   return { kind: "custom", rrule };
 }
+
+/**
+ * Moves the weekdays of a BYDAY rule by `days` (a series dragged from Monday
+ * to Tuesday keeps repeating on Tuesdays). Other rules come back unchanged.
+ */
+export function shiftByDay(rrule: string | null, days: number): string | null {
+  if (rrule === null || days % 7 === 0) return rrule;
+  return rrule.replace(/BYDAY=([A-Z0-9,+-]+)/, (_match, list: string) => {
+    const shifted = list.split(",").map((token) => {
+      const m = /^([+-]?\d*)([A-Z]{2})$/.exec(token);
+      const day = m?.[2] as Weekday | undefined;
+      if (!m || day === undefined || !WEEKDAYS.includes(day)) return token;
+      const index = (((WEEKDAYS.indexOf(day) + days) % 7) + 7) % 7;
+      return `${m[1] ?? ""}${WEEKDAYS[index] ?? day}`;
+    });
+    const plain = shifted.every((t) => (WEEKDAYS as readonly string[]).includes(t));
+    const ordered = plain ? WEEKDAYS.filter((d) => shifted.includes(d)) : shifted;
+    return `BYDAY=${ordered.join(",")}`;
+  });
+}

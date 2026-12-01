@@ -5,6 +5,7 @@ import {
   rruleFrom,
   schemas,
   seriesEnd,
+  shiftByDay,
   toRrule,
   type Repeat,
   type Weekday,
@@ -221,6 +222,61 @@ export function updatePlan(v: ItemFormValues, old: ItemRow, scope: Scope, occurr
       unit: v.unit,
       daily_target: v.dailyTarget,
       target_op: v.targetOp,
+    },
+  };
+}
+
+/**
+ * Patch for dragging an occurrence to `date` (and `time`, undefined = keep
+ * it). "all" shifts the series start and its weekdays by the same number of
+ * days; "following" starts a new series there with the repetitions left.
+ */
+export function movePlan(
+  old: ItemRow,
+  occurrence: string,
+  date: string,
+  time: string | null | undefined,
+  scope: Scope,
+): UpdatePlan {
+  const start = Temporal.PlainDateTime.from(old.dtstart);
+  const keptTime = old.all_day ? null : start.toPlainTime().toString().slice(0, 5);
+  const newTime = time === undefined ? keptTime : time;
+  const allDay = newTime === null;
+  const delta = parseDate(occurrence).until(parseDate(date)).days;
+  const effective: Scope = old.rrule === null ? "all" : scope;
+
+  if (effective === "this") {
+    return { ok: true, scope: "this", occurrence, patch: { dtstart: localStart(date, newTime) } };
+  }
+
+  const series = {
+    id: old.id,
+    allDay: old.all_day,
+    dtstart: old.dtstart,
+    tzid: old.tzid,
+    durationMinutes: old.duration_minutes,
+    rrule: old.rrule,
+  };
+  let rrule = old.rrule;
+  let dtstart: string;
+  if (effective === "all") {
+    dtstart = localStart(start.toPlainDate().add({ days: delta }).toString(), newTime);
+  } else {
+    rrule = rruleFrom(series, parseDate(occurrence));
+    if (rrule === null) return { ok: false, error: "nothing_left" };
+    dtstart = localStart(date, newTime);
+  }
+  rrule = shiftByDay(rrule, delta);
+
+  return {
+    ok: true,
+    scope: effective,
+    occurrence: effective === "all" ? null : occurrence,
+    patch: {
+      dtstart,
+      all_day: allDay,
+      ...(rrule === null ? {} : { rrule }),
+      ...countEnd(dtstart, allDay, old.tzid, old.duration_minutes, rrule),
     },
   };
 }
