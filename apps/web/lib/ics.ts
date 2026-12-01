@@ -64,8 +64,10 @@ export function buildIcs(items: readonly IcsItem[], exceptions: readonly IcsExce
       summary: item.title,
       description: item.notes,
       location: item.location,
-      start: new Date(start.epochMilliseconds),
-      end: new Date(start.add({ minutes: item.duration_minutes }).epochMilliseconds),
+      // Temporal values, not Date: a Date is formatted in the machine's zone
+      // under the item's TZID (3 h off on a UTC server for Argentina).
+      start,
+      end: start.add({ minutes: item.duration_minutes }),
       timezone: item.tzid,
       repeating: rule(
         item.rrule,

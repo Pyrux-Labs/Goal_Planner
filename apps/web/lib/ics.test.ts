@@ -11,8 +11,10 @@ describe("buildIcs", () => {
     );
     expect(ics).toContain("SUMMARY:Gym");
     expect(ics).toContain("RRULE:FREQ=WEEKLY;BYDAY=MO,WE,FR");
-    expect(ics).toMatch(/DTSTART(;TZID=America\/Argentina\/Buenos_Aires:20260105T190000|:20260105T220000Z)/);
-    expect(ics).toMatch(/EXDATE.*20260107T(190000|220000Z)/);
+    // Same wall time whatever the server zone is (CI and Vercel run in UTC).
+    expect(ics).toContain("DTSTART;TZID=America/Argentina/Buenos_Aires:20260105T190000");
+    expect(ics).toContain("DTEND;TZID=America/Argentina/Buenos_Aires:20260105T200000");
+    expect(ics).toContain("EXDATE;TZID=America/Argentina/Buenos_Aires:20260107T190000");
   });
 
   it("exports all-day items as dates", () => {

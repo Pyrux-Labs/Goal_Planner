@@ -30,7 +30,8 @@ test.describe("guards", () => {
 
   test("wrong password shows an error without saying which part failed", async ({ page }) => {
     await login(page, uniqueEmail("nobody"), "wrongpass1");
-    await expect(page.getByRole("alert")).toBeVisible();
+    // By text: Next's route announcer is also role="alert".
+    await expect(page.getByText(/no coinciden|don't match/i)).toBeVisible();
     await expect(page).toHaveURL(/\/login/);
   });
 });
@@ -83,7 +84,7 @@ test.describe("account lifecycle", () => {
     await expect(page).toHaveURL(/\/login$/);
 
     await login(page, email);
-    await expect(page.getByRole("alert")).toBeVisible();
+    await expect(page.getByText(/no coinciden|don't match/i)).toBeVisible();
   });
 
   test("an expired session goes back to login, never to an empty page", async ({ page, context }) => {
