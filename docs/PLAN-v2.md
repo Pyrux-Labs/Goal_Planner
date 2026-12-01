@@ -19,7 +19,13 @@
 - Swipe entre días en Hoy (motion). Atajos N / T / ⌘K, Esc nativo de los dialogs. Prefetch del rango vecino.
 - Tests: unit (layout de mes y carriles, movePlan, shiftByDay) y e2e (grilla por teclado + axe, drag a otro día y hora, Alt+flechas, recurrente con "solo este", atajos, swipe).
 - **Lighthouse en el PR queda para F12** (no hay Lighthouse CI todavía). |
-| F6–F12 | Pendiente | |
+| F6 | En PR | `/stats`:
+- Un solo cálculo, `periodStats` en `@gp/core`: cumplimiento sobre lo vencido (un hoy pendiente nunca cuenta en contra), por día de la semana con mejor día, serie diaria y por ítem con rachas que cruzan el mes (historia de 90 días). Goals usa el mismo cálculo.
+- Gráfico SVG de hábitos medibles con la meta.
+- Anual: heatmap de 12 meses y tendencia por mes, detrás de `has_entitlement('annual_stats')` consultado en el server (con `paywall_enabled=false` queda abierto).
+- Las agregaciones corren en TS sobre `items_in_range`, no en SQL, así que no hay EXPLAIN nuevo: el costo es el de la agenda, ya paginada.
+- Tests: unit con un dataset fijo; e2e de tildar → stats del mes con racha y axe. |
+| F7–F12 | Pendiente | |
 
 ## Contexto
 

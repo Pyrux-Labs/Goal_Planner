@@ -1,6 +1,6 @@
 # Handoff — Goal Planner v2
 
-_Last updated: 2026-12-01 (F5 merged, F6 next)._
+_Last updated: 2026-12-01 (F6 in PR)._
 
 ## Done
 - **F0**:
@@ -29,8 +29,8 @@ _Last updated: 2026-12-01 (F5 merged, F6 next)._
   2. Staging Auth: email templates from `supabase/templates`, site URL `https://staging.goalplanner.com.ar`, redirect `…/auth/callback`, min password 8 + letters_digits, confirmations on. With `supabase login`: `supabase config push --project-ref fzyswfbbdblgkktugpea`.
   3. ~~Migration `20261201150000_account_storage.sql`~~ already pushed to the staging DB.
 
-## Next step: F6 (stats), see docs/PLAN-v2.md
-- F5 merged (PR #37). F6: monthly stats in `@gp/core` (one calculation for every page), annual behind `entitlement('annual_stats')` checked on the server.
+## Next step: F7 (reminders, push, PWA, offline, .ics), see docs/PLAN-v2.md
+- F6 is in a PR on `v2/f6-stats`.
 
 ## Resume
 ```bash

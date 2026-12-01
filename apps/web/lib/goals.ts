@@ -1,8 +1,9 @@
 import "server-only";
-import { parseDate, todayIn } from "@gp/core";
+import { parseDate, periodStats, todayIn } from "@gp/core";
 import type { GoalRow } from "@gp/db";
 import { getAgenda } from "@/lib/agenda";
-import { completionProgress, metricProgress, type GoalProgress } from "@/lib/goal-progress";
+import { metricProgress, type GoalProgress } from "@/lib/goal-progress";
+import { toOccurrences } from "@/lib/stat-occurrences";
 import { createClient } from "@/lib/supabase/server";
 
 export interface GoalSummary {
@@ -81,8 +82,15 @@ export async function goalSummaries(userId: string, timeZone: string, onlyId?: s
         },
       };
     }
-    const inRange = days.filter((d) => d.date >= goal.start_date && d.date <= goal.end_date);
-    const { done, expected } = completionProgress(inRange, goal.id);
+    // Same calculation as the stats page: only what was due so far counts.
+    const stats = periodStats({
+      occurrences: toOccurrences(days, (id) => id === goal.id),
+      from: parseDate(goal.start_date),
+      to: parseDate(goal.end_date),
+      today,
+    });
+    const done = stats.completed;
+    const expected = stats.due;
     return {
       goal,
       unit: null,
