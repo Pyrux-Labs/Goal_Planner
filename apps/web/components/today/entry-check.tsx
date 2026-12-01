@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useOptimistic, useState, useTransition } from "react";
 import { Toast } from "@/components/ui/toast";
 import { setEntry } from "@/lib/item-actions";
+import { enqueue, isNetworkError } from "@/lib/offline-queue";
 
 interface EntryCheckProps {
   itemId: string;
@@ -19,17 +20,35 @@ interface EntryCheckProps {
  */
 export function EntryCheck({ itemId, occurrence, title, done }: EntryCheckProps) {
   const t = useTranslations("today");
-  const [checked, setChecked] = useOptimistic(done);
+  // Offline changes stay here until the queue syncs and the server props catch up.
+  const [local, setLocal] = useState<boolean | null>(null);
+  const [checked, setChecked] = useOptimistic(local ?? done);
   const [, startTransition] = useTransition();
-  const [failed, setFailed] = useState(false);
+  const [toast, setToast] = useState<"failed" | "offline" | null>(null);
+
+  async function queue(next: boolean) {
+    setLocal(next);
+    await enqueue({ kind: "entry", itemId, occurrence, done: next });
+    setToast("offline");
+  }
 
   function toggle() {
     const next = !checked;
-    setFailed(false);
+    setToast(null);
+    if (!navigator.onLine) {
+      void queue(next);
+      return;
+    }
     startTransition(async () => {
       setChecked(next);
-      const result = await setEntry(itemId, occurrence, next);
-      if (!result.ok) setFailed(true);
+      try {
+        const result = await setEntry(itemId, occurrence, next);
+        if (result.ok) setLocal(null);
+        else setToast("failed");
+      } catch (error) {
+        if (isNetworkError(error)) await queue(next);
+        else setToast("failed");
+      }
     });
   }
 
@@ -56,9 +75,9 @@ export function EntryCheck({ itemId, occurrence, title, done }: EntryCheckProps)
         </span>
       </button>
       <Toast
-        message={failed ? t("saveFailed") : null}
+        message={toast === "failed" ? t("saveFailed") : toast === "offline" ? t("savedOffline") : null}
         onClose={() => {
-          setFailed(false);
+          setToast(null);
         }}
       />
     </>

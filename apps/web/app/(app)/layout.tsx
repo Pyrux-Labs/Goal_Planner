@@ -4,6 +4,7 @@ import { Suspense, type ReactNode } from "react";
 import { todayIn } from "@gp/core";
 import { SessionWatcher } from "@/components/account/session-watcher";
 import { NavLinks, type NavItem } from "@/components/nav-links";
+import { OfflineSync } from "@/components/offline-sync";
 import { Shortcuts } from "@/components/shortcuts";
 import { serverEnv } from "@/lib/env";
 import { getViewer } from "@/lib/profile";
@@ -13,6 +14,9 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   if (!viewer.profile.username) redirect("/onboarding");
   const t = await getTranslations("nav");
   const ts = await getTranslations("shell");
+  const today = todayIn(viewer.profile.timezone);
+  // The next two weeks open offline (the service worker caches these pages).
+  const warmUrls = ["/", ...Array.from({ length: 14 }, (_, i) => `/?d=${today.add({ days: i }).toString()}`)];
   const items: NavItem[] = [
     { href: "/", label: t("today"), icon: "M4 7h14M4 7v10a1 1 0 001 1h12a1 1 0 001-1V7M4 7l1-3h12l1 3M9 12h4" },
     { href: "/calendar", label: t("calendar"), icon: "M4 6h14v12H4zM4 10h14M8 3v4M14 3v4" },
@@ -43,8 +47,9 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         <NavLinks items={items} variant="tabs" />
       </nav>
       <Suspense fallback={null}>
-        <Shortcuts today={todayIn(viewer.profile.timezone).toString()} />
+        <Shortcuts today={today.toString()} />
       </Suspense>
+      <OfflineSync today={today.toString()} warmUrls={warmUrls} />
       <SessionWatcher supabaseUrl={serverEnv.supabaseUrl} supabaseKey={serverEnv.supabaseKey} />
     </>
   );

@@ -1,6 +1,6 @@
 # Handoff — Goal Planner v2
 
-_Last updated: 2026-12-01 (F6 merged, F7 next)._
+_Last updated: 2026-12-01 (F7 in PR)._
 
 ## Done
 - **F0**:
@@ -29,12 +29,12 @@ _Last updated: 2026-12-01 (F6 merged, F7 next)._
   2. Staging Auth: email templates from `supabase/templates`, site URL `https://staging.goalplanner.com.ar`, redirect `…/auth/callback`, min password 8 + letters_digits, confirmations on. With `supabase login`: `supabase config push --project-ref fzyswfbbdblgkktugpea`.
   3. ~~Migration `20261201150000_account_storage.sql`~~ already pushed to the staging DB.
 
-## Next step: F7 (reminders, push, PWA, offline, .ics), see docs/PLAN-v2.md
-- F6 merged (PR #38).
+## Next step: F8 (REST API, MCP, AI connections), see docs/PLAN-v2.md
+- F7 is in a PR on `v2/f7-reminders`.
 
 ## Resume
 ```bash
-cd ~/Proyectos/Goal_Planner && git checkout main && git pull && git checkout v2/f7-reminders
+cd ~/Proyectos/Goal_Planner && git checkout main && git pull && git checkout v2/f8-api-mcp
 pnpm install
 pnpm db:start && pnpm db:reset   # local Supabase + seed on ports 546xx (tanda uses 543xx/544xx)
 pnpm check && pnpm db:test
@@ -49,4 +49,12 @@ cd apps/web && pnpm e2e --project desktop-ar --project pixel-auckland
   - Resend.
   - Sentry DSN and auth token.
   - Mercado Pago / Polar sandbox.
+- F7 on staging (Vercel Preview env + staging DB):
+  - `SUPABASE_SECRET_KEY` (staging secret key);
+  - `NEXT_PUBLIC_VAPID_PUBLIC_KEY` + `VAPID_PRIVATE_KEY` (generate with `node -e 'console.log(require("web-push").generateVAPIDKeys())'` from `apps/web`);
+  - `CRON_SECRET` (`openssl rand -hex 32`).
+  - Then in the staging DB:
+    - `insert into app_config (key, value) values ('reminders_job_url', '"https://staging.goalplanner.com.ar/api/jobs/reminders"')`
+    - `select vault.create_secret('<CRON_SECRET>', 'reminders_job_secret')`
+  - Then test real push: Android Chrome and iOS (installed PWA) → Settings → Reminders → "Send a test".
 - Before the F11 cutover: pause `tanda` (or go Pro) to create the prod Supabase project.

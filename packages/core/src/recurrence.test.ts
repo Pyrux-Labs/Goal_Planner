@@ -170,3 +170,17 @@ describe("seriesEnd / rruleFrom", () => {
     expect(Temporal.Now.timeZoneId()).toBeTypeOf("string");
   });
 });
+
+describe("DST gaps", () => {
+  it("keeps an occurrence whose local time doesn't exist, shifted forward (RFC 5545 §3.3.5)", () => {
+    const occ = expandSeries(
+      { id: "s", allDay: false, dtstart: "2027-03-27T02:30", tzid: "Europe/Madrid", durationMinutes: 60, rrule: "FREQ=DAILY" },
+      { from: parseDate("2027-03-27"), to: parseDate("2027-03-29"), timeZone: "Europe/Madrid" },
+    );
+    expect(occ.map((o) => `${o.occurrenceDate.toString()} ${o.start.toPlainTime().toString()}`)).toEqual([
+      "2027-03-27 02:30:00",
+      "2027-03-28 03:30:00",
+      "2027-03-29 02:30:00",
+    ]);
+  });
+});

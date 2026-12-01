@@ -55,11 +55,21 @@ function startOf(series: Pick<Series, "allDay" | "tzid" | "dtstart">): Temporal.
   return parseLocalDateTime(series.dtstart).toZonedDateTime(seriesZone(series));
 }
 
+/**
+ * Rules expand in wall-clock (floating) time and only then get the series
+ * zone: a local time skipped by DST (02:30 on spring-forward day) becomes
+ * 03:30 instead of vanishing, as RFC 5545 §3.3.5 asks. A UTC `UNTIL` is
+ * read as wall time, which can shift the last day by the zone offset.
+ */
+const wall = (z: Temporal.ZonedDateTime) => z.toPlainDateTime().toZonedDateTime(FLOATING_ZONE);
+const inZone = (series: Pick<Series, "allDay" | "tzid">) => (z: Temporal.ZonedDateTime) =>
+  z.toPlainDateTime().toZonedDateTime(seriesZone(series));
+
 function ruleFor(series: Series): RRuleTemporal | null {
   if (series.rrule === null) return null;
   return new RRuleTemporal({
     rruleString: series.rrule,
-    dtstart: startOf(series),
+    dtstart: wall(startOf(series)),
     temporal: { ZonedDateTime: Temporal.ZonedDateTime },
   });
 }
@@ -118,7 +128,7 @@ function startsAround(series: Series, range: DateRange): Temporal.ZonedDateTime[
   const padMinutes = durationOf(series.durationMinutes, series.allDay).total("minutes") + 1440;
   const after = range.from.subtract({ days: 1 }).toZonedDateTime({ timeZone: zone }).subtract({ minutes: padMinutes });
   const before = range.to.add({ days: 2 }).toZonedDateTime({ timeZone: zone });
-  return rule.between(after, before, true);
+  return rule.between(wall(after), wall(before), true).map(inZone(series));
 }
 
 /**
@@ -175,7 +185,7 @@ function finiteStarts(series: Series): Temporal.ZonedDateTime[] | null {
   if (rule === null) return [startOf(series)];
   const { count, until } = rule.options();
   if (count === undefined && until === undefined) return null;
-  return rule.all();
+  return rule.all().map(inZone(series));
 }
 
 /**

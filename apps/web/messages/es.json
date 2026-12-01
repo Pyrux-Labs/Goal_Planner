@@ -12,7 +12,11 @@
   "shell": {
     "today": "Hoy",
     "empty": "Todavía no hay nada para hoy.",
-    "skip": "Saltar al contenido"
+    "skip": "Saltar al contenido",
+    "offline": "Sin conexión",
+    "syncing": "Sincronizando…",
+    "offlineBody": "Esta pantalla todavía no estaba guardada en el dispositivo. Tu agenda de los próximos 14 días sí funciona sin red.",
+    "retry": "Reintentar"
   },
   "nav": {
     "today": "Hoy",
@@ -151,7 +155,8 @@
     "lte": "≤",
     "dayLabel": "{date}, {done} de {total} hechos",
     "todayPrefix": "Hoy",
-    "swipeHint": "Deslizá para cambiar de día"
+    "swipeHint": "Deslizá para cambiar de día",
+    "savedOffline": "Guardado sin conexión. Se sincroniza cuando vuelva la red."
   },
   "quickAdd": {
     "open": "Agregar",
@@ -310,5 +315,34 @@
     "more": "Más",
     "done": "Hechos",
     "name": "Nombre"
+  },
+  "reminders": {
+    "at": "A las {time}",
+    "allDay": "Hoy",
+    "test": "Así te van a llegar los recordatorios.",
+    "testTitle": "Goal Planner"
+  },
+  "notifications": {
+    "title": "Recordatorios",
+    "body": "Te avisamos antes de cada evento o tarea con hora, también con la app cerrada. Fuera de tu horario de descanso.",
+    "enable": "Activar recordatorios",
+    "disable": "Desactivar en este dispositivo",
+    "test": "Mandar uno de prueba",
+    "testSent": "Listo, debería llegarte en unos segundos.",
+    "failed": "No se pudo. Probá de nuevo.",
+    "denied": "Bloqueaste las notificaciones para este sitio. Habilitalas desde los ajustes del navegador.",
+    "unsupported": "Este navegador no soporta notificaciones.",
+    "iosInstall": "En iPhone los recordatorios funcionan con la app instalada: tocá Compartir y después \"Agregar a inicio\". Abrila desde ahí y volvé a esta pantalla.",
+    "notConfigured": "Los recordatorios todavía no están disponibles.",
+    "feedTitle": "Calendario externo",
+    "feedBody": "Suscribite desde Google, Apple u Outlook con un enlace privado. Se actualiza solo.",
+    "feedCreate": "Crear enlace",
+    "feedRotate": "Crear un enlace nuevo",
+    "feedRevoke": "Revocar enlace",
+    "feedUrl": "Tu enlace privado",
+    "feedOnce": "Guardalo: por seguridad no lo volvemos a mostrar. Si lo perdés, creá uno nuevo.",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "addToGoogle": "Agregar a Google Calendar"
   }
 }

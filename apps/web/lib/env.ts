@@ -18,6 +18,13 @@ const serverSchema = z.object({
   // OAuth providers stay off until their credentials exist (see docs/PLAN-v2.md).
   AUTH_GOOGLE: flag,
   AUTH_APPLE: flag,
+  // Server-only key for jobs and token-authenticated routes (reminders, .ics feed).
+  SUPABASE_SECRET_KEY: z.string().min(20).optional(),
+  // Web push: reminders stay off until both VAPID keys exist.
+  NEXT_PUBLIC_VAPID_PUBLIC_KEY: z.string().min(40).optional(),
+  VAPID_PRIVATE_KEY: z.string().min(20).optional(),
+  VAPID_SUBJECT: z.string().startsWith("mailto:").or(z.url()).default("https://www.goalplanner.com.ar"),
+  CRON_SECRET: z.string().min(32).optional(),
 });
 
 const parsed = serverSchema.parse({
@@ -27,6 +34,11 @@ const parsed = serverSchema.parse({
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || undefined,
   AUTH_GOOGLE: process.env.AUTH_GOOGLE || undefined,
   AUTH_APPLE: process.env.AUTH_APPLE || undefined,
+  SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY || undefined,
+  NEXT_PUBLIC_VAPID_PUBLIC_KEY: process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || undefined,
+  VAPID_PRIVATE_KEY: process.env.VAPID_PRIVATE_KEY || undefined,
+  VAPID_SUBJECT: process.env.VAPID_SUBJECT || undefined,
+  CRON_SECRET: process.env.CRON_SECRET || undefined,
 });
 
 const launchMode = parseLaunchMode(parsed.LAUNCH_MODE);
@@ -45,4 +57,10 @@ export const serverEnv = {
   supabaseKey: parsed.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "",
   authGoogle: parsed.AUTH_GOOGLE,
   authApple: parsed.AUTH_APPLE,
+  supabaseSecretKey: parsed.SUPABASE_SECRET_KEY,
+  vapid:
+    parsed.NEXT_PUBLIC_VAPID_PUBLIC_KEY && parsed.VAPID_PRIVATE_KEY
+      ? { publicKey: parsed.NEXT_PUBLIC_VAPID_PUBLIC_KEY, privateKey: parsed.VAPID_PRIVATE_KEY, subject: parsed.VAPID_SUBJECT }
+      : null,
+  cronSecret: parsed.CRON_SECRET,
 } as const;

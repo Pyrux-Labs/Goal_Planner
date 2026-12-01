@@ -11,6 +11,7 @@ export {
 } from "./recurrence";
 export { WEEKDAYS, fromRrule, shiftByDay, toRrule, type Repeat, type Weekday } from "./repeat";
 export { parseQuickAdd, type QuickAddContext, type QuickAddDraft, type QuickAddLocale } from "./quick-add";
+export { ALL_DAY_REMINDER_TIME, localTime, nextFire, outsideQuietHours, type ReminderFire } from "./reminders";
 export { periodStats, type ItemStats, type PeriodStats, type Rate, type StatOccurrence } from "./stats";
 export { meetsTarget, streakStats, type StreakInput, type StreakStats, type TargetOp } from "./streaks";
 export * as schemas from "./schemas";

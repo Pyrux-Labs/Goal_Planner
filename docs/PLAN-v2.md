@@ -25,7 +25,27 @@
 - Anual: heatmap de 12 meses y tendencia por mes, detrás de `has_entitlement('annual_stats')` consultado en el server (con `paywall_enabled=false` queda abierto).
 - Las agregaciones corren en TS sobre `items_in_range`, no en SQL, así que no hay EXPLAIN nuevo: el costo es el de la agenda, ya paginada.
 - Tests: unit con un dataset fijo; e2e de tildar → stats del mes con racha y axe. |
-| F7–F12 | Pendiente | |
+| F7 | En PR | Recordatorios, push, PWA, offline, .ics:
+- **PWA**: manifest, íconos PNG (192, 512 y maskable) generados del SVG, apple-icon y service worker de Serwist (`@serwist/turbopack`: el SW se arma con esbuild-wasm en un route handler, `/serwist/sw.js`, fuente en `worker/sw.ts` con su propio tsconfig). CSP con `worker-src` y `manifest-src`.
+- **Recordatorios**:
+  - `nextFire` y `outsideQuietHours` en core, testeados con DST de Madrid, Nueva York y Auckland.
+  - `reminder_jobs` guarda el próximo disparo. `/api/jobs/reminders` (Bearer `CRON_SECRET`) reclama con lock (`for update skip locked`), manda el push, registra en `notifications` y re-materializa.
+  - Cambiar el ítem o sus excepciones borra sus jobs (trigger).
+  - `pg_cron` llama al job cada minuto vía `pg_net`: URL en `app_config.reminders_job_url`, secreto en Vault `reminders_job_secret`; sin config no hace nada.
+- **Push**: VAPID con permiso en dos pasos (explicación propia → prompt del navegador), botón de prueba, guía de iOS "Agregar a inicio" y borrado de suscripciones 404/410.
+- **Offline**:
+  - Navegaciones NetworkFirst (4 s) en cache `pages`, con 14 días precalentados desde el layout.
+  - Un redirect a `/login` no se cachea y vacía el cache.
+  - Cola de tildes y valores en IndexedDB (una op por ocurrencia), que se sincroniza en `/api/sync` con `idempotency_keys`. Página `/~offline`.
+- **Feed .ics** por usuario: token de 32 bytes que solo se guarda hasheado, se muestra una vez y se puede rotar o revocar. Botón "Agregar a Google".
+- **Fix (bug real)**: las ocurrencias cuya hora local no existe por DST (02:30 el día del cambio) desaparecían. Ahora la expansión se hace en hora de pared y se corre a 03:30 (RFC 5545).
+- **Fix**: el export JSON/ICS no paginaba items ni excepciones (`readAll` compartido).
+- **Tests**:
+  - unit de `fire_at`, DST, horario de descanso y filas;
+  - pgTAP de jobs, locks, invalidación, cron, feeds y grants de `service_role`;
+  - e2e de manifest, íconos, SW, tilde offline → sync, días precalentados offline, página offline, job con secreto y feed con revocación.
+- **Pendiente con Gino**: la prueba real de push en Android Chrome y en la PWA de iOS (ver TODO). |
+| F8–F12 | Pendiente | |
 
 ## Contexto
 
