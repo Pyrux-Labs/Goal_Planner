@@ -1,6 +1,6 @@
 # Handoff — Goal Planner v2
 
-_Last updated: 2026-12-01 (F7 in PR)._
+_Last updated: 2026-12-01 (F7 merged, F8 next)._
 
 ## Done
 - **F0**:
@@ -30,7 +30,7 @@ _Last updated: 2026-12-01 (F7 in PR)._
   3. ~~Migration `20261201150000_account_storage.sql`~~ already pushed to the staging DB.
 
 ## Next step: F8 (REST API, MCP, AI connections), see docs/PLAN-v2.md
-- F7 is in a PR on `v2/f7-reminders`.
+- F7 merged (PR #39).
 
 ## Resume
 ```bash
@@ -49,6 +49,7 @@ cd apps/web && pnpm e2e --project desktop-ar --project pixel-auckland
   - Resend.
   - Sentry DSN and auth token.
   - Mercado Pago / Polar sandbox.
+- Apply pending migrations to the staging DB (the CLI asks a human to confirm hosted changes): `20261202120000_reminders_feeds.sql`. Run `pnpm exec supabase db push --db-url "postgresql://postgres.fzyswfbbdblgkktugpea:<password>@aws-0-sa-east-1.pooler.supabase.com:5432/postgres"` and confirm.
 - F7 on staging (Vercel Preview env + staging DB):
   - `SUPABASE_SECRET_KEY` (staging secret key);
   - `NEXT_PUBLIC_VAPID_PUBLIC_KEY` + `VAPID_PRIVATE_KEY` (generate with `node -e 'console.log(require("web-push").generateVAPIDKeys())'` from `apps/web`);

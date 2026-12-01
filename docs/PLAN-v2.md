@@ -25,7 +25,7 @@
 - Anual: heatmap de 12 meses y tendencia por mes, detrás de `has_entitlement('annual_stats')` consultado en el server (con `paywall_enabled=false` queda abierto).
 - Las agregaciones corren en TS sobre `items_in_range`, no en SQL, así que no hay EXPLAIN nuevo: el costo es el de la agenda, ya paginada.
 - Tests: unit con un dataset fijo; e2e de tildar → stats del mes con racha y axe. |
-| F7 | En PR | Recordatorios, push, PWA, offline, .ics:
+| F7 | Hecha (PR #39) | Recordatorios, push, PWA, offline, .ics:
 - **PWA**: manifest, íconos PNG (192, 512 y maskable) generados del SVG, apple-icon y service worker de Serwist (`@serwist/turbopack`: el SW se arma con esbuild-wasm en un route handler, `/serwist/sw.js`, fuente en `worker/sw.ts` con su propio tsconfig). CSP con `worker-src` y `manifest-src`.
 - **Recordatorios**:
   - `nextFire` y `outsideQuietHours` en core, testeados con DST de Madrid, Nueva York y Auckland.
