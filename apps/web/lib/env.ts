@@ -25,6 +25,8 @@ const serverSchema = z.object({
   VAPID_PRIVATE_KEY: z.string().min(20).optional(),
   VAPID_SUBJECT: z.string().startsWith("mailto:").or(z.url()).default("https://www.goalplanner.com.ar"),
   CRON_SECRET: z.string().min(32).optional(),
+  // Requests per minute per API token / AI client.
+  API_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(120),
 });
 
 const parsed = serverSchema.parse({
@@ -39,6 +41,7 @@ const parsed = serverSchema.parse({
   VAPID_PRIVATE_KEY: process.env.VAPID_PRIVATE_KEY || undefined,
   VAPID_SUBJECT: process.env.VAPID_SUBJECT || undefined,
   CRON_SECRET: process.env.CRON_SECRET || undefined,
+  API_RATE_LIMIT_PER_MINUTE: process.env.API_RATE_LIMIT_PER_MINUTE || undefined,
 });
 
 const launchMode = parseLaunchMode(parsed.LAUNCH_MODE);
@@ -63,4 +66,5 @@ export const serverEnv = {
       ? { publicKey: parsed.NEXT_PUBLIC_VAPID_PUBLIC_KEY, privateKey: parsed.VAPID_PRIVATE_KEY, subject: parsed.VAPID_SUBJECT }
       : null,
   cronSecret: parsed.CRON_SECRET,
+  apiRateLimit: parsed.API_RATE_LIMIT_PER_MINUTE,
 } as const;

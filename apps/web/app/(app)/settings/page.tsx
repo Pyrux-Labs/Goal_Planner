@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+import type { Metadata, Route } from "next";
+import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { signOut } from "@/app/(auth)/actions";
@@ -83,6 +84,13 @@ export default async function SettingsPage() {
 
       <Section id="settings-feed" title={tn("feedTitle")}>
         <CalendarFeed active={hasFeed} />
+      </Section>
+
+      <Section id="settings-connections" title={t("connections")}>
+        <p className="text-sm text-muted">{t("connectionsBody")}</p>
+        <Link href={"/settings/connections" as Route} className={linkButton}>
+          {t("connections")}
+        </Link>
       </Section>
 
       <Section id="settings-data" title={t("data")}>
