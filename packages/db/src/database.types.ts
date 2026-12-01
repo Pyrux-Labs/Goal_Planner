@@ -664,6 +664,9 @@ isOneToOne: false
 "rate_limit_take":
 { Args: { "p_bucket": string,"p_capacity": number,"p_period_seconds": number }; Returns: number
                            },
+"record_purchase":
+{ Args: { "p_amount"?: number,"p_currency"?: string,"p_product": string,"p_provider": string,"p_provider_ref": string,"p_raw"?: Json,"p_status": string,"p_user_id": string }; Returns: string
+                           },
 "reminders_to_schedule":
 { Args: { "p_limit"?: number }; Returns: {
               "exceptions": Json,"item": Json,"offset_minutes": number,"quiet_end": string,"quiet_start": string,"reminder_id": string,"timezone": string,"user_id": string

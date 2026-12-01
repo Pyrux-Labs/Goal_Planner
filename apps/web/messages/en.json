@@ -317,7 +317,6 @@
     "year": "Your year",
     "yearLabel": "Daily completion over the last 12 months: {completed} of {due} done",
     "trend": "By month",
-    "locked": "Annual stats come with the one-time purchase.",
     "lockedTitle": "Full year",
     "less": "Less",
     "more": "More",
@@ -470,5 +469,21 @@
   "socialPush": {
     "title": "{name} is done",
     "body": "{item} · your turn?"
+  },
+  "payments": {
+    "pitch": "The full year: a 365-day heatmap and the month-by-month trend. Monthly stats stay free.",
+    "once": "once, forever",
+    "processing": "We're confirming the payment. As soon as the provider tells us, it unlocks by itself (reload in a bit).",
+    "failed": "The payment didn't go through. You weren't charged.",
+    "payMercadoPago": "Pay {price} with Mercado Pago",
+    "payCard": "Pay by card (USD)",
+    "soon": "Payments aren't enabled yet.",
+    "restore": "It's tied to your account: on another device, just sign in.",
+    "title": "Purchases",
+    "none": "No purchases yet.",
+    "status_paid": "Paid",
+    "status_pending": "Pending",
+    "status_refunded": "Refunded",
+    "annual_stats": "Annual stats"
   }
 }

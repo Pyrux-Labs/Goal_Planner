@@ -62,7 +62,15 @@
 - **Tests**: pgTAP 070 (26: amigo, no amigo, bloqueado en las dos direcciones, ex miembro, kudos, invitaciones, avisos); unit de `groupStats`; e2e con 2 usuarios (solicitud → aceptar → compartir → ranking → feed → kudos → bloqueo oculta todo) e invitación por link + axe.
 - **Fix de test**: el e2e semanal de ítems era flaky con carga (la pestaña Hoy oculta tarda en revalidar).
 - **Pendiente con Gino**: aplicar la migración en staging (ver TODO). |
-| F10–F12 | Pendiente | |
+| F10 | Hecha (PR pendiente de número) | Pagos armados y apagados (`paywall_enabled = false`):
+- **DB** (`20261205120000_payments.sql`): `record_purchase` (solo `service_role`), idempotente por `(provider, provider_ref)` y monótona (pendiente → pagado → reintegrado: un webhook repetido o desordenado nunca deshace un pago ni un reintegro, y una referencia nunca cambia de cuenta). Precio en `app_config.prices` (US$2 / ARS 2500), editable sin deploy.
+- **Mercado Pago** (Checkout Pro con `fetch`, sin SDK): preferencia con `external_reference = user|producto`. Webhook `/api/webhooks/mercadopago`: verifica `x-signature` (HMAC del manifest `id;request-id;ts`, con tolerancia de tiempo) y después **le pregunta a la API de MP** el estado real del pago (el cuerpo de la notificación no se cree).
+- **Polar**: checkout con `external_customer_id` + metadata. Webhook `/api/webhooks/polar` con firma Standard Webhooks; `order.paid` acredita, `order.refunded` revoca.
+- Nada se acredita en el cliente ni en el redirect de vuelta: solo el webhook. Restaurar = iniciar sesión (la compra va atada a la cuenta).
+- **UI**: paywall en "Año completo" de Estadísticas (precio, botón por proveedor configurado, "confirmando el pago" al volver, error) y sección Compras en Ajustes. Cada proveedor aparece solo si tiene credenciales.
+- **Tests**: pgTAP 080 (13: el cliente no puede insertar ni llamar `record_purchase`, flag, pendiente/pagado/replay/reintegro/cambio de cuenta); unit de las dos firmas; e2e de webhooks firmados (Polar con replay y reintegro, MP contra un mock de su API, un pago rechazado que se ignora, webhooks falsificados → 401).
+- **Activación** (cuando Gino avise): Vercel Pro, credenciales de producción (`MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET`, `POLAR_ACCESS_TOKEN`, `POLAR_WEBHOOK_SECRET`, `POLAR_PRODUCT_ID`, `POLAR_API_URL=https://api.polar.sh`), webhooks apuntando a `/api/webhooks/*` y `update app_config set value = 'true' where key = 'paywall_enabled'`. |
+| F11–F12 | Pendiente | |
 
 ## Contexto
 
