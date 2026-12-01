@@ -5,7 +5,7 @@ export default function TodayPage() {
 
   return (
     <>
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:rounded-lg focus:bg-raised focus:px-3 focus:py-2">
+      <a href="#main" className="sr-only bg-raised text-text focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:rounded-lg focus:px-3 focus:py-2">
         {t("skip")}
       </a>
       <main id="main" className="mx-auto flex min-h-dvh max-w-xl flex-col px-4 py-6">

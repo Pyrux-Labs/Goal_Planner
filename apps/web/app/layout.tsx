@@ -35,7 +35,7 @@ export default async function RootLayout({ children }: RootLayoutProps) {
 
   return (
     <html lang={locale} data-theme="dark" className={`${manrope.variable} ${jetbrains.variable}`} suppressHydrationWarning>
-      <body className="min-h-dvh font-sans antialiased">
+      <body className="min-h-dvh bg-bg font-sans text-text antialiased">
         <NextIntlClientProvider>
           <ThemeProvider nonce={nonce}>{children}</ThemeProvider>
         </NextIntlClientProvider>
