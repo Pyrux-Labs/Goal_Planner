@@ -508,6 +508,9 @@ isOneToOne: false
 "create_item":
 { Args: { "p_item": Json,"p_reminders"?: (number)[] }; Returns: Json
                            },
+"delete_account":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
 "delete_goal":
 { Args: { "p_delete_items"?: boolean,"p_id": string }; Returns: Json
                            },
@@ -564,6 +567,9 @@ isOneToOne: false
                            },
 "update_item":
 { Args: { "p_id": string,"p_occurrence"?: string,"p_patch": Json,"p_scope"?: string }; Returns: Json
+                           },
+"username_available":
+{ Args: { "p_username": string }; Returns: boolean
                            }
           }
           Enums: {

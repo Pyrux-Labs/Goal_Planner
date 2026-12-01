@@ -1,17 +1,20 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { serverEnv } from "@/lib/env";
+import { isGuestOnlyPath, isPublicPath } from "@/lib/routes";
+import { refreshSession } from "@/lib/supabase/proxy";
 
 const SOON_PATH = "/soon";
 
-function buildCsp(nonce: string, isDev: boolean, isHttps: boolean): string {
+function buildCsp(nonce: string, isDev: boolean, isHttps: boolean, supabaseOrigin: string): string {
+  const supabase = supabaseOrigin ? ` ${supabaseOrigin}` : "";
   const directives = [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""}`,
     // next/font and Tailwind emit inline <style>; nonce-only styles break hydration of style attrs.
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' blob: data:",
+    `img-src 'self' blob: data:${supabase}`,
     "font-src 'self'",
-    "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.ingest.sentry.io https://*.ingest.us.sentry.io",
+    `connect-src 'self'${supabase} https://*.supabase.co wss://*.supabase.co https://*.ingest.sentry.io https://*.ingest.us.sentry.io`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
@@ -22,16 +25,49 @@ function buildCsp(nonce: string, isDev: boolean, isHttps: boolean): string {
   return directives.join("; ");
 }
 
-export function proxy(request: NextRequest) {
-  const { launchMode } = serverEnv;
-  const { pathname } = request.nextUrl;
+function originOf(url: string): string {
+  try {
+    return new URL(url).origin;
+  } catch {
+    return "";
+  }
+}
+
+export async function proxy(request: NextRequest) {
+  const { launchMode, supabaseUrl, supabaseKey } = serverEnv;
+  const { pathname, search } = request.nextUrl;
 
   if (launchMode === "live" && pathname === SOON_PATH) {
     return NextResponse.redirect(new URL("/", request.url));
   }
 
+  // Session: refresh cookies and gate private routes (never "empty data" for a signed-out user).
+  let sessionCookies: { name: string; value: string; options: object }[] = [];
+  if (launchMode === "live" && supabaseUrl && supabaseKey) {
+    const session = await refreshSession(request, supabaseUrl, supabaseKey);
+    sessionCookies = session.cookies;
+    const redirectTo = (target: URL) => {
+      const res = NextResponse.redirect(target);
+      for (const c of sessionCookies) res.cookies.set(c.name, c.value, c.options);
+      return res;
+    };
+    if (!session.userId && !isPublicPath(pathname)) {
+      const login = new URL("/login", request.url);
+      if (pathname !== "/") login.searchParams.set("next", pathname + search);
+      return redirectTo(login);
+    }
+    if (session.userId && isGuestOnlyPath(pathname)) {
+      return redirectTo(new URL("/", request.url));
+    }
+  }
+
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
-  const csp = buildCsp(nonce, process.env.NODE_ENV === "development", request.nextUrl.protocol === "https:");
+  const csp = buildCsp(
+    nonce,
+    process.env.NODE_ENV === "development",
+    request.nextUrl.protocol === "https:",
+    originOf(supabaseUrl),
+  );
 
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
@@ -42,6 +78,7 @@ export function proxy(request: NextRequest) {
       ? NextResponse.rewrite(new URL(SOON_PATH, request.url), { request: { headers: requestHeaders } })
       : NextResponse.next({ request: { headers: requestHeaders } });
 
+  for (const c of sessionCookies) response.cookies.set(c.name, c.value, c.options);
   response.headers.set("Content-Security-Policy", csp);
   return response;
 }

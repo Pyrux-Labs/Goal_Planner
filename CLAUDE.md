@@ -27,8 +27,9 @@ apps/web/            Next 16 app (@gp/web)
   app/               routes; / = app shell, /soon = coming-soon page
   components/        UI (server components unless they need interactivity)
   i18n/, messages/   next-intl without URL prefixes: locale from NEXT_LOCALE cookie, else Accept-Language (es default, en)
-  lib/env.ts         Zod-validated server env (LAUNCH_MODE, SENTRY_DSN)
-  proxy.ts           per-request CSP nonce + LAUNCH_MODE gate (soon → everything rewrites to /soon)
+  lib/env.ts         Zod-validated server env (LAUNCH_MODE, SENTRY_DSN, NEXT_PUBLIC_SUPABASE_*, AUTH_GOOGLE/AUTH_APPLE flags)
+  lib/supabase/      server.ts (cookies, getUserId), browser.ts, proxy.ts (session refresh); lib/profile.ts getViewer()
+  proxy.ts           CSP nonce + LAUNCH_MODE gate + session refresh; private routes → /login?next= (public list in lib/routes.ts)
   e2e/               Playwright (desktop AR, iPhone Madrid, Pixel Auckland) + axe
 packages/core/       @gp/core: framework-free domain logic + Vitest (recurrence/expandSeries, streaks, Zod schemas, dates)
 packages/db/         @gp/db: generated database.types.ts (`pnpm db:types`, CI diffs it) + row/function type helpers
@@ -57,6 +58,8 @@ Vercel project root directory is `apps/web`. Local DB passwords for the cloud pr
 - Data model: `items` stores *series* (local `dtstart` + `tzid` + RFC 5545 `rrule`), never occurrences. Occurrences come from `expandSeries` in `@gp/core`; entries/exceptions are keyed by the occurrence's original local date. All-day items are floating (expanded in UTC).
 - Writes go through the Postgres domain functions (`create_item`, `update_item(scope)`, `set_entry`…), which return `{action_id}` for `undo()`. Errors: `28000` unauthenticated, `P0002` not found, `22023` invalid input.
 - A whole pgTAP file runs in one transaction: action ids come from `private.begin_action`, not `txid_current()`, so undo works there too.
+- Auth uses 6-digit codes, not links (`supabase/templates`). Local emails land in Mailpit (http://127.0.0.1:54624); e2e reads them through its API. `apps/web/.env.local` (gitignored) holds the local Supabase URL/keys.
+- PostgREST caps responses at 1000 rows: paginate (`.range`) anything that can grow (see `app/api/export`).
 - `supabase test db` needs `pnpm db:reset` first after editing a migration (it does not re-apply them).
 
 ## Commands

@@ -99,3 +99,24 @@ export const goalPatch = goalFields.partial();
 
 /** Every domain write returns the action id that undo() takes. */
 export const actionResult = z.object({ action_id: z.number().int() });
+
+// ---------------------------------------------------------------- profiles
+
+export const USERNAME_PATTERN = /^[a-z0-9_]{3,30}$/;
+export const username = z.string().trim().toLowerCase().regex(USERNAME_PATTERN);
+const timeOfDay = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d(:00)?$/);
+
+export const profilePatch = z
+  .object({
+    username,
+    display_name: z.string().trim().max(80).nullable(),
+    timezone: timeZone,
+    locale: z.enum(["es", "en"]),
+    week_start: z.union([z.literal(1), z.literal(7)]),
+    quiet_start: timeOfDay,
+    quiet_end: timeOfDay,
+    default_visibility: visibility,
+  })
+  .partial()
+  .strict();
+export type ProfilePatch = z.infer<typeof profilePatch>;
