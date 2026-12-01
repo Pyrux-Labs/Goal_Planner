@@ -1,38 +1,23 @@
-import type { Metadata } from "next";
-import { GoogleAnalytics } from "@next/third-parties/google";
+import type { Metadata, Viewport } from "next";
+import { JetBrains_Mono, Manrope } from "next/font/google";
 import "./globals.css";
-import { ToastProvider } from "@/components/ui/toast-context";
-import { UserProvider } from "@/contexts/user-context";
 
-const defaultUrl = process.env.VERCEL_URL
-    ? `https://${process.env.VERCEL_URL}`
-    : "http://localhost:3000";
+const manrope = Manrope({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-manrope" });
+const jetbrains = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-jetbrains" });
 
 export const metadata: Metadata = {
-    metadataBase: new URL(defaultUrl),
-    title: "GoalPlanner",
-    description:
-        "A goal-focused calendar app where you define annual objectives and link them to tasks and daily habits. Track your progress over time and turn long-term plans into concrete actions, all in one place.",
+  metadataBase: new URL("https://www.goalplanner.com.ar"),
+  title: "Goal Planner 2.0 — próximamente",
+  description: "Goal Planner se está rehaciendo de cero. Goals, hábitos y eventos en un solo calendario.",
+  robots: { index: false },
 };
 
-export default function RootLayout({
-    children,
-}: Readonly<{
-    children: React.ReactNode;
-}>) {
-    return (
-        <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth">
-            <body
-                className="bg-[hsl(var(--deep-bg))] overflow-x-hidden"
-                suppressHydrationWarning
-            >
-                <ToastProvider>
-                    <UserProvider>{children}</UserProvider>
-                </ToastProvider>
-            </body>
-            {process.env.NEXT_PUBLIC_GA_ID && (
-                <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID} />
-            )}
-        </html>
-    );
+export const viewport: Viewport = { themeColor: "#0a0604", colorScheme: "dark" };
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html lang="es-AR" className={`${manrope.variable} ${jetbrains.variable}`}>
+      <body className="min-h-dvh font-sans antialiased">{children}</body>
+    </html>
+  );
 }
