@@ -24,12 +24,13 @@ Goal Planner — personal planner (goals, tasks, measurable habits, events) with
 
 ```
 apps/web/            Next 16 app (@gp/web)
-  app/               routes; / = app shell, /soon = coming-soon page
+  app/               routes; / = app shell (signed out: landing at app/welcome via proxy rewrite), /soon = coming-soon page
   components/        UI (server components unless they need interactivity)
   i18n/, messages/   next-intl without URL prefixes: locale from NEXT_LOCALE cookie, else Accept-Language (es default, en)
   lib/env.ts         Zod-validated server env (LAUNCH_MODE, SENTRY_DSN, NEXT_PUBLIC_SUPABASE_*, AUTH_GOOGLE/AUTH_APPLE flags)
   lib/supabase/      server.ts (cookies, getUserId), browser.ts, proxy.ts (session refresh); lib/profile.ts getViewer()
   proxy.ts           CSP nonce + LAUNCH_MODE gate + session refresh; private routes → /login?next= (public list in lib/routes.ts)
+  scripts/           screenshots.mjs (landing/README captures from the seed) and demo-gif.mjs (README GIF)
   e2e/               Playwright (desktop AR, iPhone Madrid, Pixel Auckland) + axe
 packages/core/       @gp/core: framework-free domain logic + Vitest (recurrence/expandSeries, repeat presets, quick-add parser, streaks, Zod schemas, dates)
 packages/db/         @gp/db: generated database.types.ts (`pnpm db:types`, CI diffs it) + row/function type helpers

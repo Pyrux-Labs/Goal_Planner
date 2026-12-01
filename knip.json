@@ -4,7 +4,8 @@
     "apps/web": {
       "entry": [
         "e2e/**/*.spec.ts",
-        "worker/sw.ts"
+        "worker/sw.ts",
+        "scripts/*.mjs"
       ]
     },
     "packages/core": {},
@@ -12,5 +13,8 @@
   },
   "ignore": [
     "packages/db/src/database.types.ts"
+  ],
+  "ignoreBinaries": [
+    "ffmpeg"
   ]
 }

@@ -62,7 +62,7 @@
 - **Tests**: pgTAP 070 (26: amigo, no amigo, bloqueado en las dos direcciones, ex miembro, kudos, invitaciones, avisos); unit de `groupStats`; e2e con 2 usuarios (solicitud → aceptar → compartir → ranking → feed → kudos → bloqueo oculta todo) e invitación por link + axe.
 - **Fix de test**: el e2e semanal de ítems era flaky con carga (la pestaña Hoy oculta tarda en revalidar).
 - **Pendiente con Gino**: aplicar la migración en staging (ver TODO). |
-| F10 | Hecha (PR pendiente de número) | Pagos armados y apagados (`paywall_enabled = false`):
+| F10 | Hecha (PR #42) | Pagos armados y apagados (`paywall_enabled = false`):
 - **DB** (`20261205120000_payments.sql`): `record_purchase` (solo `service_role`), idempotente por `(provider, provider_ref)` y monótona (pendiente → pagado → reintegrado: un webhook repetido o desordenado nunca deshace un pago ni un reintegro, y una referencia nunca cambia de cuenta). Precio en `app_config.prices` (US$2 / ARS 2500), editable sin deploy.
 - **Mercado Pago** (Checkout Pro con `fetch`, sin SDK): preferencia con `external_reference = user|producto`. Webhook `/api/webhooks/mercadopago`: verifica `x-signature` (HMAC del manifest `id;request-id;ts`, con tolerancia de tiempo) y después **le pregunta a la API de MP** el estado real del pago (el cuerpo de la notificación no se cree).
 - **Polar**: checkout con `external_customer_id` + metadata. Webhook `/api/webhooks/polar` con firma Standard Webhooks; `order.paid` acredita, `order.refunded` revoca.
@@ -70,7 +70,11 @@
 - **UI**: paywall en "Año completo" de Estadísticas (precio, botón por proveedor configurado, "confirmando el pago" al volver, error) y sección Compras en Ajustes. Cada proveedor aparece solo si tiene credenciales.
 - **Tests**: pgTAP 080 (13: el cliente no puede insertar ni llamar `record_purchase`, flag, pendiente/pagado/replay/reintegro/cambio de cuenta); unit de las dos firmas; e2e de webhooks firmados (Polar con replay y reintegro, MP contra un mock de su API, un pago rechazado que se ignora, webhooks falsificados → 401).
 - **Activación** (cuando Gino avise): Vercel Pro, credenciales de producción (`MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET`, `POLAR_ACCESS_TOKEN`, `POLAR_WEBHOOK_SECRET`, `POLAR_PRODUCT_ID`, `POLAR_API_URL=https://api.polar.sh`), webhooks apuntando a `/api/webhooks/*` y `update app_config set value = 'true' where key = 'paywall_enabled'`. |
-| F11–F12 | Pendiente | |
+| F11 | Pre-corte hecho (PR pendiente de número); **corte esperando a Gino** | - **Landing** en `/` para quien no tiene sesión (rewrite del proxy a `/welcome`, la URL queda en `/`), con capturas reales del seed generadas por `apps/web/scripts/screenshots.mjs`. Los ejemplos de carga rápida que muestra están fijados en los tests del parser.
+- **README** para reclutadores: GIF (`scripts/demo-gif.mjs`), diagrama de arquitectura, decisiones, calidad y cómo correrlo. Nuevo `apps/web/.env.example`.
+- **Auditoría** (`docs/perf/f11-audit.md`): axe WCAG 2.2 AA en todas las pantallas clave en los dos temas (`e2e/a11y.spec.ts`). Arreglados: regiones scrolleables sin foco (grilla de semana, bloques de código), encabezados de la semana pisados a 360 px y el logo partido en el header de escritorio. Lighthouse mobile 99–100 en la app; la landing da 93 (LCP 3,2 s contra 26,5 s en v1, peso 381 KiB contra 5 MB). Llegar a ≥95 requiere achicar el JS compartido (follow-up).
+- **Falta (Gino)**: proyecto Supabase de prod, migraciones, `LAUNCH_MODE=live` en prod, smoke e2e contra prod y tag `v2.0`. Checklist en TODO.md. |
+| F12 | Pendiente (requiere cuentas de Apple y Google Play) | |
 
 ## Contexto
 

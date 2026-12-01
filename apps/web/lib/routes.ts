@@ -1,5 +1,5 @@
 /** Routes reachable without a session. */
-const PUBLIC_PREFIXES = ["/login", "/signup", "/verify", "/forgot", "/reset", "/auth/", "/legal/", "/soon",
+const PUBLIC_PREFIXES = ["/login", "/signup", "/verify", "/forgot", "/reset", "/auth/", "/legal/", "/soon", "/welcome",
   // Token-authenticated (cron secret, feed token) or static PWA files.
   "/api/jobs/", "/api/calendar/", "/serwist/", "/manifest.webmanifest", "/icons/", "/~offline",
   // Bearer-authenticated API and MCP, their discovery documents and docs.

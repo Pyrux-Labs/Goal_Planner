@@ -1,6 +1,6 @@
 # Handoff — Goal Planner v2
 
-_Last updated: 2026-12-01 (F10 in PR, F11 next)._
+_Last updated: 2026-12-01 (F11 pre-cutover in PR; cutover and F12 wait for Gino)._
 
 ## Done
 - **F0**:
@@ -29,9 +29,17 @@ _Last updated: 2026-12-01 (F10 in PR, F11 next)._
   2. Staging Auth: email templates from `supabase/templates`, site URL `https://staging.goalplanner.com.ar`, redirect `…/auth/callback`, min password 8 + letters_digits, confirmations on. With `supabase login`: `supabase config push --project-ref fzyswfbbdblgkktugpea`.
   3. ~~Migration `20261201150000_account_storage.sql`~~ already pushed to the staging DB.
 
-## Next step: F11 (polish, landing, README, launch), see docs/PLAN-v2.md
-- F9 merged (PR #41). F10 on branch `v2/f10-payments` (PR).
-- The F11 cutover (prod DB, `LAUNCH_MODE=live`) needs Gino: see "Waiting on Gino". Everything before the cutover (audit, landing, README) can be done without him.
+## Next step: F11 cutover (needs Gino), then F12
+- F10 merged (PR #42). F11 pre-cutover (landing, README, audit) on branch `v2/f11-polish` (PR).
+- **Cutover checklist** (in order, once the prod Supabase project exists):
+  1. Create the prod project (pause `tanda` or go Pro). `supabase link --project-ref <prod>` and `pnpm exec supabase db push` (confirm by hand).
+  2. `supabase config push --project-ref <prod>`: auth settings, email templates, OAuth server. Set the site URL to `https://www.goalplanner.com.ar`.
+  3. Vercel Production env: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, VAPID keys, `CRON_SECRET`, `SENTRY_DSN`; then `LAUNCH_MODE=live`.
+  4. In the prod DB: `reminders_job_url` in `app_config` (`https://www.goalplanner.com.ar/api/jobs/reminders`) and `vault.create_secret('<CRON_SECRET>', 'reminders_job_secret')`.
+  5. Redeploy `main`. Smoke test against prod: `E2E_BASE_URL=https://www.goalplanner.com.ar pnpm e2e smoke.spec.ts --project desktop-ar` (only the signed-out tests; don't create users in prod), then sign up with a real account by hand.
+  6. `git tag v2.0 && git push origin v2.0`.
+- Manual a11y pass with VoiceOver (iOS) and TalkBack (Android) on a real phone.
+- **F12 (Expo)** needs the Apple Developer (US$99/year) and Google Play (US$25) accounts; see the PLAN.
 
 ## Resume
 ```bash

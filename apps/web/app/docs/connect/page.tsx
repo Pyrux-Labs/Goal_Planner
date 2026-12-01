@@ -18,7 +18,8 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
 }
 
 const Code = ({ children }: { children: string }) => (
-  <pre className="overflow-x-auto rounded-xl bg-raised p-3 font-mono text-xs leading-relaxed">
+  // Long lines scroll sideways: focusable so the keyboard can scroll them too.
+  <pre tabIndex={0} className="overflow-x-auto rounded-xl bg-raised p-3 font-mono text-xs leading-relaxed focus-visible:outline-2 focus-visible:outline-accent">
     <code>{children}</code>
   </pre>
 );
