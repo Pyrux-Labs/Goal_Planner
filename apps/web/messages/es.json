@@ -317,7 +317,6 @@
     "year": "Tu año",
     "yearLabel": "Cumplimiento diario de los últimos 12 meses: {completed} de {due} hechos",
     "trend": "Por mes",
-    "locked": "Las estadísticas anuales vienen con el pago único.",
     "lockedTitle": "Año completo",
     "less": "Menos",
     "more": "Más",
@@ -470,5 +469,21 @@
   "socialPush": {
     "title": "{name} ya cumplió",
     "body": "{item} · ¿y vos?"
+  },
+  "payments": {
+    "pitch": "El año completo: mapa de calor de 365 días y tendencia mes a mes. Las estadísticas del mes siguen gratis.",
+    "once": "una sola vez, para siempre",
+    "processing": "Estamos confirmando el pago. Apenas el proveedor avise, se desbloquea solo (recargá en un rato).",
+    "failed": "El pago no se completó. No se te cobró nada.",
+    "payMercadoPago": "Pagar {price} con Mercado Pago",
+    "payCard": "Pagar con tarjeta (USD)",
+    "soon": "Los pagos todavía no están habilitados.",
+    "restore": "Queda atado a tu cuenta: en otro dispositivo, iniciá sesión y ya está.",
+    "title": "Compras",
+    "none": "Todavía no compraste nada.",
+    "status_paid": "Pagado",
+    "status_pending": "Pendiente",
+    "status_refunded": "Reintegrado",
+    "annual_stats": "Estadísticas anuales"
   }
 }

@@ -27,6 +27,14 @@ const serverSchema = z.object({
   CRON_SECRET: z.string().min(32).optional(),
   // Requests per minute per API token / AI client.
   API_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(120),
+  // Payments (F10): each provider shows up only when its credentials exist.
+  MP_ACCESS_TOKEN: z.string().min(10).optional(),
+  MP_WEBHOOK_SECRET: z.string().min(10).optional(),
+  MP_API_URL: z.url().default("https://api.mercadopago.com"),
+  POLAR_ACCESS_TOKEN: z.string().min(10).optional(),
+  POLAR_WEBHOOK_SECRET: z.string().min(10).optional(),
+  POLAR_PRODUCT_ID: z.string().min(10).optional(),
+  POLAR_API_URL: z.url().default("https://sandbox-api.polar.sh"),
 });
 
 const parsed = serverSchema.parse({
@@ -42,6 +50,13 @@ const parsed = serverSchema.parse({
   VAPID_SUBJECT: process.env.VAPID_SUBJECT || undefined,
   CRON_SECRET: process.env.CRON_SECRET || undefined,
   API_RATE_LIMIT_PER_MINUTE: process.env.API_RATE_LIMIT_PER_MINUTE || undefined,
+  MP_ACCESS_TOKEN: process.env.MP_ACCESS_TOKEN || undefined,
+  MP_WEBHOOK_SECRET: process.env.MP_WEBHOOK_SECRET || undefined,
+  MP_API_URL: process.env.MP_API_URL || undefined,
+  POLAR_ACCESS_TOKEN: process.env.POLAR_ACCESS_TOKEN || undefined,
+  POLAR_WEBHOOK_SECRET: process.env.POLAR_WEBHOOK_SECRET || undefined,
+  POLAR_PRODUCT_ID: process.env.POLAR_PRODUCT_ID || undefined,
+  POLAR_API_URL: process.env.POLAR_API_URL || undefined,
 });
 
 const launchMode = parseLaunchMode(parsed.LAUNCH_MODE);
@@ -67,4 +82,16 @@ export const serverEnv = {
       : null,
   cronSecret: parsed.CRON_SECRET,
   apiRateLimit: parsed.API_RATE_LIMIT_PER_MINUTE,
+  // Webhooks verify with the secret; checkout also needs the token (and Polar's product).
+  mercadopago: parsed.MP_WEBHOOK_SECRET
+    ? { accessToken: parsed.MP_ACCESS_TOKEN ?? null, webhookSecret: parsed.MP_WEBHOOK_SECRET, apiUrl: parsed.MP_API_URL }
+    : null,
+  polar: parsed.POLAR_WEBHOOK_SECRET
+    ? {
+        accessToken: parsed.POLAR_ACCESS_TOKEN ?? null,
+        webhookSecret: parsed.POLAR_WEBHOOK_SECRET,
+        productId: parsed.POLAR_PRODUCT_ID ?? null,
+        apiUrl: parsed.POLAR_API_URL,
+      }
+    : null,
 } as const;

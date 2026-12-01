@@ -1,6 +1,6 @@
 import type { Metadata, Route } from "next";
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { signOut } from "@/app/(auth)/actions";
 import { AvatarUploader } from "@/components/account/avatar-uploader";
@@ -39,7 +39,12 @@ export default async function SettingsPage() {
   const ta = await getTranslations("auth");
   const tn = await getTranslations("notifications");
   const supabase = await createClient();
-  const { count } = await supabase.from("calendar_feeds").select("user_id", { count: "exact", head: true });
+  const [{ count }, { data: purchases }, tp, format] = await Promise.all([
+    supabase.from("calendar_feeds").select("user_id", { count: "exact", head: true }),
+    supabase.from("purchases").select("id, provider, product, amount, currency, status, created_at").order("created_at", { ascending: false }),
+    getTranslations("payments"),
+    getFormatter(),
+  ]);
   const hasFeed = (count ?? 0) > 0;
   const avatarUrl = profile.avatar_path
     ? `${serverEnv.supabaseUrl}/storage/v1/object/public/avatars/${profile.avatar_path}`
@@ -91,6 +96,27 @@ export default async function SettingsPage() {
         <Link href={"/settings/connections" as Route} className={linkButton}>
           {t("connections")}
         </Link>
+      </Section>
+
+      <Section id="settings-purchases" title={tp("title")}>
+        {(purchases ?? []).length === 0 ? <p className="text-sm text-muted">{tp("none")}</p> : null}
+        <ul className="flex flex-col gap-2">
+          {(purchases ?? []).map((p) => (
+            <li key={p.id} className="flex items-center justify-between gap-3 rounded-xl bg-raised px-3 py-2 text-sm">
+              <span>
+                <span className="block font-medium">{p.product === "annual_stats" ? tp("annual_stats") : p.product}</span>
+                <span className="text-xs text-faint">
+                  {format.dateTime(new Date(p.created_at), { dateStyle: "medium" })}
+                  {p.amount !== null && p.currency ? ` · ${format.number(p.amount, { style: "currency", currency: p.currency })}` : ""}
+                </span>
+              </span>
+              <span className="text-xs font-semibold">
+                {p.status === "paid" ? tp("status_paid") : p.status === "refunded" ? tp("status_refunded") : tp("status_pending")}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <p className="text-xs text-faint">{tp("restore")}</p>
       </Section>
 
       <Section id="settings-data" title={t("data")}>

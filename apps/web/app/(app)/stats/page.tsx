@@ -3,6 +3,7 @@ import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { ValueChart } from "@/components/stats/value-chart";
+import { Paywall } from "@/components/payments/paywall";
 import { YearHeatmap } from "@/components/stats/year-heatmap";
 import { getAgenda } from "@/lib/agenda";
 import type { AgendaItem } from "@/lib/agenda-build";
@@ -221,7 +222,7 @@ export default async function StatsPage({ searchParams }: PageProps<"/stats">) {
             </ul>
           </>
         ) : (
-          <p className="text-sm text-muted">{t("locked")}</p>
+          <Paywall checkout={sp.checkout === "done" || sp.checkout === "failed" ? sp.checkout : null} />
         )}
       </section>
     </main>

@@ -60,13 +60,13 @@ export async function completeOnboarding(page: Page, username: string): Promise<
 }
 
 /** A fresh, onboarded user signed in on `page`, with its username. */
-export async function onboardedUser(page: Page, tag: string): Promise<{ email: string; username: string }> {
+export async function onboardedUser(page: Page, tag: string): Promise<{ id: string; email: string; username: string }> {
   const email = uniqueEmail(tag);
   const username = `${tag.slice(0, 6)}${String(Date.now()).slice(-7)}${String(Math.floor(Math.random() * 100))}`;
-  await createUser(email);
+  const id = await createUser(email);
   await login(page, email);
   await completeOnboarding(page, username);
-  return { email, username };
+  return { id, email, username };
 }
 
 /** A fresh, onboarded user signed in on `page`. */
