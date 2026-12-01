@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useOptimistic, useState, useTransition } from "react";
+import { Toast } from "@/components/ui/toast";
 import { setEntry } from "@/lib/item-actions";
 
 interface EntryCheckProps {
@@ -13,7 +14,8 @@ interface EntryCheckProps {
 
 /**
  * Optimistic checkbox. Each click sends the explicit next state (never a
- * toggle), so two fast clicks end as "undone" on the server too.
+ * toggle), so two fast clicks end as "undone" on the server too. On failure
+ * the optimistic state rolls back by itself and a toast says so.
  */
 export function EntryCheck({ itemId, occurrence, title, done }: EntryCheckProps) {
   const t = useTranslations("today");
@@ -53,11 +55,12 @@ export function EntryCheck({ itemId, occurrence, title, done }: EntryCheckProps)
           ) : null}
         </span>
       </button>
-      {failed ? (
-        <span role="alert" className="sr-only">
-          {t("saveFailed")}
-        </span>
-      ) : null}
+      <Toast
+        message={failed ? t("saveFailed") : null}
+        onClose={() => {
+          setFailed(false);
+        }}
+      />
     </>
   );
 }

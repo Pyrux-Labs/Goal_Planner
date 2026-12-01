@@ -18,7 +18,8 @@
     "today": "Hoy",
     "settings": "Ajustes",
     "main": "Principal",
-    "goals": "Goals"
+    "goals": "Goals",
+    "calendar": "Calendario"
   },
   "auth": {
     "email": "Email",
@@ -148,7 +149,8 @@
     "gte": "≥",
     "lte": "≤",
     "dayLabel": "{date}, {done} de {total} hechos",
-    "todayPrefix": "Hoy"
+    "todayPrefix": "Hoy",
+    "swipeHint": "Deslizá para cambiar de día"
   },
   "quickAdd": {
     "open": "Agregar",
@@ -258,5 +260,27 @@
     "items": "Tareas y hábitos",
     "noItems": "Ningún ítem vinculado. Elegí este goal al crear una tarea o hábito.",
     "metricHint": "Solo hábitos con valor (ej. Peso en kg)."
+  },
+  "calendar": {
+    "title": "Calendario",
+    "month": "Mes",
+    "week": "Semana",
+    "view": "Vista",
+    "prevMonth": "Mes anterior",
+    "nextMonth": "Mes siguiente",
+    "prevWeek": "Semana anterior",
+    "nextWeek": "Semana siguiente",
+    "today": "Hoy",
+    "more": "+{count} más",
+    "habits": "Hábitos",
+    "allDay": "Todo el día",
+    "hours": "Horas",
+    "moveScope": "¿Qué querés mover?",
+    "moveFailed": "No se pudo mover. Volvió a su lugar.",
+    "moved": "Movido",
+    "cancel": "Cancelar",
+    "moveHint": "Arrastrá un evento, o enfocalo y usá Alt + flechas para moverlo.",
+    "now": "Ahora",
+    "dayItems": "{count, plural, =0 {sin nada} one {1 cosa} other {# cosas}}"
   }
 }

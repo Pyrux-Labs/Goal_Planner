@@ -9,7 +9,7 @@ export {
   type Series,
   type SeriesException,
 } from "./recurrence";
-export { WEEKDAYS, fromRrule, toRrule, type Repeat, type Weekday } from "./repeat";
+export { WEEKDAYS, fromRrule, shiftByDay, toRrule, type Repeat, type Weekday } from "./repeat";
 export { parseQuickAdd, type QuickAddContext, type QuickAddDraft, type QuickAddLocale } from "./quick-add";
 export { meetsTarget, streakStats, type StreakInput, type StreakStats, type TargetOp } from "./streaks";
 export * as schemas from "./schemas";

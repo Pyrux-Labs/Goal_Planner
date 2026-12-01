@@ -2,6 +2,7 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { useOptimistic, useState, useTransition } from "react";
+import { Toast } from "@/components/ui/toast";
 import { logValue } from "@/lib/item-actions";
 
 interface ValueEntryProps {
@@ -68,11 +69,12 @@ export function ValueEntry({ itemId, occurrence, title, value, unit }: ValueEntr
       >
         {shown === null ? "—" : `${format.number(shown, { maximumFractionDigits: 2 })}${unit ? ` ${unit}` : ""}`}
       </button>
-      {failed ? (
-        <span role="alert" className="sr-only">
-          {t("saveFailed")}
-        </span>
-      ) : null}
+      <Toast
+        message={failed ? t("saveFailed") : null}
+        onClose={() => {
+          setFailed(false);
+        }}
+      />
     </>
   );
 }

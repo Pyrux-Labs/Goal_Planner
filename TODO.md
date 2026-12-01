@@ -1,6 +1,6 @@
 # Handoff — Goal Planner v2
 
-_Last updated: 2026-12-01 (F3 merged, F4 in PR)._
+_Last updated: 2026-12-01 (F5 in PR)._
 
 ## Done
 - **F0**:
@@ -29,12 +29,12 @@ _Last updated: 2026-12-01 (F3 merged, F4 in PR)._
   2. Staging Auth: email templates from `supabase/templates`, site URL `https://staging.goalplanner.com.ar`, redirect `…/auth/callback`, min password 8 + letters_digits, confirmations on. With `supabase login`: `supabase config push --project-ref fzyswfbbdblgkktugpea`.
   3. ~~Migration `20261201150000_account_storage.sql`~~ already pushed to the staging DB.
 
-## Next step: F5 (calendar), see docs/PLAN-v2.md
-- F4 is in a PR on `v2/f4-core` (merge when CI is green). Then: month/week views reusing `getAgenda` (lib/agenda.ts) + `buildAgenda`, drag to move with scope, keyboard grid, prefetch of the next range, toast with rollback.
+## Next step: F6 (stats), see docs/PLAN-v2.md
+- F5 is in a PR on `v2/f5-calendar`. Then F6: monthly stats in `@gp/core` (one calculation for every page), annual behind `entitlement('annual_stats')` checked on the server.
 
 ## Resume
 ```bash
-cd ~/Proyectos/Goal_Planner && git checkout main && git pull && git checkout v2/f4-core
+cd ~/Proyectos/Goal_Planner && git checkout main && git pull && git checkout -b v2/f5-calendar
 pnpm install
 pnpm db:start && pnpm db:reset   # local Supabase + seed on ports 546xx (tanda uses 543xx/544xx)
 pnpm check && pnpm db:test

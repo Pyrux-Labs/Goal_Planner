@@ -94,7 +94,9 @@ export function QuickAdd({ date, locale }: QuickAddProps) {
   return (
     <MotionConfig reducedMotion="user">
       <button
+        id="quick-add-open"
         type="button"
+        aria-keyshortcuts="Meta+K Control+K"
         onClick={show}
         onFocus={loadParser}
         onPointerEnter={loadParser}

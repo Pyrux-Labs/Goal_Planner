@@ -4,6 +4,7 @@ import Link from "next/link";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { DayCard } from "@/components/today/day-card";
 import { QuickAdd } from "@/components/today/quick-add";
+import { SwipeDay } from "@/components/today/swipe-day";
 import { WeekStrip } from "@/components/today/week-strip";
 import { getAgenda } from "@/lib/agenda";
 import { getViewer } from "@/lib/profile";
@@ -53,7 +54,9 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
         )}
       </div>
       <WeekStrip days={days} selected={selected.toString()} today={today.toString()} />
-      <DayCard day={day} heading={selected.equals(today) ? `${t("todayPrefix")}, ${heading}` : heading} />
+      <SwipeDay prev={selected.subtract({ days: 1 }).toString()} next={selected.add({ days: 1 }).toString()}>
+        <DayCard day={day} heading={selected.equals(today) ? `${t("todayPrefix")}, ${heading}` : heading} />
+      </SwipeDay>
       <div className="fixed inset-x-0 bottom-[76px] z-10 mx-auto w-full max-w-xl px-4 sm:bottom-4">
         <QuickAdd key={selected.toString()} date={selected.toString()} locale={locale === "en" ? "en" : "es"} />
       </div>
