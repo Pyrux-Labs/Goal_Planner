@@ -1,6 +1,6 @@
 # Handoff — Goal Planner v2
 
-_Last updated: 2026-12-01 (F2 merged, F3 in PR)._
+_Last updated: 2026-12-01 (F3 merged, F4 in PR)._
 
 ## Done
 - **F0**:
@@ -23,20 +23,18 @@ _Last updated: 2026-12-01 (F2 merged, F3 in PR)._
 - **F2** merged (PR #34, d6c7f3a), pushed to `staging`, staging DB migrated: schema + RLS + domain functions + audit/undo, `packages/db`, `packages/core` recurrence/streaks/schemas, 39 Vitest + 63 pgTAP, EXPLAIN in `docs/perf/f2-range-query.md`. See PLAN "Estado".
 
 ## Half-done
-- **F3** on branch `v2/f3-auth` (PR open, see PLAN "Estado"). Green locally: check, knip, 72 pgTAP, 20 e2e (desktop + Pixel).
+- **F3** merged to `main` (PR #35, 992ba68); prod verified still on "coming soon". **Not pushed to `staging` yet**: staging would run `LAUNCH_MODE=live` against the stale v1 Supabase keys and the login would be broken.
 - Staging needs, before it can run the app (`LAUNCH_MODE=live` there):
   1. Vercel env (Preview) `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` → staging project `fzyswfbbdblgkktugpea` (current values point to the deleted v1 project). Needs `supabase login` or Gino pasting the keys.
   2. Staging Auth: email templates from `supabase/templates`, site URL `https://staging.goalplanner.com.ar`, redirect `…/auth/callback`, min password 8 + letters_digits, confirmations on. With `supabase login`: `supabase config push --project-ref fzyswfbbdblgkktugpea`.
   3. ~~Migration `20261201150000_account_storage.sql`~~ already pushed to the staging DB.
 
-## Next step: F4 (goals, tasks, habits, events), see docs/PLAN-v2.md
-1. Server Actions calling the domain functions (`create_item`, `update_item` with scope, `delete_item`, `set_entry`) with the Zod schemas in `@gp/core`.
-2. Recurrence presets UI + quick-add parser `packages/core/quick-add` (chrono-node, es/en, 100+ phrase table).
-3. Today view fed by `items_in_range` + `expandSeries`; empty/error/loading states.
+## Next step: F5 (calendar), see docs/PLAN-v2.md
+- F4 is in a PR on `v2/f4-core` (merge when CI is green). Then: month/week views reusing `getAgenda` (lib/agenda.ts) + `buildAgenda`, drag to move with scope, keyboard grid, prefetch of the next range, toast with rollback.
 
 ## Resume
 ```bash
-cd ~/Proyectos/Goal_Planner && git checkout main && git pull && git checkout v2/f3-auth
+cd ~/Proyectos/Goal_Planner && git checkout main && git pull && git checkout v2/f4-core
 pnpm install
 pnpm db:start && pnpm db:reset   # local Supabase + seed on ports 546xx (tanda uses 543xx/544xx)
 pnpm check && pnpm db:test

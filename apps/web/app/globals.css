@@ -25,6 +25,9 @@
   --gp-on-accent: #0a0604;
   --gp-gold: #d4a574;
   --gp-sage: #9db49a;
+  --gp-sky: #8fb7d0;
+  --gp-rose: #e3a0a8;
+  --gp-violet: #b5a3d9;
 }
 
 [data-theme="light"] {
@@ -44,6 +47,9 @@
   --gp-on-accent: #1a130f;
   --gp-gold: #8a5a24;
   --gp-sage: #5f7f5c;
+  --gp-sky: #4f7d9b;
+  --gp-rose: #a8505c;
+  --gp-violet: #6d5a9e;
 }
 
 @theme inline {
@@ -62,6 +68,9 @@
   --color-on-accent: var(--gp-on-accent);
   --color-gold: var(--gp-gold);
   --color-sage: var(--gp-sage);
+  --color-sky: var(--gp-sky);
+  --color-rose: var(--gp-rose);
+  --color-violet: var(--gp-violet);
   --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }
