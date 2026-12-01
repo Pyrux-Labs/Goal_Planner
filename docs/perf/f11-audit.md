@@ -16,7 +16,7 @@ Measured on 2026-12-01 against a local production build (`pnpm build && LAUNCH_M
 
 **v1 vs v2 landing (mobile):** performance 74 → 93, accessibility 89 → 100, LCP 26.5 s → 3.2 s, page weight 5044 KiB → 381 KiB.
 
-The mobile landing falls short of the ≥95 goal. Its LCP element is the hero screenshot, which is only 19 KiB (served by `next/image` at 640w webp). The time goes to the simulated download of the framework JS that competes with the image on slow 4G; a lower quality setting or AVIF made no difference (93 / 90 across runs). The next step would be trimming the shared client bundle (next-intl provider, Sentry client); that is left as a follow-up.
+The mobile landing falls short of the ≥95 goal. Its LCP element is the hero screenshot, which is only 19 KiB (served by `next/image` at 640w webp). The time goes to the simulated download of the framework JS that competes with the image on slow 4G; a lower quality setting or AVIF made no difference (93 / 90 across runs). The next step would be trimming what every page ships: the root `NextIntlClientProvider` serializes all messages into each page, and the shared 130 KiB chunk (probably the Sentry client) deserves a look. Both are left as a follow-up in TODO.md.
 
 ## Accessibility
 

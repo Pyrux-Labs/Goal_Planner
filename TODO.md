@@ -38,6 +38,7 @@ _Last updated: 2026-12-01 (F11 pre-cutover in PR; cutover and F12 wait for Gino)
   4. In the prod DB: `reminders_job_url` in `app_config` (`https://www.goalplanner.com.ar/api/jobs/reminders`) and `vault.create_secret('<CRON_SECRET>', 'reminders_job_secret')`.
   5. Redeploy `main`. Smoke test against prod: `E2E_BASE_URL=https://www.goalplanner.com.ar pnpm e2e smoke.spec.ts --project desktop-ar` (only the signed-out tests; don't create users in prod), then sign up with a real account by hand.
   6. `git tag v2.0 && git push origin v2.0`.
+- Perf follow-up for the landing (93 → ≥95 on mobile): `app/layout.tsx` wraps everything in `<NextIntlClientProvider>` without `messages`, so every page serializes all messages into the HTML; pass only the namespaces each client island needs. Also check what the 130 KiB shared chunk holds (Sentry client?). Numbers are in `docs/perf/f11-audit.md`.
 - Manual a11y pass with VoiceOver (iOS) and TalkBack (Android) on a real phone.
 - **F12 (Expo)** needs the Apple Developer (US$99/year) and Google Play (US$25) accounts; see the PLAN.
 
