@@ -23,7 +23,9 @@ _Last updated: 2026-12-01 (F2 done)._
 - **F2** (branch `v2/f2-db-domain`): schema + RLS + domain functions + audit/undo, `packages/db`, `packages/core` recurrence/streaks/schemas, 39 Vitest + 63 pgTAP, EXPLAIN in `docs/perf/f2-range-query.md`. See PLAN "Estado".
 
 ## Half-done
-Nothing.
+- **F2 PR not opened**: `gh` token is invalid (HTTP 401), so no PR, no GitHub CI run and no merge yet. Branch `v2/f2-db-domain` is pushed and everything is green locally (`pnpm check`, `pnpm knip`, `pnpm db:test` 63/63, types diff clean).
+  - Next: `gh auth login`, then `gh pr create --base main --head v2/f2-db-domain --title "F2: database schema, RLS, domain functions and recurrence engine"` (body: summary in the commit + `docs/perf/f2-range-query.md`), wait for the 4 checks, squash-merge, `git push origin main:staging`.
+- Staging DB (`fzyswfbbdblgkktugpea`) **already has the 6 F2 migrations** (pushed with `supabase db push --remote=<pooler url aws-0-sa-east-1:5432>`; the CLI has no access token, so `link` does not work). If the PR changes a migration, reset staging before pushing again.
 
 ## Not done from the F1 checklist
 - TS 7 `tsc7` fast-typecheck alias: not attempted.
@@ -48,6 +50,7 @@ cd apps/web && pnpm e2e --project desktop-ar --project pixel-auckland
 ```
 
 ## Waiting on Gino
+- `gh auth login` (token expired): blocks every PR/merge from F2 on.
 - Credentials:
   - Google OAuth client.
   - Resend.
