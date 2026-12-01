@@ -1,0 +1,60 @@
+import { expect, type Page } from "@playwright/test";
+
+const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54621";
+const SECRET_KEY = process.env.E2E_SUPABASE_SECRET_KEY ?? "";
+const MAILPIT_URL = process.env.E2E_MAILPIT_URL ?? "http://127.0.0.1:54624";
+
+export const PASSWORD = "planner2026";
+
+export function uniqueEmail(tag: string): string {
+  return `${tag}-${String(Date.now())}-${Math.random().toString(36).slice(2, 8)}@e2e.local`;
+}
+
+interface MailpitList {
+  messages: { ID: string; To: { Address: string }[] }[];
+}
+
+/** Reads the 6-digit code from the latest email sent to `email` (Mailpit API), waiting for it. */
+export async function readCode(email: string): Promise<string> {
+  let code: string | undefined;
+  await expect
+    .poll(
+      async () => {
+        const list = (await (await fetch(`${MAILPIT_URL}/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}`)).json()) as MailpitList;
+        const id = list.messages[0]?.ID;
+        if (!id) return undefined;
+        const msg = (await (await fetch(`${MAILPIT_URL}/api/v1/message/${id}`)).json()) as { Text: string; HTML: string };
+        code = /\b(\d{6})\b/.exec(msg.Text || msg.HTML)?.[1];
+        return code;
+      },
+      { timeout: 15_000 },
+    )
+    .toMatch(/^\d{6}$/);
+  return code ?? "";
+}
+
+/** Creates a confirmed user through the Auth admin API (fast path for tests that don't test signup). */
+export async function createUser(email: string): Promise<string> {
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/admin/users`, {
+    method: "POST",
+    headers: { apikey: SECRET_KEY, Authorization: `Bearer ${SECRET_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password: PASSWORD, email_confirm: true }),
+  });
+  if (!res.ok) throw new Error(`createUser failed: ${String(res.status)} ${await res.text()}`);
+  const user = (await res.json()) as { id: string };
+  return user.id;
+}
+
+export async function login(page: Page, email: string, password = PASSWORD): Promise<void> {
+  await page.goto("/login");
+  await page.getByLabel(/^email$/i).fill(email);
+  await page.getByLabel(/contraseña|password/i).fill(password);
+  await page.getByRole("button", { name: /^(entrar|sign in)$/i }).click();
+}
+
+export async function completeOnboarding(page: Page, username: string): Promise<void> {
+  await expect(page).toHaveURL(/\/onboarding$/);
+  await page.getByLabel(/usuario|username/i).fill(username);
+  await page.getByRole("button", { name: /empezar|get started/i }).click();
+  await expect(page.getByRole("heading", { level: 1, name: /hoy|today/i })).toBeVisible();
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { goalCreate, itemCreate, itemPatch, occurrencePatch } from "./schemas";
+import { goalCreate, itemCreate, itemPatch, occurrencePatch, profilePatch, username } from "./schemas";
 
 describe("schemas", () => {
   it("accepts a minimal item and rejects unknown keys", () => {
@@ -22,5 +22,16 @@ describe("schemas", () => {
   it("goal ranges must be ordered", () => {
     expect(goalCreate.safeParse({ title: "g", start_date: "2026-02-01", end_date: "2026-01-01" }).success).toBe(false);
     expect(goalCreate.safeParse({ title: "g", start_date: "2026-01-01", end_date: "2026-01-01" }).success).toBe(true);
+  });
+});
+
+describe("profile schemas", () => {
+  it("normalizes usernames and rejects invalid ones", () => {
+    expect(username.parse("  Gino_99 ")).toBe("gino_99");
+    expect(username.safeParse("ab").success).toBe(false);
+    expect(username.safeParse("no spaces").success).toBe(false);
+    expect(profilePatch.safeParse({ week_start: 7, quiet_start: "22:30" }).success).toBe(true);
+    expect(profilePatch.safeParse({ week_start: 3 }).success).toBe(false);
+    expect(profilePatch.safeParse({ quiet_end: "25:00" }).success).toBe(false);
   });
 });
