@@ -1,11 +1,19 @@
 # deps
-/node_modules
+node_modules/
 
-# next
-/.next/
-/out/
+# build output
+.next/
+out/
+dist/
+coverage/
+.turbo/
 next-env.d.ts
 *.tsbuildinfo
+
+# tests
+playwright-report/
+test-results/
+blob-report/
 
 # env (never commit)
 .env*
@@ -14,12 +22,12 @@ next-env.d.ts
 # misc
 .DS_Store
 *.pem
-npm-debug.log*
-pnpm-debug.log*
+*.log
 .vercel
 
 # local tooling
-.claude/
+.claude/*
+!.claude/skills/
 PENDIENTES.md
-/supabase/.temp/
-/supabase/.branches/
+supabase/.temp/
+supabase/.branches/

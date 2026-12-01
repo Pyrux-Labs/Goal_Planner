@@ -1,0 +1,88 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/*
+ * Pyrux palette. Raw brand values live here once; components use the
+ * semantic tokens below (bg-surface, text-muted…) so both themes switch
+ * from a single place.
+ */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --gp-bg: #0a0604;
+  --gp-surface: #120d0a;
+  --gp-raised: #1a130f;
+  --gp-overlay: #2a1f18;
+  --gp-text: #fef7f0;
+  --gp-muted: #c9b5a0;
+  --gp-faint: #a8927e;
+  --gp-line: rgb(254 247 240 / 0.07);
+  --gp-ghost: rgb(254 247 240 / 0.22);
+  --gp-accent: #ff7b3d;
+  --gp-accent-strong: #e8641f;
+  --gp-accent-text: #ff7b3d;
+  --gp-on-accent: #0a0604;
+  --gp-gold: #d4a574;
+  --gp-sage: #9db49a;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --gp-bg: #fbf5ee;
+  --gp-surface: #ffffff;
+  --gp-raised: #f3e9dd;
+  --gp-overlay: #eadccd;
+  --gp-text: #1a130f;
+  --gp-muted: #6b5646;
+  --gp-faint: #7a6453;
+  --gp-line: rgb(26 19 15 / 0.08);
+  --gp-ghost: rgb(26 19 15 / 0.2);
+  --gp-accent: #ff7b3d;
+  --gp-accent-strong: #e8641f;
+  --gp-accent-text: #a84510;
+  --gp-on-accent: #1a130f;
+  --gp-gold: #8a5a24;
+  --gp-sage: #5f7f5c;
+}
+
+@theme inline {
+  --color-bg: var(--gp-bg);
+  --color-surface: var(--gp-surface);
+  --color-raised: var(--gp-raised);
+  --color-overlay: var(--gp-overlay);
+  --color-text: var(--gp-text);
+  --color-muted: var(--gp-muted);
+  --color-faint: var(--gp-faint);
+  --color-line: var(--gp-line);
+  --color-ghost: var(--gp-ghost);
+  --color-accent: var(--gp-accent);
+  --color-accent-strong: var(--gp-accent-strong);
+  --color-accent-text: var(--gp-accent-text);
+  --color-on-accent: var(--gp-on-accent);
+  --color-gold: var(--gp-gold);
+  --color-sage: var(--gp-sage);
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+}
+
+@layer base {
+  body {
+    background-color: var(--gp-bg);
+    color: var(--gp-text);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--gp-accent);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

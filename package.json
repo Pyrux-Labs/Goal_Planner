@@ -6,25 +6,29 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
-  },
-  "dependencies": {
-    "next": "16.4.6",
-    "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "dev": "turbo run dev --filter=@gp/web",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "e2e": "pnpm --filter @gp/web e2e",
+    "check": "turbo run typecheck lint test build",
+    "knip": "knip",
+    "db:start": "supabase start",
+    "db:reset": "supabase db reset",
+    "db:test": "supabase test db",
+    "db:types": "supabase gen types typescript --local --schema public > packages/db/src/database.types.ts"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "4.3.5",
+    "@eslint/js": "10.0.1",
     "@types/node": "26.6.11",
-    "@types/react": "^19.3.3",
-    "@types/react-dom": "^19.3.0",
+    "@vitest/coverage-v8": "5.1.2",
     "eslint": "10.16.0",
-    "eslint-config-next": "16.4.6",
-    "tailwindcss": "4.3.5",
-    "typescript": "6.0.3"
+    "knip": "6.49.0",
+    "supabase": "3.4.0",
+    "turbo": "2.11.13",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2"
   }
 }

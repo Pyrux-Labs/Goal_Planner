@@ -1,0 +1,17 @@
+{
+  "meta": {
+    "title": "Goal Planner",
+    "description": "Goals, measurable habits and events in one calendar."
+  },
+  "soon": {
+    "title": "Goal Planner 2.0",
+    "headline": "We're rebuilding it from scratch.",
+    "body": "Goals, measurable habits and events in one calendar, with reminders and a connection to your AI assistant. Back soon.",
+    "madeBy": "A <pyrux>Pyrux</pyrux> project"
+  },
+  "shell": {
+    "today": "Today",
+    "empty": "Nothing planned for today yet.",
+    "skip": "Skip to content"
+  }
+}

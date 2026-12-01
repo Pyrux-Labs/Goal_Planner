@@ -7,8 +7,9 @@
 
 | Fase | Estado | Notas |
 |---|---|---|
-| F0 | En curso | Tag `v1.0` y rama `v1` creados. Baseline Lighthouse de la v1 en `docs/perf/v1-baseline.md`. Página "próximamente" en `main`. Pendiente: borrar Supabase v1 (falta login de la CLI), crear staging/prod, DNS de staging, mockups. |
-| F1–F12 | Pendiente | |
+| F0 | Hecha | Tag `v1.0` + rama `v1`. Baseline en `docs/perf/v1-baseline.md`. Snapshot del esquema v1 en `docs/v1/db-snapshot.sql`. Proyecto Supabase v1 (`jbfzvoxddrydtawekviz`) **borrado** el 2026-12-01; no había dumps locales (confirmado por Gino). Staging creado: `fzyswfbbdblgkktugpea` (sa-east-1). Prod **pendiente**: el free permite 2 proyectos activos por cuenta y `tanda` ocupa el otro (ver "Lo que necesito de Gino"). `staging.goalplanner.com.ar` → rama `staging`. Mockups aprobados: https://claude.ai/artifact/KWAxn2fhZiQWWDsuJBbJ9L |
+| F1 | En curso | Monorepo pnpm + Turborepo, CI, Dependabot, gitleaks, knip, Sentry (sin DSN aún), next-intl, temas, CSP con nonce, `LAUNCH_MODE`. |
+| F2–F12 | Pendiente | |
 
 ## Contexto
 
@@ -64,6 +65,7 @@ La v1 (Next 16.2 + Supabase) se hizo con IA y tiene problemas de base. El esquem
 - No hay CSP ni headers de seguridad. Google Analytics carga sin consentimiento.
 - `.gitignore` no cubre `.env.production` ni `.env.development`.
 - **El repo es público** (Pyrux-Labs/Goal_Planner): hay que extremar el escaneo de secretos.
+- Encontrado al sacar el snapshot (F0): `create_task_with_repeat_days`, `create_habit_with_repeat_days` y los `update_*` son `SECURITY DEFINER` (saltean RLS) y **no verifican que `p_goal_id` sea del usuario**: se podían colgar tareas de un goal ajeno. La RLS estaba activa en las 8 tablas con políticas por `auth.uid()`.
 
 **Deuda y UI**
 - No hay tests, CI ni Dependabot.
@@ -321,7 +323,8 @@ Medidas de diseño para entrar en el free:
 - Rate limits.
 
 ## Lo que necesito de Gino (no frena el resto)
-- Login en Supabase CLI y Vercel CLI en esta máquina. Acceso a GitHub ya hay.
+- ~~Login en Supabase CLI y Vercel CLI~~ (hecho).
+- **Antes del corte (F11):** pausar `tanda` (o pasar a Pro) para poder crear el proyecto Supabase de prod; el free permite 2 activos por cuenta.
 - Credenciales:
   - Google OAuth (cliente nuevo para staging y prod).
   - Cuenta Resend.
