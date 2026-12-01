@@ -45,7 +45,7 @@
   - pgTAP de jobs, locks, invalidación, cron, feeds y grants de `service_role`;
   - e2e de manifest, íconos, SW, tilde offline → sync, días precalentados offline, página offline, job con secreto y feed con revocación.
 - **Pendiente con Gino**: la prueba real de push en Android Chrome y en la PWA de iOS (ver TODO). |
-| F8 | Hecha (PR pendiente de número) | API REST, MCP y conexiones de IA:
+| F8 | Hecha (PR #40) | API REST, MCP y conexiones de IA:
 - **Una sola lista de operaciones** (`lib/api/operations.ts`, esquemas Zod): la usan las rutas REST, las tools MCP y el OpenAPI 3.1 (`/api/v1/openapi.json`, docs con Scalar en `/docs/api`).
 - **DB**: `api_call()` (solo `service_role`) fija claims y actor, hace `set local role authenticated` (RLS de verdad) y en modo `read` rechaza escrituras en SQL. Auditoría por actor (`token` / `oauth`) → historial por conexión con deshacer. `rate_limit_take` (bucket en Postgres), tokens personales hasheados (máx. 20), `upsert_ai_connection`, `connection_history`, limpieza diaria con pg_cron.
 - **REST** `/api/v1`: agenda, search, goals, items (crear con texto libre o estructurado, editar con alcance, mover, borrar), entries (completar, valor), undo. `Idempotency-Key` (misma clave + mismo cuerpo → misma respuesta con `Idempotent-Replayed`; otro cuerpo → 422), 429 con `Retry-After` (`API_RATE_LIMIT_PER_MINUTE`, 120 por defecto), errores `{error:{code,message,issues}}`.
@@ -54,7 +54,15 @@
 - **Tests**: pgTAP 060 (14: permisos, read-only, RLS entre usuarios, auditoría, rate limit, límite de tokens); e2e de REST (401, idempotencia, 403 de solo lectura, 400 con issues, undo, contrato OpenAPI), 429, MCP con token y flujo OAuth completo (DCR → consentimiento → canje PKCE → MCP de solo lectura → revocar → 401) + axe.
 - **Desvíos**: el flujo OAuth se prueba directo con Playwright contra el OAuth Server local, no con MCP Inspector. La regla WAF de Vercel queda para F11 (cuando haya prod).
 - **Pendiente con Gino**: habilitar el OAuth Server en staging y aplicar la migración `20261203120000_api.sql` (ver TODO). |
-| F9–F12 | Pendiente | |
+| F9 | Hecha (PR pendiente de número) | Social:
+- **DB** (`20261204120000_social.sql`): helpers `blocked_between`, `are_friends`, `item_people`, `can_view_item`, todos SECURITY DEFINER; funciones `search_profiles` (por prefijo de username), `list_friends`, `send_friend_request` (si el otro ya había pedido, acepta), `respond_friend_request`, `remove_friend`, `block_user` (corta amistad, membresías compartidas y kudos), `profile_card`, `invite_preview` / `accept_invite` (links de 10 usos y 14 días, token hasheado), `share_item` (solo a amigos), `item_people_list` y `friend_feed`. Los perfiles ajenos nunca exponen zona, horario de descanso ni email. Kudos con policy `can_kudos` (solo sobre actividad visible, a quien la hizo, nunca a uno mismo). Sin inserts directos en `item_members`.
+- **Avisos sociales**: trigger en `entries` → `social_pushes` (único por persona, hábito y día; respeta `notify`; nada para días viejos). El job de cada minuto (`/api/jobs/reminders`) los manda; en horario de descanso o con más de 2 h quedan solo en la bandeja.
+- **Visibilidad**: privado / amigos / solo los que lo comparten, en el editor (por defecto la del perfil). Compartir convierte "privado" en "miembros".
+- **UI**: pestaña Amigos (Ajustes pasa a un ícono arriba en el teléfono) con solicitudes, actividad con kudos, búsqueda, link de invitación, amigos, compartidos y bloqueados; perfil `/u/[username]`; `/invite/[token]`; `/items/[id]/people` con ranking de 30 días (cumplimiento y racha), racha grupal, sumar amigos, link, avisos on/off y salir. Los miembros que abren un ítem ajeno van a la página de personas.
+- **Tests**: pgTAP 070 (26: amigo, no amigo, bloqueado en las dos direcciones, ex miembro, kudos, invitaciones, avisos); unit de `groupStats`; e2e con 2 usuarios (solicitud → aceptar → compartir → ranking → feed → kudos → bloqueo oculta todo) e invitación por link + axe.
+- **Fix de test**: el e2e semanal de ítems era flaky con carga (la pestaña Hoy oculta tarda en revalidar).
+- **Pendiente con Gino**: aplicar la migración en staging (ver TODO). |
+| F10–F12 | Pendiente | |
 
 ## Contexto
 

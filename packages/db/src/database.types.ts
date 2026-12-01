@@ -499,6 +499,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"social_pushes": {
+                  Row: {
+                    "actor_id": string,"claimed_at": string | null,"created_at": string,"id": string,"item_id": string,"occurrence_date": string,"recipient_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_id": string,"claimed_at"?: string | null,"created_at"?: string,"id"?: string,"item_id": string,"occurrence_date": string,"recipient_id": string
+                  }
+                  Update: {
+                    "actor_id"?: string,"claimed_at"?: string | null,"created_at"?: string,"id"?: string,"item_id"?: string,"occurrence_date"?: string,"recipient_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "social_pushes_actor_id_fkey"
+      columns: ["actor_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "social_pushes_item_id_fkey"
+      columns: ["item_id"]
+isOneToOne: false
+      referencedRelation: "items"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "social_pushes_recipient_id_fkey"
+      columns: ["recipient_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -519,12 +551,23 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "api_call":
+            "accept_invite":
+{ Args: { "p_token_hash": string }; Returns: Json
+                           },
+"api_call":
 { Args: { "p_access": string,"p_actor_id": string,"p_actor_kind": string,"p_args"?: Json,"p_fn": string,"p_idempotency_key"?: string,"p_user": string }; Returns: Json
+                           },
+"block_user":
+{ Args: { "p_user_id": string }; Returns: undefined
                            },
 "claim_reminder_jobs":
 { Args: { "p_limit"?: number }; Returns: {
               "all_day": boolean,"done": boolean,"fire_at": string,"item_id": string,"kind": string,"locale": string,"location": string,"occurrence_date": string,"reminder_id": string,"start_time": string,"title": string,"user_id": string
+            }[]
+                           },
+"claim_social_pushes":
+{ Args: { "p_limit"?: number }; Returns: {
+              "actor_name": string,"created_at": string,"id": string,"item_id": string,"item_title": string,"locale": string,"occurrence_date": string,"quiet_end": string,"quiet_start": string,"recipient_id": string,"timezone": string
             }[]
                            },
 "complete_item":
@@ -553,8 +596,21 @@ isOneToOne: false
 "delete_item":
 { Args: { "p_id": string,"p_occurrence"?: string,"p_scope"?: string }; Returns: Json
                            },
+"friend_feed":
+{ Args: { "p_before"?: string,"p_limit"?: number }; Returns: {
+              "at": string,"avatar_path": string,"display_name": string,"item_id": string,"item_kind": string,"item_title": string,"kudoed": boolean,"kudos": number,"occurrence_date": string,"unit": string,"user_id": string,"username": string,"value": number
+            }[]
+                           },
 "has_entitlement":
 { Args: { "p_entitlement": string }; Returns: boolean
+                           },
+"invite_preview":
+{ Args: { "p_token_hash": string }; Returns: Json
+                           },
+"item_people_list":
+{ Args: { "p_item_id": string }; Returns: {
+              "avatar_path": string,"display_name": string,"notify": boolean,"role": string,"user_id": string,"username": string
+            }[]
                            },
 "items_in_range":
 { Args: { "p_from": string,"p_to": string }; Returns: {
@@ -589,8 +645,21 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
+"list_blocked":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "display_name": string,"user_id": string,"username": string
+            }[]
+                           },
+"list_friends":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "avatar_path": string,"display_name": string,"friendship_id": string,"relation": string,"since": string,"user_id": string,"username": string
+            }[]
+                           },
 "log_value":
 { Args: { "p_item_id": string,"p_note"?: string,"p_occurrence": string,"p_value": number }; Returns: Json
+                           },
+"profile_card":
+{ Args: { "p_username": string }; Returns: Json
                            },
 "rate_limit_take":
 { Args: { "p_bucket": string,"p_capacity": number,"p_period_seconds": number }; Returns: number
@@ -600,8 +669,28 @@ isOneToOne: false
               "exceptions": Json,"item": Json,"offset_minutes": number,"quiet_end": string,"quiet_start": string,"reminder_id": string,"timezone": string,"user_id": string
             }[]
                            },
+"remove_friend":
+{ Args: { "p_user_id": string }; Returns: undefined
+                           },
+"respond_friend_request":
+{ Args: { "p_accept": boolean,"p_friendship_id": string }; Returns: undefined
+                           },
+"search_profiles":
+{ Args: { "p_query": string }; Returns: {
+              "avatar_path": string,"display_name": string,"id": string,"relation": string,"username": string
+            }[]
+                           },
+"send_friend_request":
+{ Args: { "p_username": string }; Returns: string
+                           },
 "set_entry":
 { Args: { "p_item_id": string,"p_note"?: string,"p_occurrence": string,"p_status": string,"p_value"?: number }; Returns: Json
+                           },
+"share_item":
+{ Args: { "p_item_id": string,"p_user_id": string }; Returns: undefined
+                           },
+"unblock_user":
+{ Args: { "p_user_id": string }; Returns: undefined
                            },
 "undo":
 { Args: { "p_action_id": number }; Returns: Json

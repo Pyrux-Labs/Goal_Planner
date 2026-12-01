@@ -59,11 +59,17 @@ export async function completeOnboarding(page: Page, username: string): Promise<
   await expect(page.getByRole("heading", { level: 2, name: /^(hoy|today),/i })).toBeVisible();
 }
 
-/** A fresh, onboarded user signed in on `page`. */
-export async function signedInUser(page: Page, tag: string): Promise<string> {
+/** A fresh, onboarded user signed in on `page`, with its username. */
+export async function onboardedUser(page: Page, tag: string): Promise<{ email: string; username: string }> {
   const email = uniqueEmail(tag);
+  const username = `${tag.slice(0, 6)}${String(Date.now()).slice(-7)}${String(Math.floor(Math.random() * 100))}`;
   await createUser(email);
   await login(page, email);
-  await completeOnboarding(page, `${tag.slice(0, 6)}${String(Date.now()).slice(-7)}${String(Math.floor(Math.random() * 100))}`);
-  return email;
+  await completeOnboarding(page, username);
+  return { email, username };
+}
+
+/** A fresh, onboarded user signed in on `page`. */
+export async function signedInUser(page: Page, tag: string): Promise<string> {
+  return (await onboardedUser(page, tag)).email;
 }

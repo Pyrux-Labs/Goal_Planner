@@ -1,6 +1,6 @@
 # Handoff — Goal Planner v2
 
-_Last updated: 2026-12-01 (F8 in PR, F9 next)._
+_Last updated: 2026-12-01 (F9 in PR, F10 next)._
 
 ## Done
 - **F0**:
@@ -29,12 +29,12 @@ _Last updated: 2026-12-01 (F8 in PR, F9 next)._
   2. Staging Auth: email templates from `supabase/templates`, site URL `https://staging.goalplanner.com.ar`, redirect `…/auth/callback`, min password 8 + letters_digits, confirmations on. With `supabase login`: `supabase config push --project-ref fzyswfbbdblgkktugpea`.
   3. ~~Migration `20261201150000_account_storage.sql`~~ already pushed to the staging DB.
 
-## Next step: F9 (social), see docs/PLAN-v2.md
-- F8 on branch `v2/f8-api-mcp` (PR).
+## Next step: F10 (payments, switched off), see docs/PLAN-v2.md
+- F8 merged (PR #40). F9 on branch `v2/f9-social` (PR).
 
 ## Resume
 ```bash
-cd ~/Proyectos/Goal_Planner && git checkout main && git pull && git checkout v2/f9-social
+cd ~/Proyectos/Goal_Planner && git checkout main && git pull && git checkout v2/f10-payments
 pnpm install
 pnpm db:start && pnpm db:reset   # local Supabase + seed on ports 546xx (tanda uses 543xx/544xx)
 pnpm check && pnpm db:test
@@ -49,7 +49,7 @@ cd apps/web && pnpm e2e --project desktop-ar --project pixel-auckland
   - Resend.
   - Sentry DSN and auth token.
   - Mercado Pago / Polar sandbox.
-- Apply pending migrations to the staging DB (the CLI asks a human to confirm hosted changes): `20261202120000_reminders_feeds.sql`, `20261203120000_api.sql`. Run `pnpm exec supabase db push --db-url "postgresql://postgres.fzyswfbbdblgkktugpea:<password>@aws-0-sa-east-1.pooler.supabase.com:5432/postgres"` and confirm.
+- Apply pending migrations to the staging DB (the CLI asks a human to confirm hosted changes): `20261202120000_reminders_feeds.sql`, `20261203120000_api.sql`, `20261204120000_social.sql`. Run `pnpm exec supabase db push --db-url "postgresql://postgres.fzyswfbbdblgkktugpea:<password>@aws-0-sa-east-1.pooler.supabase.com:5432/postgres"` and confirm.
 - F7 on staging (Vercel Preview env + staging DB):
   - `SUPABASE_SECRET_KEY` (staging secret key);
   - `NEXT_PUBLIC_VAPID_PUBLIC_KEY` + `VAPID_PRIVATE_KEY` (generate with `node -e 'console.log(require("web-push").generateVAPIDKeys())'` from `apps/web`);
