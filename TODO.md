@@ -1,6 +1,6 @@
 # Handoff — Goal Planner v2
 
-_Last updated: 2026-12-01 (F5 in PR)._
+_Last updated: 2026-12-01 (F5 merged, F6 next)._
 
 ## Done
 - **F0**:
@@ -30,11 +30,11 @@ _Last updated: 2026-12-01 (F5 in PR)._
   3. ~~Migration `20261201150000_account_storage.sql`~~ already pushed to the staging DB.
 
 ## Next step: F6 (stats), see docs/PLAN-v2.md
-- F5 is in a PR on `v2/f5-calendar`. Then F6: monthly stats in `@gp/core` (one calculation for every page), annual behind `entitlement('annual_stats')` checked on the server.
+- F5 merged (PR #37). F6: monthly stats in `@gp/core` (one calculation for every page), annual behind `entitlement('annual_stats')` checked on the server.
 
 ## Resume
 ```bash
-cd ~/Proyectos/Goal_Planner && git checkout main && git pull && git checkout -b v2/f5-calendar
+cd ~/Proyectos/Goal_Planner && git checkout main && git pull && git checkout v2/f6-stats
 pnpm install
 pnpm db:start && pnpm db:reset   # local Supabase + seed on ports 546xx (tanda uses 543xx/544xx)
 pnpm check && pnpm db:test
