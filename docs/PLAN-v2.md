@@ -45,7 +45,7 @@
   - pgTAP de jobs, locks, invalidación, cron, feeds y grants de `service_role`;
   - e2e de manifest, íconos, SW, tilde offline → sync, días precalentados offline, página offline, job con secreto y feed con revocación.
 - **Pendiente con Gino**: la prueba real de push en Android Chrome y en la PWA de iOS (ver TODO). |
-| F8 | Hecha (PR pendiente de número) | API REST, MCP y conexiones de IA:
+| F8 | Hecha (PR #40) | API REST, MCP y conexiones de IA:
 - **Una sola lista de operaciones** (`lib/api/operations.ts`, esquemas Zod): la usan las rutas REST, las tools MCP y el OpenAPI 3.1 (`/api/v1/openapi.json`, docs con Scalar en `/docs/api`).
 - **DB**: `api_call()` (solo `service_role`) fija claims y actor, hace `set local role authenticated` (RLS de verdad) y en modo `read` rechaza escrituras en SQL. Auditoría por actor (`token` / `oauth`) → historial por conexión con deshacer. `rate_limit_take` (bucket en Postgres), tokens personales hasheados (máx. 20), `upsert_ai_connection`, `connection_history`, limpieza diaria con pg_cron.
 - **REST** `/api/v1`: agenda, search, goals, items (crear con texto libre o estructurado, editar con alcance, mover, borrar), entries (completar, valor), undo. `Idempotency-Key` (misma clave + mismo cuerpo → misma respuesta con `Idempotent-Replayed`; otro cuerpo → 422), 429 con `Retry-After` (`API_RATE_LIMIT_PER_MINUTE`, 120 por defecto), errores `{error:{code,message,issues}}`.
