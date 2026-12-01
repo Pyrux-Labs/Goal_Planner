@@ -3,8 +3,8 @@ import { serverEnv } from "@/lib/env";
 
 const SOON_PATH = "/soon";
 
-function buildCsp(nonce: string, isDev: boolean): string {
-  return [
+function buildCsp(nonce: string, isDev: boolean, isHttps: boolean): string {
+  const directives = [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""}`,
     // next/font and Tailwind emit inline <style>; nonce-only styles break hydration of style attrs.
@@ -16,8 +16,10 @@ function buildCsp(nonce: string, isDev: boolean): string {
     "base-uri 'self'",
     "form-action 'self'",
     "frame-ancestors 'none'",
-    "upgrade-insecure-requests",
-  ].join("; ");
+  ];
+  // WebKit applies this even on http://localhost (Chromium exempts it), which blocks all CSS in local e2e.
+  if (isHttps) directives.push("upgrade-insecure-requests");
+  return directives.join("; ");
 }
 
 export function proxy(request: NextRequest) {
@@ -29,7 +31,7 @@ export function proxy(request: NextRequest) {
   }
 
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
-  const csp = buildCsp(nonce, process.env.NODE_ENV === "development");
+  const csp = buildCsp(nonce, process.env.NODE_ENV === "development", request.nextUrl.protocol === "https:");
 
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
