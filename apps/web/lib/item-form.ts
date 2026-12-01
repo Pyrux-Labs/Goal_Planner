@@ -22,6 +22,10 @@ import type { ErrorKey } from "@/lib/auth-errors";
 
 export type Scope = "all" | "this" | "following";
 
+type Visibility = "private" | "friends" | "members";
+const VISIBILITIES: readonly Visibility[] = ["private", "friends", "members"];
+const asVisibility = (v: string): Visibility => VISIBILITIES.find((x) => x === v) ?? "private";
+
 export interface ItemFormValues {
   kind: "task" | "habit" | "event";
   title: string;
@@ -37,6 +41,7 @@ export interface ItemFormValues {
   unit: string | null;
   dailyTarget: number | null;
   targetOp: "gte" | "lte";
+  visibility: Visibility;
   /** Minutes before; null = none, undefined = leave as is */
   reminder: number | null | undefined;
 }
@@ -123,6 +128,7 @@ export function parseItemForm(fd: FormData): Parsed<ItemFormValues> {
       unit: measure === "value" ? orNull(str(fd, "unit")) : null,
       dailyTarget,
       targetOp: str(fd, "target_op") === "lte" ? "lte" : "gte",
+      visibility: asVisibility(str(fd, "visibility")),
       reminder,
     },
   };
@@ -156,6 +162,7 @@ export function createPayload(v: ItemFormValues, tzid: string): Payload {
     unit: v.unit,
     daily_target: v.dailyTarget,
     target_op: v.targetOp,
+    visibility: v.visibility,
   };
 }
 
@@ -222,6 +229,7 @@ export function updatePlan(v: ItemFormValues, old: ItemRow, scope: Scope, occurr
       unit: v.unit,
       daily_target: v.dailyTarget,
       target_op: v.targetOp,
+      visibility: v.visibility,
     },
   };
 }

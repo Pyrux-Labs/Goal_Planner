@@ -28,6 +28,7 @@ interface ItemFormInitial {
   unit: string;
   dailyTarget: string;
   targetOp: "gte" | "lte";
+  visibility: "private" | "friends" | "members";
   reminder: string;
 }
 
@@ -144,6 +145,11 @@ export function ItemForm({ initial, goals, weekdayLabels, recurring, cancelHref 
               {g.title}
             </option>
           ))}
+        </SelectField>
+        <SelectField name="visibility" label={t("visibility")} defaultValue={initial.visibility}>
+          <option value="private">{t("visibility_private")}</option>
+          <option value="friends">{t("visibility_friends")}</option>
+          <option value="members">{t("visibility_members")}</option>
         </SelectField>
       </Group>
 

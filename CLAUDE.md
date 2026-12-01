@@ -67,6 +67,7 @@ Vercel project root directory is `apps/web`. Local DB passwords for the cloud pr
 - The service worker lives in `worker/sw.ts` (own tsconfig, WebWorker lib), built by `@serwist/turbopack` in `app/serwist/[path]/route.ts`. `web-push` 4 is ESM-only: use named imports.
 - Recurrence expands in wall-clock time and then attaches the zone, so DST-skipped local times shift forward instead of vanishing. Reminders: `nextFire`/`outsideQuietHours` in `@gp/core`, job in `lib/reminders-job.ts`.
 - API/MCP: every capability is one entry in `lib/api/operations.ts`; REST (`lib/api/rest.ts`), MCP (`lib/api/mcp.ts`) and OpenAPI are generated from it. Calls go through `api_call()` as `service_role`, which switches to `authenticated` for the rest of the transaction (in pgTAP: `reset role; set local role service_role;` before each call). OAuth consent flow: Supabase redirects to `site_url` + `/oauth/consent`.
+- Social visibility lives in SECURITY DEFINER helpers (`private.are_friends`, `blocked_between`, `can_view_item`) and functions (`friend_feed`, `profile_card`…); other people's profiles are never selectable directly. "X is done" pushes: trigger → `social_pushes` → the same per-minute job as reminders.
 - `supabase test db` needs `pnpm db:reset` first after editing a migration (it does not re-apply them).
 
 ## Commands

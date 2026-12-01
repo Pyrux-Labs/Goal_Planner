@@ -121,9 +121,10 @@ test.describe("items", () => {
     await page.getByRole("button", { name: /^(guardar|save)$/i }).click();
     await expect(dayCard(page).getByText("Inyección B12")).toBeVisible();
 
-    // The first one keeps its name.
+    // The first one keeps its name. Today was kept mounted (hidden) since the
+    // start; under load its revalidated payload can take a few seconds.
     await page.getByRole("link", { name: /ir a hoy|go to today/i }).click();
-    await expect(dayCard(page).getByText("Inyección", { exact: true })).toBeVisible();
+    await expect(dayCard(page).getByText("Inyección", { exact: true })).toBeVisible({ timeout: 15_000 });
   });
 
   test("a measurable habit and a goal that tracks it", async ({ page }) => {

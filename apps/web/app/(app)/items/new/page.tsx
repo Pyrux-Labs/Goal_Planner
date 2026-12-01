@@ -45,6 +45,7 @@ export default async function NewItemPage({ searchParams }: PageProps<"/items/ne
           unit: "",
           dailyTarget: "",
           targetOp: "gte",
+          visibility: profile.default_visibility === "friends" || profile.default_visibility === "members" ? profile.default_visibility : "private",
           reminder: "60",
         }}
         goals={goals}
