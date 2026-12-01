@@ -1,5 +1,7 @@
 /** Routes reachable without a session. */
-const PUBLIC_PREFIXES = ["/login", "/signup", "/verify", "/forgot", "/reset", "/auth/", "/legal/", "/soon"] as const;
+const PUBLIC_PREFIXES = ["/login", "/signup", "/verify", "/forgot", "/reset", "/auth/", "/legal/", "/soon",
+  // Token-authenticated (cron secret, feed token) or static PWA files.
+  "/api/jobs/", "/api/calendar/", "/serwist/", "/manifest.webmanifest", "/icons/", "/~offline"] as const;
 /** Auth screens a signed-in user should not see. */
 const GUEST_ONLY = ["/login", "/signup", "/verify", "/forgot"] as const;
 

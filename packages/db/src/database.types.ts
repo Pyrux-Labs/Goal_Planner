@@ -79,6 +79,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"calendar_feeds": {
+                  Row: {
+                    "created_at": string,"last_used_at": string | null,"token_hash": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"last_used_at"?: string | null,"token_hash": string,"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"last_used_at"?: string | null,"token_hash"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "calendar_feeds_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"entries": {
                   Row: {
                     "created_at": string,"id": string,"item_id": string,"note": string | null,"occurrence_date": string,"status": string,"updated_at": string,"user_id": string,"value": number | null
@@ -499,7 +519,12 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "complete_item":
+            "claim_reminder_jobs":
+{ Args: { "p_limit"?: number }; Returns: {
+              "all_day": boolean,"done": boolean,"fire_at": string,"item_id": string,"kind": string,"locale": string,"location": string,"occurrence_date": string,"reminder_id": string,"start_time": string,"title": string,"user_id": string
+            }[]
+                           },
+"complete_item":
 { Args: { "p_done"?: boolean,"p_item_id": string,"p_occurrence": string }; Returns: Json
                            },
 "create_goal":
@@ -555,6 +580,11 @@ isOneToOne: false
       } },
 "log_value":
 { Args: { "p_item_id": string,"p_note"?: string,"p_occurrence": string,"p_value": number }; Returns: Json
+                           },
+"reminders_to_schedule":
+{ Args: { "p_limit"?: number }; Returns: {
+              "exceptions": Json,"item": Json,"offset_minutes": number,"quiet_end": string,"quiet_start": string,"reminder_id": string,"timezone": string,"user_id": string
+            }[]
                            },
 "set_entry":
 { Args: { "p_item_id": string,"p_note"?: string,"p_occurrence": string,"p_status": string,"p_value"?: number }; Returns: Json

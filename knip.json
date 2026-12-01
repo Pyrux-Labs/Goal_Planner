@@ -3,7 +3,8 @@
   "workspaces": {
     "apps/web": {
       "entry": [
-        "e2e/**/*.spec.ts"
+        "e2e/**/*.spec.ts",
+        "worker/sw.ts"
       ]
     },
     "packages/core": {},

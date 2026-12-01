@@ -12,7 +12,11 @@
   "shell": {
     "today": "Today",
     "empty": "Nothing planned for today yet.",
-    "skip": "Skip to content"
+    "skip": "Skip to content",
+    "offline": "Offline",
+    "syncing": "Syncing…",
+    "offlineBody": "This screen wasn't saved on the device yet. Your agenda for the next 14 days works offline.",
+    "retry": "Try again"
   },
   "nav": {
     "today": "Today",
@@ -151,7 +155,8 @@
     "lte": "≤",
     "dayLabel": "{date}, {done} of {total} done",
     "todayPrefix": "Today",
-    "swipeHint": "Swipe to change day"
+    "swipeHint": "Swipe to change day",
+    "savedOffline": "Saved offline. It syncs when you're back online."
   },
   "quickAdd": {
     "open": "Add",
@@ -310,5 +315,34 @@
     "more": "More",
     "done": "Done",
     "name": "Name"
+  },
+  "reminders": {
+    "at": "At {time}",
+    "allDay": "Today",
+    "test": "This is how reminders will look.",
+    "testTitle": "Goal Planner"
+  },
+  "notifications": {
+    "title": "Reminders",
+    "body": "We notify you before each timed event or task, even with the app closed, outside your quiet hours.",
+    "enable": "Turn on reminders",
+    "disable": "Turn off on this device",
+    "test": "Send a test",
+    "testSent": "Done, it should arrive in a few seconds.",
+    "failed": "That didn't work. Try again.",
+    "denied": "Notifications are blocked for this site. Allow them in your browser settings.",
+    "unsupported": "This browser doesn't support notifications.",
+    "iosInstall": "On iPhone, reminders need the installed app: tap Share, then \"Add to Home Screen\". Open it from there and come back here.",
+    "notConfigured": "Reminders aren't available yet.",
+    "feedTitle": "External calendar",
+    "feedBody": "Subscribe from Google, Apple or Outlook with a private link. It updates by itself.",
+    "feedCreate": "Create link",
+    "feedRotate": "Create a new link",
+    "feedRevoke": "Revoke link",
+    "feedUrl": "Your private link",
+    "feedOnce": "Save it: for security we won't show it again. If you lose it, create a new one.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "addToGoogle": "Add to Google Calendar"
   }
 }

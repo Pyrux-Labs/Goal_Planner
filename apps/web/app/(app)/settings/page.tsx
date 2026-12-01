@@ -7,7 +7,10 @@ import { DeleteAccountForm } from "@/components/account/delete-account-form";
 import { PreferencesForm } from "@/components/account/preferences-form";
 import { ProfileForm } from "@/components/account/profile-form";
 import { ThemeSwitch } from "@/components/account/theme-switch";
+import { CalendarFeed } from "@/components/notifications/calendar-feed";
+import { PushSettings } from "@/components/notifications/push-settings";
 import { serverEnv } from "@/lib/env";
+import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/profile";
 import { timeZoneOptions } from "@/lib/time-zones";
 
@@ -33,6 +36,10 @@ export default async function SettingsPage() {
   const { id, email, profile } = await getViewer();
   const t = await getTranslations("settings");
   const ta = await getTranslations("auth");
+  const tn = await getTranslations("notifications");
+  const supabase = await createClient();
+  const { count } = await supabase.from("calendar_feeds").select("user_id", { count: "exact", head: true });
+  const hasFeed = (count ?? 0) > 0;
   const avatarUrl = profile.avatar_path
     ? `${serverEnv.supabaseUrl}/storage/v1/object/public/avatars/${profile.avatar_path}`
     : null;
@@ -68,6 +75,14 @@ export default async function SettingsPage() {
           quietEnd={profile.quiet_end}
           defaultVisibility={profile.default_visibility}
         />
+      </Section>
+
+      <Section id="settings-reminders" title={tn("title")}>
+        <PushSettings publicKey={serverEnv.vapid?.publicKey ?? null} />
+      </Section>
+
+      <Section id="settings-feed" title={tn("feedTitle")}>
+        <CalendarFeed active={hasFeed} />
       </Section>
 
       <Section id="settings-data" title={t("data")}>

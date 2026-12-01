@@ -63,6 +63,9 @@ Vercel project root directory is `apps/web`. Local DB passwords for the cloud pr
 - Next 16 keeps the previous route mounted but hidden (`<Activity>`): in e2e filter locators with `:visible` / `filter({ visible: true })` after client navigations. Week grid placement classes (`row-start-*`…) are safelisted with `@source inline` in globals.css.
 - Goal colors are palette names (`lib/goal-colors.ts`), never hex; no inline `style`.
 - PostgREST caps responses at 1000 rows: paginate (`.range`) anything that can grow (see `app/api/export`).
+- New tables need an explicit `grant all … to service_role`: the RLS migration's `grant all on all tables` only covered tables that existed then (pgTAP 050 checks it).
+- The service worker lives in `worker/sw.ts` (own tsconfig, WebWorker lib), built by `@serwist/turbopack` in `app/serwist/[path]/route.ts`. `web-push` 4 is ESM-only: use named imports.
+- Recurrence expands in wall-clock time and then attaches the zone, so DST-skipped local times shift forward instead of vanishing. Reminders: `nextFire`/`outsideQuietHours` in `@gp/core`, job in `lib/reminders-job.ts`.
 - `supabase test db` needs `pnpm db:reset` first after editing a migration (it does not re-apply them).
 
 ## Commands

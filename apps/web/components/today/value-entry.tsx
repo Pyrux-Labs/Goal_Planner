@@ -4,6 +4,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useOptimistic, useState, useTransition } from "react";
 import { Toast } from "@/components/ui/toast";
 import { logValue } from "@/lib/item-actions";
+import { enqueue, isNetworkError } from "@/lib/offline-queue";
 
 interface ValueEntryProps {
   itemId: string;
@@ -17,9 +18,10 @@ interface ValueEntryProps {
 export function ValueEntry({ itemId, occurrence, title, value, unit }: ValueEntryProps) {
   const t = useTranslations("today");
   const format = useFormatter();
-  const [shown, setShown] = useOptimistic(value);
+  const [local, setLocal] = useState<{ value: number | null } | null>(null);
+  const [shown, setShown] = useOptimistic(local ? local.value : value);
   const [editing, setEditing] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [toast, setToast] = useState<"failed" | "offline" | null>(null);
   const [, startTransition] = useTransition();
   const inputId = `value-${itemId}-${occurrence}`;
 
@@ -28,11 +30,26 @@ export function ValueEntry({ itemId, occurrence, title, value, unit }: ValueEntr
     const next = raw === "" ? null : Number(raw);
     if (next !== null && !Number.isFinite(next)) return;
     setEditing(false);
-    setFailed(false);
+    setToast(null);
+    const queue = async () => {
+      setLocal({ value: next });
+      await enqueue({ kind: "value", itemId, occurrence, value: next });
+      setToast("offline");
+    };
+    if (!navigator.onLine) {
+      void queue();
+      return;
+    }
     startTransition(async () => {
       setShown(next);
-      const result = await logValue(itemId, occurrence, next);
-      if (!result.ok) setFailed(true);
+      try {
+        const result = await logValue(itemId, occurrence, next);
+        if (result.ok) setLocal(null);
+        else setToast("failed");
+      } catch (error) {
+        if (isNetworkError(error)) await queue();
+        else setToast("failed");
+      }
     });
   }
 
@@ -70,9 +87,9 @@ export function ValueEntry({ itemId, occurrence, title, value, unit }: ValueEntr
         {shown === null ? "—" : `${format.number(shown, { maximumFractionDigits: 2 })}${unit ? ` ${unit}` : ""}`}
       </button>
       <Toast
-        message={failed ? t("saveFailed") : null}
+        message={toast === "failed" ? t("saveFailed") : toast === "offline" ? t("savedOffline") : null}
         onClose={() => {
-          setFailed(false);
+          setToast(null);
         }}
       />
     </>
