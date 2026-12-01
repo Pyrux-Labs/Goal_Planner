@@ -8,8 +8,9 @@
 | Fase | Estado | Notas |
 |---|---|---|
 | F0 | Hecha | Tag `v1.0` + rama `v1`. Baseline en `docs/perf/v1-baseline.md`. Snapshot del esquema v1 en `docs/v1/db-snapshot.sql`. Proyecto Supabase v1 (`jbfzvoxddrydtawekviz`) **borrado** el 2026-12-01; no había dumps locales (confirmado por Gino). Staging creado: `fzyswfbbdblgkktugpea` (sa-east-1). Prod **pendiente**: el free permite 2 proyectos activos por cuenta y `tanda` ocupa el otro (ver "Lo que necesito de Gino"). `staging.goalplanner.com.ar` → rama `staging`. Mockups aprobados: https://claude.ai/artifact/KWAxn2fhZiQWWDsuJBbJ9L |
-| F1 | En curso | Monorepo pnpm + Turborepo, CI, Dependabot, gitleaks, knip, Sentry (sin DSN aún), next-intl, temas, CSP con nonce, `LAUNCH_MODE`. |
-| F2–F12 | Pendiente | |
+| F1 | Hecha (PR #33) | Monorepo pnpm + Turborepo, CI, Dependabot, gitleaks, knip, Sentry (sin DSN aún), next-intl, temas, CSP con nonce, `LAUNCH_MODE`. |
+| F2 | Hecha | Migraciones (`supabase/migrations`, 6 archivos): 20 tablas con uuid v7, RLS y grants explícitos (anon sin nada), funciones de dominio (`create/update/delete_item` con alcance este/siguientes/todos, `set_entry`/`complete_item`/`log_value` idempotentes, goals con borrado atómico, `undo`), auditoría por `action_id`, seed de dev con los flujos de Gino. `packages/db` con tipos generados (CI los compara). `packages/core`: expansión RRULE con zona (rrule-temporal 2.3 + temporal-polyfill 1.0.9), excepciones, rachas, esquemas Zod. Tests: 39 Vitest (medianoche AR, DST Madrid/NY, Auckland, 29/02, cambio de año, COUNT=9) y 63 pgTAP. EXPLAIN en `docs/perf/f2-range-query.md` (0,11 ms con 2 años y 30k ítems). Desvíos: `items_in_range` es SECURITY DEFINER (RLS impedía usar el índice GiST por `&&`); `series_end` de reglas COUNT lo calcula `@gp/core` y lo pasa quien llama. |
+| F3–F12 | Pendiente | |
 
 ## Contexto
 
