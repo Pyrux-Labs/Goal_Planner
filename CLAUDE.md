@@ -30,8 +30,9 @@ apps/web/            Next 16 app (@gp/web)
   lib/env.ts         Zod-validated server env (LAUNCH_MODE, SENTRY_DSN)
   proxy.ts           per-request CSP nonce + LAUNCH_MODE gate (soon → everything rewrites to /soon)
   e2e/               Playwright (desktop AR, iPhone Madrid, Pixel Auckland) + axe
-packages/core/       @gp/core: framework-free domain logic + Vitest (recurrence, quick-add parser… from F2)
-supabase/            config.jsonc (local ports 546xx), migrations/, tests/ (pgTAP)
+packages/core/       @gp/core: framework-free domain logic + Vitest (recurrence/expandSeries, streaks, Zod schemas, dates)
+packages/db/         @gp/db: generated database.types.ts (`pnpm db:types`, CI diffs it) + row/function type helpers
+supabase/            config.jsonc (local ports 546xx), migrations/, tests/ (pgTAP), seed.sql (dev users gino@/ana@dev.local, password123)
 docs/                PLAN-v2.md (status), perf/, v1/db-snapshot.sql (reference only)
 .github/             CI (quality, database, e2e, secrets) + Dependabot
 ```
@@ -53,6 +54,10 @@ Vercel project root directory is `apps/web`. Local DB passwords for the cloud pr
 - `exactOptionalPropertyTypes` is on: build option objects with conditional spreads instead of passing `undefined`.
 - WebKit (iPhone project) does not run on Arch; CI runs it on Ubuntu. Locally: `pnpm e2e --project desktop-ar --project pixel-auckland`.
 - pnpm 12 blocks dependency build scripts unless listed under `allowBuilds` in `pnpm-workspace.yaml`.
+- Data model: `items` stores *series* (local `dtstart` + `tzid` + RFC 5545 `rrule`), never occurrences. Occurrences come from `expandSeries` in `@gp/core`; entries/exceptions are keyed by the occurrence's original local date. All-day items are floating (expanded in UTC).
+- Writes go through the Postgres domain functions (`create_item`, `update_item(scope)`, `set_entry`…), which return `{action_id}` for `undo()`. Errors: `28000` unauthenticated, `P0002` not found, `22023` invalid input.
+- A whole pgTAP file runs in one transaction: action ids come from `private.begin_action`, not `txid_current()`, so undo works there too.
+- `supabase test db` needs `pnpm db:reset` first after editing a migration (it does not re-apply them).
 
 ## Commands
 

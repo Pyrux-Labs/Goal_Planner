@@ -1,6 +1,6 @@
 # Handoff — Goal Planner v2
 
-_Last updated: 2026-12-01 (session closed by usage protocol)._
+_Last updated: 2026-12-01 (F2 done)._
 
 ## Done
 - **F0**:
@@ -20,32 +20,28 @@ _Last updated: 2026-12-01 (session closed by usage protocol)._
   - root dir `apps/web`.
   - `LAUNCH_MODE` is `soon` in prod and `live` in preview/dev.
 - Branch protection on `main`: 4 required checks, linear history.
+- **F2** (branch `v2/f2-db-domain`): schema + RLS + domain functions + audit/undo, `packages/db`, `packages/core` recurrence/streaks/schemas, 39 Vitest + 63 pgTAP, EXPLAIN in `docs/perf/f2-range-query.md`. See PLAN "Estado".
 
 ## Half-done
-Nothing. This branch (`v2/f2-db-domain`, local only, not pushed) only has this handoff and the PLAN status update.
+Nothing.
 
 ## Not done from the F1 checklist
 - TS 7 `tsc7` fast-typecheck alias: not attempted.
 - Sentry source maps: waiting for Gino's DSN and auth token.
 
-## Next step: F2 (database + domain engine), see docs/PLAN-v2.md
-1. Write `supabase/migrations/<ts>_schema.sql`:
-   - tables: profiles, goals, items, item_exceptions, entries, reminders, social, AI, payments, app_config.
-   - per-table setup: uuid v7, RLS, explicit grants, FK indexes.
-2. Domain functions (create/update/move with scope, delete, complete, log_value, undo) plus the audit trigger.
-3. `packages/db` with types from `pnpm db:types`. CI already diffs them.
-4. `packages/core`:
-   - rrule-temporal expansion and exceptions.
-   - streaks.
-   - Vitest cases: AR midnight, Madrid/NY DST, Auckland, Feb 29, year change, weekly COUNT=9.
-5. pgTAP: RLS with 2 users, atomic delete, idempotent upsert, anon sees nothing.
-6. EXPLAIN of the range query with 2 years of data, attached to the PR.
+## Next step: F3 (auth, profile, account, legal), see docs/PLAN-v2.md
+1. `@supabase/ssr` server client in `apps/web/lib/supabase/` (cookies only) + global `onAuthStateChange` re-login modal.
+2. Email + password with OTP. Resend creds missing → local Mailpit (54624) and staging default SMTP until Gino sends them.
+3. Google OAuth behind a flag until the client id exists. Apple behind a flag (needs Apple Developer).
+4. Onboarding (username, timezone, week start) writing `profiles`; avatar in Storage with RLS (pgTAP).
+5. Settings: theme, language, quiet hours, privacy, export (JSON + .ics), delete account (function that also purges Storage and `audit_log`).
+6. Privacy policy + terms ES/EN. e2e: signup, login, expired session, delete.
 
 ## Resume
 ```bash
-cd ~/Proyectos/Goal_Planner && git checkout v2/f2-db-domain
+cd ~/Proyectos/Goal_Planner && git checkout main && git pull && git checkout -b v2/f3-auth
 pnpm install
-pnpm db:start              # local Supabase on ports 546xx (tanda uses 543xx/544xx)
+pnpm db:start && pnpm db:reset   # local Supabase + seed on ports 546xx (tanda uses 543xx/544xx)
 pnpm check && pnpm db:test
 # WebKit e2e only runs in CI; locally:
 cd apps/web && pnpm e2e --project desktop-ar --project pixel-auckland

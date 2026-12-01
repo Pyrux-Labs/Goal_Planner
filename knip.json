@@ -6,6 +6,10 @@
         "e2e/**/*.spec.ts"
       ]
     },
-    "packages/core": {}
-  }
+    "packages/core": {},
+    "packages/db": {}
+  },
+  "ignore": [
+    "packages/db/src/database.types.ts"
+  ]
 }
