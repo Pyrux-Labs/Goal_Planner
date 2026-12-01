@@ -19,7 +19,8 @@
     "settings": "Settings",
     "main": "Main",
     "goals": "Goals",
-    "calendar": "Calendar"
+    "calendar": "Calendar",
+    "stats": "Stats"
   },
   "auth": {
     "email": "Email",
@@ -282,5 +283,32 @@
     "moveHint": "Drag an event, or focus it and use Alt + arrows to move it.",
     "now": "Now",
     "dayItems": "{count, plural, =0 {nothing} one {1 thing} other {# things}}"
+  },
+  "stats": {
+    "title": "Stats",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "completion": "Completion",
+    "bestDay": "Best day",
+    "noData": "No data yet",
+    "noDataBody": "Once you check tasks and habits, you'll see how it went here.",
+    "byWeekday": "By weekday",
+    "items": "Habits and tasks",
+    "streak": "Streak",
+    "best": "Best",
+    "days": "{count, plural, one {# time} other {# times}}",
+    "values": "Values",
+    "chartLabel": "{title}: from {first} to {last}{target}",
+    "chartTarget": ", target {target}",
+    "target": "target {value}",
+    "year": "Your year",
+    "yearLabel": "Daily completion over the last 12 months: {completed} of {due} done",
+    "trend": "By month",
+    "locked": "Annual stats come with the one-time purchase.",
+    "lockedTitle": "Full year",
+    "less": "Less",
+    "more": "More",
+    "done": "Done",
+    "name": "Name"
   }
 }

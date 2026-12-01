@@ -19,7 +19,8 @@
     "settings": "Ajustes",
     "main": "Principal",
     "goals": "Goals",
-    "calendar": "Calendario"
+    "calendar": "Calendario",
+    "stats": "Estadísticas"
   },
   "auth": {
     "email": "Email",
@@ -282,5 +283,32 @@
     "moveHint": "Arrastrá un evento, o enfocalo y usá Alt + flechas para moverlo.",
     "now": "Ahora",
     "dayItems": "{count, plural, =0 {sin nada} one {1 cosa} other {# cosas}}"
+  },
+  "stats": {
+    "title": "Estadísticas",
+    "prevMonth": "Mes anterior",
+    "nextMonth": "Mes siguiente",
+    "completion": "Cumplimiento",
+    "bestDay": "Mejor día",
+    "noData": "Sin datos todavía",
+    "noDataBody": "Cuando tildes tareas y hábitos, acá vas a ver cómo te fue.",
+    "byWeekday": "Por día de la semana",
+    "items": "Hábitos y tareas",
+    "streak": "Racha",
+    "best": "Mejor",
+    "days": "{count, plural, one {# vez} other {# veces}}",
+    "values": "Valores",
+    "chartLabel": "{title}: de {first} a {last}{target}",
+    "chartTarget": ", meta {target}",
+    "target": "meta {value}",
+    "year": "Tu año",
+    "yearLabel": "Cumplimiento diario de los últimos 12 meses: {completed} de {due} hechos",
+    "trend": "Por mes",
+    "locked": "Las estadísticas anuales vienen con el pago único.",
+    "lockedTitle": "Año completo",
+    "less": "Menos",
+    "more": "Más",
+    "done": "Hechos",
+    "name": "Nombre"
   }
 }
