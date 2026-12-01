@@ -1,6 +1,6 @@
 # Handoff — Goal Planner v2
 
-_Last updated: 2026-12-01 (F3 merged, F4 in PR)._
+_Last updated: 2026-12-01 (F4 merged)._
 
 ## Done
 - **F0**:
@@ -30,11 +30,11 @@ _Last updated: 2026-12-01 (F3 merged, F4 in PR)._
   3. ~~Migration `20261201150000_account_storage.sql`~~ already pushed to the staging DB.
 
 ## Next step: F5 (calendar), see docs/PLAN-v2.md
-- F4 is in a PR on `v2/f4-core` (merge when CI is green). Then: month/week views reusing `getAgenda` (lib/agenda.ts) + `buildAgenda`, drag to move with scope, keyboard grid, prefetch of the next range, toast with rollback.
+- F4 merged (PR #36). Next: month/week views reusing `getAgenda` (lib/agenda.ts) + `buildAgenda`, drag to move with scope, keyboard grid, prefetch of the next range, toast with rollback.
 
 ## Resume
 ```bash
-cd ~/Proyectos/Goal_Planner && git checkout main && git pull && git checkout v2/f4-core
+cd ~/Proyectos/Goal_Planner && git checkout main && git pull && git checkout -b v2/f5-calendar
 pnpm install
 pnpm db:start && pnpm db:reset   # local Supabase + seed on ports 546xx (tanda uses 543xx/544xx)
 pnpm check && pnpm db:test
