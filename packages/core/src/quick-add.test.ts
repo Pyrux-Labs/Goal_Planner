@@ -24,6 +24,10 @@ const ES: Case[] = [
   ["recital el 12/12 a las 21", { title: "Recital", kind: "event", date: "2026-12-12", time: "21:00" }],
   ["turno médico mañana 10:30", { title: "Turno médico", kind: "event", date: "2026-12-02", time: "10:30" }],
   ["pesarme todos los días", { title: "Pesarme", kind: "habit", rrule: "FREQ=DAILY", date: "2026-12-01", time: null }],
+  // The landing page's examples (apps/web messages "landing"): keep them true.
+  ["Dentista el jueves a las 10", { title: "Dentista", kind: "event", date: "2026-12-03", time: "10:00" }],
+  ["Leer 20 minutos todos los días", { title: "Leer", kind: "habit", duration: 20, rrule: "FREQ=DAILY" }],
+  ["Gym lunes, miércoles y viernes a las 7", { title: "Gym", kind: "habit", time: "07:00", rrule: "FREQ=WEEKLY;BYDAY=MO,WE,FR" }],
   // relative days
   ["comprar pan hoy", { title: "Comprar pan", kind: "task", date: "2026-12-01", time: null }],
   ["llamar a mamá mañana", { title: "Llamar a mamá", kind: "task", date: "2026-12-02" }],
@@ -99,6 +103,10 @@ const ES: Case[] = [
 ];
 
 const EN: Case[] = [
+  // Landing examples (en).
+  ["Dentist Thursday at 10", { title: "Dentist", kind: "event", date: "2026-12-03", time: "10:00" }, "en"],
+  ["Read 20 minutes every day", { title: "Read", kind: "habit", duration: 20, rrule: "FREQ=DAILY" }, "en"],
+  ["Gym Monday, Wednesday and Friday at 7", { title: "Gym", kind: "habit", time: "07:00", rrule: "FREQ=WEEKLY;BYDAY=MO,WE,FR" }, "en"],
   ["dentist on thursday at 10am", { title: "Dentist", kind: "event", date: "2026-12-03", time: "10:00" }],
   ["call mom tomorrow 6pm", { title: "Call mom", date: "2026-12-02", time: "18:00" }],
   ["gym mon wed fri 7pm", { title: "Gym", kind: "habit", rrule: "FREQ=WEEKLY;BYDAY=MO,WE,FR", time: "19:00" }],

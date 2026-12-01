@@ -4,6 +4,7 @@ import { isGuestOnlyPath, isPublicPath } from "@/lib/routes";
 import { refreshSession } from "@/lib/supabase/proxy";
 
 const SOON_PATH = "/soon";
+const WELCOME_PATH = "/welcome";
 
 function buildCsp(nonce: string, isDev: boolean, isHttps: boolean, supabaseOrigin: string): string {
   const supabase = supabaseOrigin ? ` ${supabaseOrigin}` : "";
@@ -45,6 +46,8 @@ export async function proxy(request: NextRequest) {
 
   // Session: refresh cookies and gate private routes (never "empty data" for a signed-out user).
   let sessionCookies: { name: string; value: string; options: object }[] = [];
+  // Signed-out visitors get the landing page at "/" (the URL stays "/").
+  let rewrite: string | null = launchMode === "soon" && pathname !== SOON_PATH ? SOON_PATH : null;
   if (launchMode === "live" && supabaseUrl && supabaseKey) {
     const session = await refreshSession(request, supabaseUrl, supabaseKey);
     sessionCookies = session.cookies;
@@ -53,9 +56,11 @@ export async function proxy(request: NextRequest) {
       for (const c of sessionCookies) res.cookies.set(c.name, c.value, c.options);
       return res;
     };
-    if (!session.userId && !isPublicPath(pathname)) {
+    if (!session.userId && pathname === "/") {
+      rewrite = WELCOME_PATH;
+    } else if (!session.userId && !isPublicPath(pathname)) {
       const login = new URL("/login", request.url);
-      if (pathname !== "/") login.searchParams.set("next", pathname + search);
+      login.searchParams.set("next", pathname + search);
       return redirectTo(login);
     }
     if (session.userId && isGuestOnlyPath(pathname)) {
@@ -75,10 +80,9 @@ export async function proxy(request: NextRequest) {
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", csp);
 
-  const response =
-    launchMode === "soon" && pathname !== SOON_PATH
-      ? NextResponse.rewrite(new URL(SOON_PATH, request.url), { request: { headers: requestHeaders } })
-      : NextResponse.next({ request: { headers: requestHeaders } });
+  const response = rewrite
+    ? NextResponse.rewrite(new URL(rewrite, request.url), { request: { headers: requestHeaders } })
+    : NextResponse.next({ request: { headers: requestHeaders } });
 
   for (const c of sessionCookies) response.cookies.set(c.name, c.value, c.options);
   response.headers.set("Content-Security-Policy", csp);

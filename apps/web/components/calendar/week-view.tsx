@@ -144,12 +144,13 @@ export function WeekView({ days, headers, today, nowMinutes }: WeekViewProps) {
             aria-label={h.label}
             data-date={h.date}
             aria-current={h.date === today ? "date" : undefined}
-            className="flex h-14 items-center gap-2 border-l border-line px-3 hover:bg-raised"
+            // Phones stack the weekday over the number; wider screens put them side by side.
+            className="flex h-14 min-w-0 flex-col items-center justify-center gap-0.5 border-l border-line px-1 hover:bg-raised sm:flex-row sm:justify-start sm:gap-2 sm:px-3"
           >
-            <span className="text-xs text-muted">{h.weekday}</span>
+            <span className="max-w-full truncate text-[11px] text-muted sm:text-xs">{h.weekday}</span>
             <span
-              className={`text-[15px] font-semibold ${
-                h.date === today ? "flex h-7 min-w-7 items-center justify-center rounded-lg bg-accent font-bold text-on-accent" : ""
+              className={`text-sm font-semibold sm:text-[15px] ${
+                h.date === today ? "flex h-6 min-w-6 items-center justify-center rounded-lg bg-accent font-bold text-on-accent sm:h-7 sm:min-w-7" : ""
               }`}
             >
               {h.day}
@@ -199,7 +200,11 @@ export function WeekView({ days, headers, today, nowMinutes }: WeekViewProps) {
             el.scrollTop = 8 * 4 * ROW_PX;
           }
         }}
-        className="max-h-[calc(100dvh-16rem)] overflow-y-auto"
+        // Focusable so keyboard users can scroll the hours (axe: scrollable-region-focusable).
+        role="region"
+        aria-label={t("timeGrid")}
+        tabIndex={0}
+        className="max-h-[calc(100dvh-16rem)] overflow-y-auto focus-visible:outline-2 focus-visible:outline-accent"
       >
         <div className="grid grid-cols-[3.5rem_repeat(7,minmax(0,1fr))]">
           <div aria-label={t("hours")} className="grid grid-rows-[repeat(96,12px)]">

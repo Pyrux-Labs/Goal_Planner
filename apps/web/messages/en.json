@@ -295,7 +295,8 @@
     "cancel": "Cancel",
     "moveHint": "Drag an event, or focus it and use Alt + arrows to move it.",
     "now": "Now",
-    "dayItems": "{count, plural, =0 {nothing} one {1 thing} other {# things}}"
+    "dayItems": "{count, plural, =0 {nothing} one {1 thing} other {# things}}",
+    "timeGrid": "Hours of the week"
   },
   "stats": {
     "title": "Stats",
@@ -485,5 +486,59 @@
     "status_pending": "Pending",
     "status_refunded": "Refunded",
     "annual_stats": "Annual stats"
+  },
+  "landing": {
+    "metaTitle": "Goal Planner: goals, habits and events in one calendar",
+    "metaDescription": "Plan goals, measurable habits, tasks and events in one calendar. Reminders, stats, friends and a connection to your AI assistant.",
+    "login": "Sign in",
+    "signup": "Sign up",
+    "headline": "Your goals, your habits and your week, in one place.",
+    "lede": "Type \"dentist Thursday at 10\" and it's scheduled. Check off what you did and see how you're doing, day by day and month by month.",
+    "cta": "Start for free",
+    "haveAccount": "I have an account",
+    "free": "Free, no ads. Works on your phone and your computer, and installs as an app.",
+    "todayAlt": "The Today screen: checked habits, the rent and an appointment.",
+    "quickKicker": "Quick add",
+    "quickTitle": "Write it the way you'd say it. Goal Planner figures out the rest.",
+    "quick1": {
+      "in": "Dentist Thursday at 10",
+      "out": "Event on Thursday, 10:00"
+    },
+    "quick2": {
+      "in": "Read 20 minutes every day",
+      "out": "Daily habit, 20 minutes"
+    },
+    "quick3": {
+      "in": "Gym Monday, Wednesday and Friday at 7",
+      "out": "Habit Mon, Wed and Fri, 07:00"
+    },
+    "habits": {
+      "title": "Habits and events in the same calendar",
+      "body": "On a computer, the week with habits on top and times below. Drag an event to move it, choose whether it changes that day or the whole series, and you can always undo. On a phone, each day is a card you swipe through.",
+      "alt": "Desktop week view: a habits row and a time grid."
+    },
+    "stats": {
+      "title": "Stats that tell you something",
+      "body": "Completion by month, by weekday and by habit, with current and best streaks. See which days get hard without spreadsheets.",
+      "alt": "Monthly stats: completion, best day and streaks per habit."
+    },
+    "desktop": {
+      "title": "The whole month at a glance",
+      "body": "Every day with its events and a mark for the habits you completed. Everything works with the keyboard too.",
+      "alt": "Desktop month view with events and habits."
+    },
+    "ai": {
+      "title": "Connect it to your AI assistant",
+      "body": "Claude, ChatGPT or whatever you use can read your agenda and add things for you, through MCP or a REST API. You choose its permissions and disconnect it whenever you want.",
+      "link": "How to connect it →"
+    },
+    "friends": {
+      "title": "With friends, if you want",
+      "body": "Share a habit with someone, see how they're doing and send kudos. Everything is private except what you choose to show."
+    },
+    "closing": "Start today. Tomorrow you'll already have a streak.",
+    "madeBy": "A <pyrux>Pyrux</pyrux> project",
+    "privacy": "Privacy",
+    "terms": "Terms"
   }
 }

@@ -295,7 +295,8 @@
     "cancel": "Cancelar",
     "moveHint": "Arrastrá un evento, o enfocalo y usá Alt + flechas para moverlo.",
     "now": "Ahora",
-    "dayItems": "{count, plural, =0 {sin nada} one {1 cosa} other {# cosas}}"
+    "dayItems": "{count, plural, =0 {sin nada} one {1 cosa} other {# cosas}}",
+    "timeGrid": "Horas de la semana"
   },
   "stats": {
     "title": "Estadísticas",
@@ -485,5 +486,59 @@
     "status_pending": "Pendiente",
     "status_refunded": "Reintegrado",
     "annual_stats": "Estadísticas anuales"
+  },
+  "landing": {
+    "metaTitle": "Goal Planner: goals, hábitos y eventos en un calendario",
+    "metaDescription": "Planificá goals, hábitos medibles, tareas y eventos en un solo calendario. Recordatorios, estadísticas, amigos y conexión con tu asistente de IA.",
+    "login": "Entrar",
+    "signup": "Crear cuenta",
+    "headline": "Tus goals, tus hábitos y tu semana, en un solo lugar.",
+    "lede": "Escribís \"dentista el jueves a las 10\" y queda agendado. Tildás lo que hiciste y ves cómo vas, día a día y mes a mes.",
+    "cta": "Empezar gratis",
+    "haveAccount": "Ya tengo cuenta",
+    "free": "Gratis, sin anuncios. Funciona en el celu y en la compu, y se instala como app.",
+    "todayAlt": "La pantalla Hoy: hábitos tildados, el alquiler y un turno del día.",
+    "quickKicker": "Carga rápida",
+    "quickTitle": "Escribilo como lo dirías. Goal Planner entiende el resto.",
+    "quick1": {
+      "in": "Dentista el jueves a las 10",
+      "out": "Evento el jueves, 10:00"
+    },
+    "quick2": {
+      "in": "Leer 20 minutos todos los días",
+      "out": "Hábito diario de 20 minutos"
+    },
+    "quick3": {
+      "in": "Gym lunes, miércoles y viernes a las 7",
+      "out": "Hábito lun, mié y vie, 07:00"
+    },
+    "habits": {
+      "title": "Hábitos y eventos en el mismo calendario",
+      "body": "En la compu, la semana con los hábitos arriba y los horarios abajo. Arrastrás un evento para moverlo, elegís si cambia solo ese día o toda la serie, y siempre podés deshacer. En el celu, cada día es una carta que pasás con un swipe.",
+      "alt": "Vista semana en escritorio: fila de hábitos y grilla de horarios."
+    },
+    "stats": {
+      "title": "Estadísticas que dicen algo",
+      "body": "Cumplimiento por mes, por día de la semana y por hábito, con rachas actual y mejor. Ves qué días se te complican sin planillas.",
+      "alt": "Estadísticas del mes: cumplimiento, mejor día y rachas por hábito."
+    },
+    "desktop": {
+      "title": "El mes entero, de un vistazo",
+      "body": "Cada día con sus eventos y la marca de los hábitos cumplidos. Todo se maneja también con teclado.",
+      "alt": "Vista mes en escritorio con eventos y hábitos."
+    },
+    "ai": {
+      "title": "Conectalo con tu asistente de IA",
+      "body": "Claude, ChatGPT o lo que uses pueden leer tu agenda y cargar cosas por vos, vía MCP o una API REST. Vos decidís qué permisos tiene y lo desconectás cuando quieras.",
+      "link": "Cómo conectarlo →"
+    },
+    "friends": {
+      "title": "Con amigos, si querés",
+      "body": "Compartí un hábito con alguien, mirá cómo van y mandá un aplauso. Todo es privado salvo lo que elijas mostrar."
+    },
+    "closing": "Empezá hoy. Mañana ya vas a tener una racha.",
+    "madeBy": "Un proyecto de <pyrux>Pyrux</pyrux>",
+    "privacy": "Privacidad",
+    "terms": "Términos"
   }
 }

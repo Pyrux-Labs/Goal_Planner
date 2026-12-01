@@ -38,7 +38,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         {ts("skip")}
       </a>
       <header className="mx-auto flex max-w-xl items-center justify-between px-4 pt-4">
-        <span className="text-sm font-semibold text-gold">Goal Planner</span>
+        <span className="shrink-0 whitespace-nowrap text-sm font-semibold text-gold">Goal Planner</span>
         <nav aria-label={t("main")} className="hidden gap-1 text-sm sm:flex">
           <NavLinks items={[...items, settings]} variant="top" />
         </nav>
