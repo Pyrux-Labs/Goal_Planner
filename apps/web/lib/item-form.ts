@@ -130,7 +130,7 @@ export function parseItemForm(fd: FormData): Parsed<ItemFormValues> {
 
 const localStart = (date: string, time: string | null) => `${date}T${time ?? "00:00"}:00`;
 
-function countEnd(dtstart: string, allDay: boolean, tzid: string, durationMinutes: number, rrule: string | null) {
+export function countEnd(dtstart: string, allDay: boolean, tzid: string, durationMinutes: number, rrule: string | null) {
   if (rrule === null || !/COUNT=/.test(rrule)) return {};
   const end = seriesEnd({ id: "new", allDay, dtstart, tzid, durationMinutes, rrule });
   return end === null ? {} : { series_end: end.toString() };
@@ -231,8 +231,11 @@ export function updatePlan(v: ItemFormValues, old: ItemRow, scope: Scope, occurr
  * it). "all" shifts the series start and its weekdays by the same number of
  * days; "following" starts a new series there with the repetitions left.
  */
+/** The series fields a move needs (the API passes rows it read itself). */
+export type MovableItem = Pick<ItemRow, "id" | "all_day" | "dtstart" | "tzid" | "duration_minutes" | "rrule">;
+
 export function movePlan(
-  old: ItemRow,
+  old: MovableItem,
   occurrence: string,
   date: string,
   time: string | null | undefined,

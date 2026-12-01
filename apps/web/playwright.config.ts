@@ -29,7 +29,8 @@ export default defineConfig({
           command: `pnpm start -p ${PORT}`,
           url: baseURL,
           reuseExistingServer: !process.env.CI,
-          env: { LAUNCH_MODE: process.env.LAUNCH_MODE ?? "live" },
+          // A low API limit so the 429 test is quick (each test uses its own token bucket).
+          env: { LAUNCH_MODE: process.env.LAUNCH_MODE ?? "live", API_RATE_LIMIT_PER_MINUTE: "40" },
         },
       }),
 });

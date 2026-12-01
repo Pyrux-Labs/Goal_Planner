@@ -519,7 +519,10 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "claim_reminder_jobs":
+            "api_call":
+{ Args: { "p_access": string,"p_actor_id": string,"p_actor_kind": string,"p_args"?: Json,"p_fn": string,"p_idempotency_key"?: string,"p_user": string }; Returns: Json
+                           },
+"claim_reminder_jobs":
 { Args: { "p_limit"?: number }; Returns: {
               "all_day": boolean,"done": boolean,"fire_at": string,"item_id": string,"kind": string,"locale": string,"location": string,"occurrence_date": string,"reminder_id": string,"start_time": string,"title": string,"user_id": string
             }[]
@@ -527,11 +530,19 @@ isOneToOne: false
 "complete_item":
 { Args: { "p_done"?: boolean,"p_item_id": string,"p_occurrence": string }; Returns: Json
                            },
+"connection_history":
+{ Args: { "p_actor_id": string,"p_limit"?: number }; Returns: {
+              "action": string,"action_id": number,"created_at": string,"reverted": boolean,"rows": number,"title": string
+            }[]
+                           },
 "create_goal":
 { Args: { "p_goal": Json }; Returns: Json
                            },
 "create_item":
 { Args: { "p_item": Json,"p_reminders"?: (number)[] }; Returns: Json
+                           },
+"create_personal_token":
+{ Args: { "p_hash": string,"p_name": string,"p_prefix": string,"p_scope": string }; Returns: string
                            },
 "delete_account":
 { Args: Record<PropertyKey, never>; Returns: undefined
@@ -581,6 +592,9 @@ isOneToOne: false
 "log_value":
 { Args: { "p_item_id": string,"p_note"?: string,"p_occurrence": string,"p_value": number }; Returns: Json
                            },
+"rate_limit_take":
+{ Args: { "p_bucket": string,"p_capacity": number,"p_period_seconds": number }; Returns: number
+                           },
 "reminders_to_schedule":
 { Args: { "p_limit"?: number }; Returns: {
               "exceptions": Json,"item": Json,"offset_minutes": number,"quiet_end": string,"quiet_start": string,"reminder_id": string,"timezone": string,"user_id": string
@@ -597,6 +611,9 @@ isOneToOne: false
                            },
 "update_item":
 { Args: { "p_id": string,"p_occurrence"?: string,"p_patch": Json,"p_scope"?: string }; Returns: Json
+                           },
+"upsert_ai_connection":
+{ Args: { "p_access": string,"p_client_id": string,"p_client_name": string }; Returns: string
                            },
 "username_available":
 { Args: { "p_username": string }; Returns: boolean

@@ -1,7 +1,9 @@
 /** Routes reachable without a session. */
 const PUBLIC_PREFIXES = ["/login", "/signup", "/verify", "/forgot", "/reset", "/auth/", "/legal/", "/soon",
   // Token-authenticated (cron secret, feed token) or static PWA files.
-  "/api/jobs/", "/api/calendar/", "/serwist/", "/manifest.webmanifest", "/icons/", "/~offline"] as const;
+  "/api/jobs/", "/api/calendar/", "/serwist/", "/manifest.webmanifest", "/icons/", "/~offline",
+  // Bearer-authenticated API and MCP, their discovery documents and docs.
+  "/api/v1/", "/mcp", "/.well-known/", "/docs/"] as const;
 /** Auth screens a signed-in user should not see. */
 const GUEST_ONLY = ["/login", "/signup", "/verify", "/forgot"] as const;
 

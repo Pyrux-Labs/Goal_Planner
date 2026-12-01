@@ -25,7 +25,7 @@
 - Anual: heatmap de 12 meses y tendencia por mes, detrás de `has_entitlement('annual_stats')` consultado en el server (con `paywall_enabled=false` queda abierto).
 - Las agregaciones corren en TS sobre `items_in_range`, no en SQL, así que no hay EXPLAIN nuevo: el costo es el de la agenda, ya paginada.
 - Tests: unit con un dataset fijo; e2e de tildar → stats del mes con racha y axe. |
-| F7 | En PR | Recordatorios, push, PWA, offline, .ics:
+| F7 | Hecha (PR #39) | Recordatorios, push, PWA, offline, .ics:
 - **PWA**: manifest, íconos PNG (192, 512 y maskable) generados del SVG, apple-icon y service worker de Serwist (`@serwist/turbopack`: el SW se arma con esbuild-wasm en un route handler, `/serwist/sw.js`, fuente en `worker/sw.ts` con su propio tsconfig). CSP con `worker-src` y `manifest-src`.
 - **Recordatorios**:
   - `nextFire` y `outsideQuietHours` en core, testeados con DST de Madrid, Nueva York y Auckland.
@@ -45,7 +45,16 @@
   - pgTAP de jobs, locks, invalidación, cron, feeds y grants de `service_role`;
   - e2e de manifest, íconos, SW, tilde offline → sync, días precalentados offline, página offline, job con secreto y feed con revocación.
 - **Pendiente con Gino**: la prueba real de push en Android Chrome y en la PWA de iOS (ver TODO). |
-| F8–F12 | Pendiente | |
+| F8 | Hecha (PR pendiente de número) | API REST, MCP y conexiones de IA:
+- **Una sola lista de operaciones** (`lib/api/operations.ts`, esquemas Zod): la usan las rutas REST, las tools MCP y el OpenAPI 3.1 (`/api/v1/openapi.json`, docs con Scalar en `/docs/api`).
+- **DB**: `api_call()` (solo `service_role`) fija claims y actor, hace `set local role authenticated` (RLS de verdad) y en modo `read` rechaza escrituras en SQL. Auditoría por actor (`token` / `oauth`) → historial por conexión con deshacer. `rate_limit_take` (bucket en Postgres), tokens personales hasheados (máx. 20), `upsert_ai_connection`, `connection_history`, limpieza diaria con pg_cron.
+- **REST** `/api/v1`: agenda, search, goals, items (crear con texto libre o estructurado, editar con alcance, mover, borrar), entries (completar, valor), undo. `Idempotency-Key` (misma clave + mismo cuerpo → misma respuesta con `Idempotent-Replayed`; otro cuerpo → 422), 429 con `Retry-After` (`API_RATE_LIMIT_PER_MINUTE`, 120 por defecto), errores `{error:{code,message,issues}}`.
+- **MCP** `/mcp` con `@modelcontextprotocol/server` 2.4 (spec 2026-07-28 + fallback stateless 2025): 12 tools; las de escritura ni aparecen para conexiones de solo lectura. Protected Resource Metadata en `/.well-known/oauth-protected-resource[/mcp]` → OAuth Server de Supabase (DCR habilitado en `config.jsonc`). Acepta tokens `gp_…` como Bearer.
+- **UI**: `/settings/connections` (IAs con acceso / revocar / reactivar, tokens con alta que muestra el valor una vez, historial con deshacer), `/oauth/consent` (solo leer o leer y escribir), guía `/docs/connect` (Claude, ChatGPT, Gemini CLI, Claude Code, Cursor, curl para Gino OS).
+- **Tests**: pgTAP 060 (14: permisos, read-only, RLS entre usuarios, auditoría, rate limit, límite de tokens); e2e de REST (401, idempotencia, 403 de solo lectura, 400 con issues, undo, contrato OpenAPI), 429, MCP con token y flujo OAuth completo (DCR → consentimiento → canje PKCE → MCP de solo lectura → revocar → 401) + axe.
+- **Desvíos**: el flujo OAuth se prueba directo con Playwright contra el OAuth Server local, no con MCP Inspector. La regla WAF de Vercel queda para F11 (cuando haya prod).
+- **Pendiente con Gino**: habilitar el OAuth Server en staging y aplicar la migración `20261203120000_api.sql` (ver TODO). |
+| F9–F12 | Pendiente | |
 
 ## Contexto
 
