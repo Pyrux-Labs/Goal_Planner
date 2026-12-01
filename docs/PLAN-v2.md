@@ -1,0 +1,358 @@
+# Goal Planner v2.0 — Plan
+
+> Al aprobarse, este archivo se copia a `docs/PLAN-v2.md` en el repo y se actualiza al cierre de cada fase (estado, números de performance y desvíos).
+> Investigado el 2026-12-01. Fuentes al final.
+
+## Estado
+
+| Fase | Estado | Notas |
+|---|---|---|
+| F0 | En curso | Tag `v1.0` y rama `v1` creados. Baseline Lighthouse de la v1 en `docs/perf/v1-baseline.md`. Página "próximamente" en `main`. Pendiente: borrar Supabase v1 (falta login de la CLI), crear staging/prod, DNS de staging, mockups. |
+| F1–F12 | Pendiente | |
+
+## Contexto
+
+La v1 (Next 16.2 + Supabase) se hizo con IA y tiene problemas de base. El esquema, las RPC y la RLS están fuera del repo. No hay tests ni CI. Se pre-generan logs día por día, hay borrados de 7 a 9 llamadas sueltas desde el navegador, todo se fetchea en el cliente y la accesibilidad está rota. El objetivo de la v2 es un planner con calidad "tipo Apple" que sirva de proyecto de CV y además sea el calendario real de Gino, manejado por Gino OS vía MCP. La base arranca de cero: no hay usuarios reales.
+
+## Decisiones tomadas con Gino (preguntas respondidas)
+
+| Tema | Decisión |
+|---|---|
+| Base v1 | Se borra ya, sin mostrar la lista antes: aprobar este plan cuenta como el OK. La v1 baja y el dominio muestra "v2 en camino". |
+| Backups | Se borran sin mostrarlos antes. Se buscan dumps locales y se borran solo los que sean claramente de Goal Planner. |
+| Nativa | Expo + monorepo pnpm desde la fase 1. |
+| Hosting | Gratis (Vercel Hobby). Los pagos quedan armados en modo test detrás de un flag apagado. Cuando Gino avisa: se pasa a Vercel Pro y se prende el flag. |
+| Pagos web | Mercado Pago (AR) + Polar (internacional, merchant of record). |
+| Paywall | Las estadísticas **anuales** son pagas (US$2, de por vida). Las mensuales son gratis. |
+| Social | Círculos chicos. Hábitos y tareas compartidas con miembros, ranking y racha grupal dentro del ítem, kudos y feed de amigos. Todo privado por defecto. |
+| Lenguaje natural | Sin gastar plata. Las IAs de cada usuario usan MCP y la API. Dentro de la app hay una caja de carga rápida con parser propio y gratis (es/en). |
+| Diseño | Checkpoint visual: mockups antes de codear la UI (primer paso tras aprobar el plan). |
+| Login | Email + contraseña, Google y Apple. |
+| Offline | Leer lo cacheado y tildar o cargar valores con una cola que se sincroniza después. Crear y editar requiere conexión. |
+| Gino OS | Solo se deja el MCP listo y documentado. La conexión se hace en otra sesión. |
+| Dominio durante el desarrollo | Prod muestra "Goal Planner 2.0, próximamente". Las fases se deployan a `staging.goalplanner.com.ar`. |
+| Vistas | Mes y semana. En mobile, la vista principal es **la carta de un solo día** de la vista semana, y se pasa de día con un swipe. Arrastrar para mover o cambiar la duración. Atajos de teclado y ⌘K. |
+| Avisos sociales | Un push por cada hábito compartido que un compañero cumple. Máximo 1 por hábito por día, nunca en horario de descanso y se puede apagar. |
+| Goals | Rango libre de fechas y, opcionalmente, una meta medible ligada a un hábito (por ejemplo, "bajar a 85 kg"). |
+| Responsable legal | Pyrux. |
+| Recordatorio por defecto | 1 hora antes, solo para lo que tiene hora. Después se cambia por ítem. |
+
+## Informe v1 (auditoría)
+
+**Datos y bugs**
+- Los logs se pre-generan día por día en las RPC de crear y editar. PostgREST corta en 1000 filas sin dar error (`goal-data-utils.ts:139`, `use-analytics-data.ts:227`), así que el progreso y las estadísticas quedan mal en cuanto hay pocas tareas anuales.
+- Los borrados no son atómicos. `deleteGoalWithRelatedData` hace de 7 a 9 llamadas (`goal-service.ts:322`), `deleteTask*` y `deleteHabit*` ignoran errores, y "conservar logs pasados" no puede funcionar. `deleted_at` existe pero nunca se usa: todo es borrado físico.
+- El callback de OAuth no chequea nada (`auth/callback/route.ts:44`). Si falla el insert, queda un usuario sin fila en `users`.
+- Fechas:
+  - `new Date('YYYY-MM-DD')` se interpreta en UTC (`goal-data-utils.ts:270`), así que una meta del 01/01 cuenta para el año anterior.
+  - `toISOString().slice(0,10)` marca "hoy" como mañana después de las 21 (`productive-days.tsx:81`).
+  - El "hoy" del cliente y el `CURRENT_DATE` del server (en UTC) no coinciden cerca de la medianoche.
+- Tildar:
+  - Se manda `!completed` desde el estado viejo, sin update optimista ni rollback.
+  - El guard contra doble click es por instancia.
+  - El refetch se descarta si hay otro en curso, así que el siguiente click deshace el cambio.
+  - No hay AbortController: una respuesta vieja puede pisar una nueva.
+- Los errores se ven como vacíos. El calendario muestra `[]` y nunca reintenta, y hay errores que se descartan en todos lados. La sesión vencida aparece como "no tenés goals" porque no hay `onAuthStateChange` global.
+- Hay 2 números de progreso distintos para el mismo goal: la página de goals y la de stats no coinciden.
+- El mes del calendario trae los 3 meses, pero los días del mes vecino aparecen vacíos. La semana analítica ignora el mes elegido.
+
+**Seguridad**
+- No se encontraron secretos en el historial de git: nunca se subió un `.env`.
+- El project ref de Supabase está hardcodeado 3 veces. Riesgo bajo.
+- Toda la seguridad depende de una RLS que no está en el repo y no se puede auditar. Las RPC reciben `p_task_id` sin verificar al dueño, y `delete_own_account` no borra el Storage.
+- Hay 2 clientes de auth con 2 stores de sesión (cookie y localStorage).
+- No hay CSP ni headers de seguridad. Google Analytics carga sin consentimiento.
+- `.gitignore` no cubre `.env.production` ni `.env.development`.
+- **El repo es público** (Pyrux-Labs/Goal_Planner): hay que extremar el escaneo de secretos.
+
+**Deuda y UI**
+- No hay tests, CI ni Dependabot.
+- `next`, `@supabase/*` están en `latest`, y `eslint-config-next` está en 15.3.1 mientras Next va por 16.2.
+- Hay dependencias sin usar: Radix, cva, next-themes y tailwindcss-animate. `test_logs.mjs` usa `dotenv`, que no está declarado.
+- 18 fetches con `useEffect`, sin cancelación. Todas las páginas son client components.
+- Accesibilidad:
+  - Ningún modal tiene `role="dialog"` ni focus trap.
+  - Hay divs y spans clickeables sin soporte de teclado.
+  - Los labels no están asociados a sus inputs (hay 1 solo `htmlFor` en todo el repo).
+  - `lang="en"` fijo, y todo el texto está hardcodeado en inglés.
+- Hay 4 implementaciones de modal y los colores están duplicados entre Tailwind y CSS. Las fuentes se cargan con `@import` de Google en vez de `next/font`, y `metadataBase` apunta a la URL de preview.
+- El README está desactualizado ("Next 15", "Node 18+").
+
+## Stack v2 y versiones (verificadas en npm el 2026-12-01)
+
+Regla: **última estable de todo**. Si dos paquetes son incompatibles, se fija la última versión compatible y se documenta acá.
+
+- Runtime: Node 26 LTS, pnpm 12.21 (store en `/mnt/hera/dev/pnpm`), Turborepo.
+- Framework: `next` 16.4.6, `react`/`react-dom` 19.3.1, React Compiler 1.0, `eslint-config-next` 16.4.6.
+- TypeScript:
+  - `typescript` **6.0.3** como dependencia principal, porque `typescript-eslint` 8.74 exige TS <6.1.
+  - `typescript@7.0.2` (el compilador nativo) como alias `tsc7` para el typecheck rápido en CI.
+  - Cuando `typescript-eslint` soporte TS 7, se unifica.
+  - Config `strict` + `noUncheckedIndexedAccess` + `exactOptionalPropertyTypes`.
+- UI:
+  - `tailwindcss` 4.3.5 (config por CSS `@theme`).
+  - `motion` 14.14 (ex Framer Motion).
+  - Radix primitives (dialog, dropdown, popover, etc.), `lucide-react` 1.84, `cva`, `tailwind-merge` 3.7.
+  - `next-themes` 0.4.6, ahora usado de verdad.
+- Datos y validación: `@supabase/supabase-js` 2.120, `@supabase/ssr` 0.12.7, CLI `supabase` 3.4, `zod` 4.6.7.
+- Fechas y recurrencia: `rrule-temporal` 2.3 (RRULE RFC 5545 sobre Temporal, con zonas horarias correctas), `temporal-polyfill` donde haga falta, `@date-fns/tz` 1.5.
+- Funcionalidades:
+  - Carga rápida: `chrono-node` 2.10 (es/en) + reglas propias.
+  - Idiomas: `next-intl` 4.16.
+  - PWA: `serwist` / `@serwist/next` 9.6. Push: `web-push` 4.0.
+  - Feed .ics: `ical-generator` 11.
+- API e IA: `mcp-handler` 2.4 + `@modelcontextprotocol/sdk` 1.32. OpenAPI con `@asteasolutions/zod-to-openapi` 9.1 y docs con Scalar.
+- Calidad:
+  - Tests: `vitest` 5.1, `@playwright/test` 1.65, pgTAP + basejump test helpers.
+  - Observabilidad: `@sentry/nextjs` 11.21. Limpieza de código muerto: `knip`.
+- Nativa (F11): Expo SDK 58 (React Native 0.88), expo-router, EAS Build y RevenueCat.
+
+## Arquitectura v2
+
+```
+apps/web        Next 16 (App Router, Server Components + Server Actions)
+apps/mobile     Expo (F11)
+packages/core   tipos de dominio, esquemas Zod, motor de recurrencia, parser de carga rápida, i18n compartido
+packages/db     tipos generados (supabase gen types) + cliente tipado
+packages/api-client  cliente de la API REST (lo usan mobile y los tests)
+supabase/       config.toml, migrations/, tests/ (pgTAP), seed.sql
+```
+
+- **Lectura**: Server Components con el cliente de servidor y el usuario de `getClaims()`. Se cachea con `"use cache"` y tags por usuario cuando corresponde.
+- **Escritura**: Server Actions validadas con Zod, que llaman a **funciones de Postgres** (una por operación de dominio, en una sola transacción y con RLS activa). La lógica que tiene que ser atómica vive en SQL y la reutilizan la web, la API y el MCP.
+- **Interactividad**: `useOptimistic` + `useTransition` para tildar, sin useEffect para fetchear. Las mutaciones son idempotentes: un upsert por `(item, usuario, ocurrencia)` que fija un estado explícito (`done` o `undone`), nunca un toggle.
+- **API y MCP**: corren en `apps/web` (`/api/v1/*`, `/mcp`). Se autentican con un JWT de OAuth (Supabase OAuth 2.1 Server, verificado con JWKS) o con un token personal (hasheado). En los dos casos las consultas van por una conexión Postgres (Supavisor, modo transacción) con `set local role authenticated` + `request.jwt.claims`, así que **la misma RLS protege todo**.
+- **Auditoría y deshacer**: un trigger genérico registra antes y después, el actor (usuario, token o cliente OAuth) y la idempotency-key. Deshacer es una función que revierte una entrada si nadie la pisó después.
+
+### Modelo de datos (resumen)
+
+Todas las tablas tienen IDs `uuid` (v7 para que tengan orden), RLS activa y grants explícitos: es el nuevo default de Supabase desde el 30/10/2026. Hay índices en todas las FK y en las columnas que se filtran.
+
+- `profiles`: username citext único, nombre, avatar, `timezone`, `locale`, `week_start`, horario de descanso, privacidad por defecto.
+- `goals`: rango de fechas, color, categoría y meta opcional (`metric_item_id`, `target_value`, `direction`).
+- `items`: tabla unificada `kind ∈ {task, habit, event}`.
+  - Campos: título, notas, lugar, `all_day`, `dtstart` local + `tzid`, duración, `rrule` (texto RFC 5545), `measure` (`check` o `value`, más unidad y objetivo diario), `visibility`, `deleted_at`.
+  - Se guarda la serie, no las ocurrencias.
+- `item_exceptions`: ocurrencias canceladas o movidas, con un override por ocurrencia. Soporta "este / este y los siguientes / todos". "Este y los siguientes" parte la serie con `UNTIL`.
+- `entries`: lo completado y lo medido. `(item_id, user_id, occurrence_date)` único, estado y `value numeric`. Es lo único que crece con el uso.
+- `reminders`: offset por ítem, más `reminder_jobs` con el próximo disparo materializado (`fire_at`).
+- `push_subscriptions` (web push y token de Expo) y `notifications` (bandeja interna).
+- Social: `friendships`, `blocks`, `invites` (token de link), `item_members` (rol y aviso on/off), `reactions` (kudos).
+- IA: `personal_tokens` (hash, scopes, `last_used`), `ai_connections` (client_id OAuth, nivel de acceso, revocada), `audit_log`, `idempotency_keys`, `rate_limits`.
+- Pagos: `purchases` y la vista `entitlements`. `app_config` (por ejemplo `paywall_enabled`) se puede cambiar sin deployar.
+
+Las ocurrencias se calculan en `packages/core` (rango → expansión RRULE + excepciones + entries) tanto en el server como en el cliente. Las estadísticas comparan las ocurrencias esperadas del período con las entries reales.
+
+### Recordatorios y push (sin costo)
+
+`pg_cron` corre cada minuto y hace `pg_net` POST a `/api/jobs/reminders` en Vercel, con un secreto guardado en Vault. Esa ruta toma los `reminder_jobs` vencidos, envía web push (VAPID) o push de Expo, recalcula el próximo `fire_at` con el motor RRULE y respeta el horario de descanso.
+
+- Vercel Schedules en Hobby tiene un jitter de 15 minutos y Cron Jobs corre una vez por día, así que **no sirven** para "1 hora antes".
+- En iOS el push web funciona solo con la PWA instalada (iOS 16.4 o posterior). Si el usuario lo rechaza, iOS no vuelve a preguntar, así que se pide permiso con una pantalla previa propia.
+
+### Google Calendar (solo exportar)
+
+- Un feed `.ics` por usuario con URL secreta y revocable. Funciona con Google, Apple y Outlook, aunque Google lo refresca cada varias horas.
+- Un botón "Agregar a Google" por evento (link template, instantáneo).
+- Sin escritura vía API de Google, para evitar la verificación de scopes sensibles. Si después se quiere sync instantáneo, va como fase aparte.
+
+## Fases
+
+Cada fase:
+- Rama `v2/fN-nombre` → PR a `main` con deploy de preview (base de staging).
+- Merge con CI en verde: typecheck, lint, unit, pgTAP, build, e2e y migraciones contra Supabase local.
+- Deploy a staging. Producción sigue con "próximamente" mediante `LAUNCH_MODE=soon` en el proxy.
+- En el PR van los números de performance (Lighthouse y EXPLAIN) y se actualizan `docs/PLAN-v2.md` y `CLAUDE.md`.
+
+**Paradas planificadas**:
+1. El checkpoint de diseño (F0).
+2. Cuando hace falta una cuenta o una credencial que solo Gino puede crear. Mientras tanto se sigue con stubs y no se frena el resto.
+3. Usage ≥90%, con el protocolo de cierre.
+
+### F0 — Congelar v1, medir, limpiar y diseñar
+- Tag `v1.0` + rama `v1` desde `main` (d0fbba9). No se tocan `Alpha_1.0` ni `goal_planner_alpha`.
+- **Baseline v1 antes de bajarla**:
+  - Lighthouse mobile y desktop de landing, calendar y stats.
+  - Web Vitals.
+  - `EXPLAIN ANALYZE` de `get_user_events_current_month` y de las queries de stats.
+  - Todo queda en `docs/perf/v1-baseline.md`.
+- Borrado:
+  - El proyecto Supabase de la v1 completo (base, usuarios de auth, bucket `profile_pictures`, edge function de mails).
+  - Los dumps locales de Goal Planner que haya en `/mnt/hera`, `/mnt/hestia/Backup` y `~` (se buscan, se verifica el contenido y se borran con `rm` puntual, nunca `rsync --delete` fuera de Backup).
+  - Se registra qué se borró en el PR.
+- Se crean 2 proyectos Supabase (región `sa-east-1`): **staging** y **prod**. Dev y CI usan Supabase local (Docker).
+- En `main`, la página "Goal Planner 2.0 — próximamente". Se configura `staging.goalplanner.com.ar`.
+- Se instala la skill `frontend-design` de Anthropic.
+- Mockups de 5 pantallas en un Artifact:
+  - calendario mes y semana (desktop),
+  - carta de día con swipe (mobile),
+  - detalle de un hábito medible con su gráfico,
+  - creación con carga rápida,
+  - modo claro.
+- Paleta Pyrux y Manrope/JetBrains Mono. **PARADA: aprobación del diseño.**
+
+### F1 — Fundaciones (monorepo, toolchain, CI)
+- pnpm workspaces + Turborepo. `apps/web` se arma sobre un esqueleto nuevo de Next 16.4 y se portan solo las piezas que valen la pena. Se borran `package-lock.json`, `test_logs.mjs` y las dependencias sin uso.
+- Todo en la última versión (ver tabla). Tailwind 4 con tokens de la paleta en `@theme` (oscuro por defecto y claro), `next/font` para las fuentes, ESLint 10 flat + typescript-eslint + jsx-a11y, React Compiler y knip.
+- Variables de entorno validadas con Zod (falla el build si falta una), y `.gitignore` con `.env*`.
+- Seguridad:
+  - CSP con nonce desde `proxy.ts`, más HSTS, frame-ancestors, Referrer-Policy y Permissions-Policy.
+  - gitleaks en CI y Dependabot (npm y actions, agrupado semanal).
+- CI en GitHub Actions: typecheck, lint, vitest, `supabase start` + `db reset` + `test db`, build y Playwright. Con branch protection en `main`.
+- Sentry (web, con source maps), next-intl (es-AR por defecto, en) y un esqueleto de a11y (axe en Playwright).
+- **Test**: CI en verde con un smoke e2e. **Deploy**: staging muestra el shell vacío.
+
+### F2 — Base de datos y motor de dominio
+- `supabase/migrations`: esquema completo (arriba), funciones de dominio (crear, editar o mover con alcance, borrar, completar, medir, deshacer), trigger de auditoría, RLS en todas las tablas, grants explícitos, índices y seed de desarrollo.
+- `supabase gen types` → `packages/db`, chequeado en CI (falla si los tipos quedan desactualizados).
+- `packages/core`:
+  - Expansión RRULE con zona horaria (rrule-temporal).
+  - Excepciones y cálculo de rachas y cumplimiento.
+  - Esquemas Zod compartidos.
+- **Tests antes de los fixes**:
+  - Vitest de cada bug de fechas de la v1: medianoche AR, DST de Madrid y Nueva York, Auckland, 29/02, cambio de año y `COUNT=9` semanal de las inyecciones.
+  - pgTAP: RLS de cada tabla con 2 usuarios, que la función de borrado sea atómica, que el upsert sea idempotente y que sin sesión no se vea nada.
+- EXPLAIN de la consulta de rango con 2 años de datos de prueba → al PR.
+
+### F3 — Auth, perfil, cuenta y legales
+- Un solo cliente SSR (sin localStorage) y `onAuthStateChange` global: si la sesión vence, aparece un modal de re-login, nunca "datos vacíos".
+- Email + contraseña con verificación OTP. Supabase exige SMTP propio para producción, así que se usa **Resend solo para mails de auth**. No hay mails de notificaciones.
+- Google (PKCE, probado e2e en staging). Apple en la web: el código queda listo, pero **requiere la cuenta Apple Developer (US$99)**. Si todavía no existe, queda detrás de un flag hasta F11.
+- Onboarding sin goals huérfanos: todo se crea con una sola función al final.
+- Perfil: username, foto (Storage con RLS), zona horaria y semana.
+- Settings: tema, idioma, horario de descanso, privacidad, exportar todo (JSON + .ics) y borrar la cuenta (función que borra datos y Storage, con confirmación).
+- Política de privacidad y términos ES/EN (Ley 25.326, responsable Pyrux, registro de la base ante la AAIP anotado como tarea para Gino). Consentimiento de analytics o eliminar Google Analytics: Vercel Analytics no usa cookies.
+- **Test**: e2e de registro, login, sesión vencida y borrado. pgTAP de Storage.
+
+### F4 — Núcleo: goals, tareas, hábitos y eventos
+- CRUD completo con Server Actions. Recurrencia con presets (diario, días de la semana, cada N, mensual, "N veces") y RRULE personalizada, alcance "este / siguientes / todos".
+- Eventos con fecha, hora, duración, lugar (link a mapas), notas y recordatorio (por defecto 1 hora antes).
+- Hábitos `check` o `value` (kg, minutos, vasos) con objetivo diario. Goals con meta medible y progreso calculado.
+- Carga rápida: caja con parser `packages/core/quick-add` (es/en: "dentista el jueves a las 10", "gym lun mie vie 19hs", "inyección todos los lunes 9 veces"), con vista previa editable antes de guardar. Tests de tabla con más de 100 frases.
+- Estados vacíos, de error (con reintentar) y de carga diseñados.
+- **Test**: unit del parser y la recurrencia. e2e de crear, editar y borrar cada tipo, y de tildar dos veces rápido (estado final correcto).
+
+### F5 — Calendario
+- Vista mes y semana en desktop y tablet. En mobile, una carta de día de la semana con swipe (motion, con `prefers-reduced-motion`).
+- Arrastrar para mover o cambiar la duración, con alcance para recurrentes. Teclado completo (flechas, N, T, ⌘K, Esc) y roles ARIA de grid.
+- Carga por rango visible con prefetch del rango vecino. Los días de meses vecinos se muestran con datos.
+- Tildar con update optimista y rollback con toast si falla.
+- **Test**: Playwright desktop + iPhone/Pixel en 3 zonas horarias, axe sin violaciones y Lighthouse en el PR.
+
+### F6 — Estadísticas
+- Mensuales (gratis): cumplimiento, rachas, mejores días y gráficos de hábitos medibles (peso en el tiempo con la meta).
+- Anuales: heatmap del año y tendencias, detrás de `entitlement('annual_stats')`, **validado en el server**. Mientras `paywall_enabled=false`, se habilitan para todos.
+- Un solo cálculo (en `core`), así que no hay números distintos entre páginas.
+- **Test**: unit de las métricas con datasets fijos y EXPLAIN de las agregaciones.
+
+### F7 — Recordatorios, push, PWA, offline e .ics
+- Serwist: manifest, íconos e instalación (con una guía para iOS "Agregar a inicio").
+- Web push VAPID con pedido de permiso en dos pasos. `pg_cron` → `/api/jobs/reminders`. Horario de descanso.
+- Offline: cache de la agenda (14 días) y cola de tildes y valores en IndexedDB, que se sincroniza con la idempotency-key.
+- Feed `.ics` por usuario y botón "Agregar a Google".
+- **Test**: unit del cálculo de `fire_at` (DST), e2e offline (tildar sin red y sincronizar al volver) y prueba real de push en staging (Android Chrome + iOS PWA).
+
+### F8 — API REST, MCP y conexiones de IA
+- **API** `/api/v1`: los mismos esquemas Zod producen OpenAPI 3.1, con docs en `/docs/api` (Scalar).
+  - Tokens personales (`gp_…`, se muestran una vez, scopes `read` o `read_write`, revocables).
+  - Header `Idempotency-Key`.
+  - Rate limit por token (bucket en Postgres) + regla WAF de Vercel.
+- **MCP** `/mcp`:
+  - Streamable HTTP (spec 2026-07-28, con Protected Resource Metadata RFC 9728).
+  - OAuth 2.1 con el **OAuth Server de Supabase** (beta, gratis) y Dynamic Client Registration.
+  - Pantalla de consentimiento propia en `/oauth/consent`, donde se elige **solo leer** o **leer y escribir**.
+  - Tools: `get_agenda(range)`, `search`, `create`, `update`, `move`, `complete`, `log_value` y `delete` para items, goals y hábitos, más `undo(action_id)`.
+  - Los tokens personales también sirven como Bearer, para los clientes que no hacen OAuth.
+- **Conexiones** en Settings: lista de IAs y tokens, nivel de acceso, último uso, revocar e **historial por conexión con botón deshacer**.
+- Guía de cómo conectarlo en Claude (custom connector), ChatGPT (developer mode / plugins), Gemini CLI (`httpUrl` + `/mcp auth`) y Cursor, más un snippet para Gino OS.
+- Plan B si el OAuth Server de Supabase (beta) falla con algún cliente: queda el Bearer con token personal, que alcanza para Claude Code, Cursor y Gemini CLI.
+- **Test**: contrato OpenAPI, e2e del flujo OAuth con MCP Inspector, scopes (un token de solo lectura no puede escribir), idempotencia, 429 por rate limit y deshacer.
+
+### F9 — Social
+- Amigos: búsqueda por username, link de invitación, aceptar o rechazar, bloquear (oculta en las dos direcciones) y eliminar.
+- Ítems compartidos: el dueño invita, cada miembro carga sus propias entries, ranking dentro del ítem (cumplimiento y racha), racha grupal y kudos.
+- Feed de amigos (solo lo que se compartió). Push "X ya fue al gym hoy" con los límites acordados.
+- Privacidad: por ítem (privado, amigos, miembros), por defecto privado. El perfil muestra solo lo que se elige.
+- **Test**: pgTAP de cada caso de visibilidad (amigo, no amigo, bloqueado, ex miembro). e2e con 2 usuarios.
+
+### F10 — Pagos (apagados)
+- `purchases` + `entitlements`. Mercado Pago Checkout Pro (webhook con verificación `x-signature`) y Polar (checkout + webhook firmado). Se acreditan solo vía webhook, en el server y de forma idempotente.
+- "Restaurar compra": va atada a la cuenta, así que en la web alcanza con iniciar sesión. En la nativa se usa RevenueCat (F11) y se unifica en `entitlements`.
+- Flag `paywall_enabled` en `app_config`. **Checklist de activación** cuando Gino avise:
+  1. Vercel Pro (US$20/mes).
+  2. Credenciales de producción de Mercado Pago y Polar.
+  3. Prender el flag.
+- **Test**: webhooks con payloads firmados de sandbox, doble webhook y un cliente que intenta desbloquear sin pagar.
+
+### F11 — Pulido, landing, README y lanzamiento de v2
+- Auditoría final: a11y (teclado, lector de pantalla, contraste AA en los dos temas), Lighthouse ≥95 en mobile en las páginas clave, Web Vitals y `security-review`.
+- Landing nueva (sin texto de relleno: el producto real con capturas reales). README para reclutadores: GIF, diagrama de arquitectura, decisiones y cómo correrlo. `CLAUDE.md` final.
+- **Corte**:
+  1. Migraciones a prod.
+  2. `LAUNCH_MODE=live`.
+  3. Smoke e2e contra prod.
+  4. Tag `v2.0`.
+
+### F12 — App nativa (Expo)
+- `apps/mobile` con Expo SDK 58 + expo-router.
+  - Reusa `core`, `db` y `api-client`.
+  - Auth con Google y Apple nativos.
+  - Push con Expo y offline con la misma cola.
+  - Widget de "hoy" si entra.
+- Compra no consumible vía RevenueCat (StoreKit y Play Billing), validada en el server por webhook.
+- EAS Build en la nube (sin Mac) → TestFlight y testing interno de Play.
+- Requiere que Gino abra las cuentas **Apple Developer (US$99/año)** y **Google Play (US$25 una vez)**: es una parada para él.
+- Fichas de las tiendas, política de privacidad y declaración de datos.
+
+## Límites de los planes gratis y qué cambia con Pro
+
+| Servicio | Free (lo que usamos) | Con Pro |
+|---|---|---|
+| Supabase | 500 MB de base, 1 GB de Storage, 5 GB de egress, 50k MAU, 2 proyectos, **se pausa tras 7 días sin actividad** (staging: lo mantiene activo el cron de recordatorios), sin backups descargables ni PITR. | US$25/mes: 8 GB, backups diarios, sin pausa, branching por PR. |
+| Vercel Hobby | Solo uso no comercial, Cron una vez por día o Schedules cada 15 minutos (beta). | US$20/mes por seat con US$20 de crédito; se habilita el cobro. |
+| Sentry | Plan Developer (1 usuario, cuota de errores limitada). | Team si hace falta. |
+| Resend | 3k mails/mes (100 por día) solo para auth. | Pago si crece. |
+| OAuth Server de Supabase | Beta, gratis en todos los planes. | Revisar el precio cuando salga de beta. |
+
+Medidas de diseño para entrar en el free:
+- Guardar series y no ocurrencias.
+- Retención del `audit_log` de 90 días (pg_cron).
+- Avatares redimensionados a 256 px en WebP.
+- Rate limits.
+
+## Lo que necesito de Gino (no frena el resto)
+- Login en Supabase CLI y Vercel CLI en esta máquina. Acceso a GitHub ya hay.
+- Credenciales:
+  - Google OAuth (cliente nuevo para staging y prod).
+  - Cuenta Resend.
+  - Sandbox de Mercado Pago y de Polar.
+  - DSN de Sentry.
+- DNS de `staging.goalplanner.com.ar`.
+- Más adelante: Apple Developer y Google Play (F3/F12), y el aviso para activar los pagos.
+
+## Verificación global
+- `pnpm turbo typecheck lint test build` en verde local y en CI en cada fase.
+- `supabase test db` (pgTAP, RLS) en verde.
+- Playwright: chromium desktop + WebKit iPhone + Pixel, con zonas horarias AR, Madrid, Nueva York y Auckland.
+- Números de performance antes y después en cada PR, contra `docs/perf/v1-baseline.md`.
+- Staging probado a mano con flujos reales (los de Gino: turno, recital, inyección semanal ×9, gym y peso) antes del corte.
+
+## Fuentes
+- Supabase free tier: https://supabase.com/docs/pricing · https://www.ssdnodes.com/learn/is-supabase-free-cloud-vs-self-hosted
+- Supabase, grants explícitos para la Data API (30/10/2026): https://supabase.com/changelog/45329-breaking-change-tables-not-exposed-to-data-and-graphql-api-automatically
+- Supabase OAuth 2.1 Server y MCP: https://supabase.com/docs/guides/auth/oauth-server · https://supabase.com/docs/guides/auth/oauth-server/mcp-authentication
+- Spec de autorización de MCP 2026-07-28: https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization · https://www.descope.com/blog/post/july-2026-mcp-revision
+- Clientes MCP: https://geminicli.com/docs/tools/mcp-server/ · https://tokenrip.com/blog/add-mcp-to-chatgpt · https://truthifi.com/education/state-of-mcp-2026-ai-agents-custom-connectors
+- Supabase Cron y pg_net: https://supabase.com/docs/guides/functions/schedule-functions
+- Tests de RLS con pgTAP y helpers: https://supabase.com/docs/guides/database/postgres/testing-row-level-security · https://github.com/usebasejump/supabase-test-helpers
+- Vercel Hobby (no comercial) y Pro: https://vercel.com/docs/plans/hobby · https://vercel.com/pricing
+- Límites de Vercel Cron y Schedules: https://vercel.com/docs/cron-jobs/usage-and-pricing · https://vercel.com/docs/schedules/limits
+- Cloudflare / OpenNext (descartado): https://opennext.js.org/cloudflare · https://developers.cloudflare.com/workers/framework-guides/web-apps/opennext/
+- Pagos: Polar (Argentina soportada): https://polar.sh/docs/merchant-of-record/supported-countries · cierre de Lemon Squeezy: https://dev.to/getpaidatlas/lemon-squeezy-is-shutting-down-where-to-move-if-stripe-managed-payments-doesnt-cover-your-country-2gm3 · Mercado Pago Checkout Pro: https://www.mercadopago.com.ar/developers/es/docs/checkout-pro-preferences/overview
+- RevenueCat: https://www.revenuecat.com/plans · https://www.revenuecat.com/docs/platform-resources/non-subscriptions
+- Push web en iOS: https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/ · https://webkit.org/?p=16535 · https://documentation.onesignal.com/docs/en/web-push-for-ios
+- Apple 4.2 y 4.8: https://www.mobiloud.com/blog/app-store-review-guidelines-webview-wrapper · https://developer.apple.com/app-store/review/guidelines/
+- Expo SDK 58: https://expo.dev/changelog/sdk-58
+- Referencias para el modelo social: Strava (privacidad y kudos) https://road.cc/content/news/249224-breaking-down-stravas-simpler-clearer-privacy-controls · Habitica (parties y quests) https://www.geekwire.com/2016/conquer-personal-monsters-app-week-habitica-turns-lists-role-playing-game/ · apps de pares https://apps.apple.com/app/id6758521411
+- Skill de diseño frontend: https://claude.com/resources/articles/improving-frontend-design-through-skills
+- Peer dependency de TypeScript en typescript-eslint (<6.1): `npm view typescript-eslint peerDependencies` (2026-12-01)
