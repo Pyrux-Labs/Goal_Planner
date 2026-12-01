@@ -1,0 +1,11 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "workspaces": {
+    "apps/web": {
+      "entry": [
+        "e2e/**/*.spec.ts"
+      ]
+    },
+    "packages/core": {}
+  }
+}

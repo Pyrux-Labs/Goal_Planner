@@ -13,28 +13,54 @@ Goal Planner — personal planner (goals, tasks, measurable habits, events) with
 
 - pnpm only (no npm/yarn). Node ≥ 22 (Vercel runs Node 26).
 - TypeScript strict + `noUncheckedIndexedAccess`. Never `any`, `as any`, `@ts-ignore`.
-- Tailwind for everything; tokens live in `app/globals.css` `@theme` (Tailwind 4, no `tailwind.config`).
+- Tailwind for everything. Semantic tokens (`bg-surface`, `text-muted`, `text-accent-text`…) live in `apps/web/app/globals.css`; raw hex values only there. Dark is default, light via `data-theme="light"` (next-themes).
 - Animations with `motion` (Framer Motion); never `useEffect` for animation or data fetching.
 - `"use client"` only with real interactivity. Mobile first.
 - Every phase ends green: `pnpm typecheck && pnpm lint && pnpm test && pnpm build`, then deploy. Never break production.
 - Dependencies pinned to exact latest stable versions; if two are incompatible, pin the newest compatible one and document it in `docs/PLAN-v2.md` (e.g. `typescript` 6.0.3 because typescript-eslint requires <6.1).
 - Database changes only via `supabase/migrations` (never the dashboard). Regenerate types with `supabase gen types`.
 
-## Current layout (F0)
+## Layout
 
 ```
-app/            coming-soon page only (layout, page, globals.css, icon)
-docs/           PLAN-v2.md, perf/
-next.config.ts  security headers + redirect of every path to /
+apps/web/            Next 16 app (@gp/web)
+  app/               routes; / = app shell, /soon = coming-soon page
+  components/        UI (server components unless they need interactivity)
+  i18n/, messages/   next-intl without URL prefixes: locale from NEXT_LOCALE cookie, else Accept-Language (es default, en)
+  lib/env.ts         Zod-validated server env (LAUNCH_MODE, SENTRY_DSN)
+  proxy.ts           per-request CSP nonce + LAUNCH_MODE gate (soon → everything rewrites to /soon)
+  e2e/               Playwright (desktop AR, iPhone Madrid, Pixel Auckland) + axe
+packages/core/       @gp/core: framework-free domain logic + Vitest (recurrence, quick-add parser… from F2)
+supabase/            config.jsonc (local ports 546xx), migrations/, tests/ (pgTAP)
+docs/                PLAN-v2.md (status), perf/, v1/db-snapshot.sql (reference only)
+.github/             CI (quality, database, e2e, secrets) + Dependabot
 ```
 
-The target monorepo layout (apps/web, apps/mobile, packages/core, packages/db, supabase/) is described in `docs/PLAN-v2.md` and arrives in F1–F2.
+## Environments
+
+| Env | Web | Database | LAUNCH_MODE |
+|---|---|---|---|
+| Local | `pnpm dev` | `pnpm db:start` (Docker, ports 546xx; tanda uses 543xx/544xx) | live (set in shell) |
+| Preview / staging | PR previews, `staging.goalplanner.com.ar` (branch `staging`) | Supabase `goal-planner-staging` (`fzyswfbbdblgkktugpea`) | live |
+| Production | `www.goalplanner.com.ar` (branch `main`) | not created yet (free-tier limit, see plan) | soon |
+
+Vercel project root directory is `apps/web`. Local DB passwords for the cloud projects live in `.env.supabase.local` (gitignored).
+
+## Gotchas
+
+- `withSentryConfig` comes from `@sentry/nextjs/config` in Sentry 11 (not the package root).
+- `apps/web` must not be `"type": "module"`: Next compiles `next.config.ts` to CJS.
+- `exactOptionalPropertyTypes` is on: build option objects with conditional spreads instead of passing `undefined`.
+- WebKit (iPhone project) does not run on Arch; CI runs it on Ubuntu. Locally: `pnpm e2e --project desktop-ar --project pixel-auckland`.
+- pnpm 12 blocks dependency build scripts unless listed under `allowBuilds` in `pnpm-workspace.yaml`.
 
 ## Commands
 
 ```bash
-pnpm dev        # http://localhost:3000
-pnpm typecheck
-pnpm lint
-pnpm build
+pnpm install
+pnpm dev                 # http://localhost:3000 (LAUNCH_MODE=live pnpm dev to see the app)
+pnpm check               # typecheck + lint + test + build (turbo)
+pnpm e2e                 # Playwright against a production build
+pnpm db:start && pnpm db:test   # local Supabase + pgTAP
+pnpm knip                # dead code / unused deps
 ```
