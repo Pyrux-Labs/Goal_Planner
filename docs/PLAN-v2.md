@@ -8,7 +8,7 @@
 | Fase | Estado | Notas |
 |---|---|---|
 | F0 | Hecha | Tag `v1.0` + rama `v1`. Baseline en `docs/perf/v1-baseline.md`. Snapshot del esquema v1 en `docs/v1/db-snapshot.sql`. Proyecto Supabase v1 (`jbfzvoxddrydtawekviz`) **borrado** el 2026-12-01; no había dumps locales (confirmado por Gino). Staging creado: `fzyswfbbdblgkktugpea` (sa-east-1). Prod **pendiente**: el free permite 2 proyectos activos por cuenta y `tanda` ocupa el otro (ver "Lo que necesito de Gino"). `staging.goalplanner.com.ar` → rama `staging`. Mockups aprobados: https://claude.ai/artifact/KWAxn2fhZiQWWDsuJBbJ9L |
-| F1 | En curso | Monorepo pnpm + Turborepo, CI, Dependabot, gitleaks, knip, Sentry (sin DSN aún), next-intl, temas, CSP con nonce, `LAUNCH_MODE`. |
+| F1 | Hecha (PR #33) | Monorepo pnpm + Turborepo, CI, Dependabot, gitleaks, knip, Sentry (sin DSN aún), next-intl, temas, CSP con nonce, `LAUNCH_MODE`. |
 | F2–F12 | Pendiente | |
 
 ## Contexto
