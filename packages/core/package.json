@@ -12,6 +12,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "chrono-node": "2.10.3",
     "rrule-temporal": "2.3.0",
     "temporal-polyfill": "1.0.9",
     "zod": "4.6.7"
