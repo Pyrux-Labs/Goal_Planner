@@ -62,7 +62,7 @@
 - **Tests**: pgTAP 070 (26: amigo, no amigo, bloqueado en las dos direcciones, ex miembro, kudos, invitaciones, avisos); unit de `groupStats`; e2e con 2 usuarios (solicitud → aceptar → compartir → ranking → feed → kudos → bloqueo oculta todo) e invitación por link + axe.
 - **Fix de test**: el e2e semanal de ítems era flaky con carga (la pestaña Hoy oculta tarda en revalidar).
 - **Pendiente con Gino**: aplicar la migración en staging (ver TODO). |
-| F10 | Hecha (PR pendiente de número) | Pagos armados y apagados (`paywall_enabled = false`):
+| F10 | Hecha (PR #42) | Pagos armados y apagados (`paywall_enabled = false`):
 - **DB** (`20261205120000_payments.sql`): `record_purchase` (solo `service_role`), idempotente por `(provider, provider_ref)` y monótona (pendiente → pagado → reintegrado: un webhook repetido o desordenado nunca deshace un pago ni un reintegro, y una referencia nunca cambia de cuenta). Precio en `app_config.prices` (US$2 / ARS 2500), editable sin deploy.
 - **Mercado Pago** (Checkout Pro con `fetch`, sin SDK): preferencia con `external_reference = user|producto`. Webhook `/api/webhooks/mercadopago`: verifica `x-signature` (HMAC del manifest `id;request-id;ts`, con tolerancia de tiempo) y después **le pregunta a la API de MP** el estado real del pago (el cuerpo de la notificación no se cree).
 - **Polar**: checkout con `external_customer_id` + metadata. Webhook `/api/webhooks/polar` con firma Standard Webhooks; `order.paid` acredita, `order.refunded` revoca.
