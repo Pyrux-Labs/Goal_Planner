@@ -1,6 +1,6 @@
 # Handoff — Goal Planner v2
 
-_Last updated: 2026-12-01 (F6 in PR)._
+_Last updated: 2026-12-01 (F6 merged, F7 next)._
 
 ## Done
 - **F0**:
@@ -30,11 +30,11 @@ _Last updated: 2026-12-01 (F6 in PR)._
   3. ~~Migration `20261201150000_account_storage.sql`~~ already pushed to the staging DB.
 
 ## Next step: F7 (reminders, push, PWA, offline, .ics), see docs/PLAN-v2.md
-- F6 is in a PR on `v2/f6-stats`.
+- F6 merged (PR #38).
 
 ## Resume
 ```bash
-cd ~/Proyectos/Goal_Planner && git checkout main && git pull && git checkout v2/f6-stats
+cd ~/Proyectos/Goal_Planner && git checkout main && git pull && git checkout v2/f7-reminders
 pnpm install
 pnpm db:start && pnpm db:reset   # local Supabase + seed on ports 546xx (tanda uses 543xx/544xx)
 pnpm check && pnpm db:test
