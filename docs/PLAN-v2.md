@@ -73,6 +73,7 @@
 | F11 | Pre-corte hecho (PR #43); **corte esperando a Gino** | - **Landing** en `/` para quien no tiene sesión (rewrite del proxy a `/welcome`, la URL queda en `/`), con capturas reales del seed generadas por `apps/web/scripts/screenshots.mjs`. Los ejemplos de carga rápida que muestra están fijados en los tests del parser.
 - **README** para reclutadores: GIF (`scripts/demo-gif.mjs`), diagrama de arquitectura, decisiones, calidad y cómo correrlo. Nuevo `apps/web/.env.example`.
 - **Auditoría** (`docs/perf/f11-audit.md`): axe WCAG 2.2 AA en todas las pantallas clave en los dos temas (`e2e/a11y.spec.ts`). Arreglados: regiones scrolleables sin foco (grilla de semana, bloques de código), encabezados de la semana pisados a 360 px y el logo partido en el header de escritorio. Lighthouse mobile 99–100 en la app; la landing da 93 (LCP 3,2 s contra 26,5 s en v1, peso 381 KiB contra 5 MB). Llegar a ≥95 requiere achicar el JS compartido (follow-up).
+- **Perf de la landing** (PR #45): Sentry cliente con `import()` solo si hay DSN y mensajes de next-intl por grupo de rutas (`components/client-messages.tsx`). Lighthouse mobile 93 → 95–96.
 - **Falta (Gino)**: proyecto Supabase de prod, migraciones, `LAUNCH_MODE=live` en prod, smoke e2e contra prod y tag `v2.0`. Checklist en TODO.md. |
 | F12 | Pendiente (requiere cuentas de Apple y Google Play) | |
 
