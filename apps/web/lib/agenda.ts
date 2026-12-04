@@ -1,6 +1,5 @@
 import "server-only";
-import type { Temporal } from "@gp/core";
-import { buildAgenda, type AgendaDay } from "@/lib/agenda-build";
+import { buildAgenda, type AgendaDay, type Temporal } from "@gp/core";
 import { readAll } from "@/lib/read-all";
 import { createClient } from "@/lib/supabase/server";
 

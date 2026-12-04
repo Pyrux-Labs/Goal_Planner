@@ -32,7 +32,7 @@ apps/web/            Next 16 app (@gp/web)
   proxy.ts           CSP nonce + LAUNCH_MODE gate + session refresh; private routes → /login?next= (public list in lib/routes.ts)
   scripts/           screenshots.mjs (landing/README captures from the seed) and demo-gif.mjs (README GIF)
   e2e/               Playwright (desktop AR, iPhone Madrid, Pixel Auckland) + axe
-packages/core/       @gp/core: framework-free domain logic + Vitest (recurrence/expandSeries, repeat presets, quick-add parser, streaks, Zod schemas, dates)
+packages/core/       @gp/core: framework-free domain logic + Vitest (recurrence/expandSeries, buildAgenda, repeat presets, quick-add parser, streaks, Zod schemas, dates)
 packages/db/         @gp/db: generated database.types.ts (`pnpm db:types`, CI diffs it) + row/function type helpers
 supabase/            config.jsonc (local ports 546xx), migrations/, tests/ (pgTAP), seed.sql (dev users gino@/ana@dev.local, password123)
 docs/                PLAN-v2.md (status), perf/, v1/db-snapshot.sql (reference only)
@@ -60,7 +60,7 @@ Vercel project root directory is `apps/web`. Local DB passwords for the cloud pr
 - Writes go through the Postgres domain functions (`create_item`, `update_item(scope)`, `set_entry`…), which return `{action_id}` for `undo()`. Errors: `28000` unauthenticated, `P0002` not found, `22023` invalid input.
 - A whole pgTAP file runs in one transaction: action ids come from `private.begin_action`, not `txid_current()`, so undo works there too.
 - Auth uses 6-digit codes, not links (`supabase/templates`). Local emails land in Mailpit (http://127.0.0.1:54624); e2e reads them through its API. `apps/web/.env.local` (gitignored) holds the local Supabase URL/keys.
-- Day data: `lib/agenda.ts` (fetch, paginated) → `lib/agenda-build.ts` (pure, tested). Item form ⇄ payloads and scope rules live in `lib/item-form.ts` (pure). The quick-add parser is imported only through `@gp/core/quick-add`, dynamically, to keep chrono out of the main bundle.
+- Day data: `lib/agenda.ts` (fetch, paginated) → `buildAgenda` in `@gp/core` (pure, tested; shared with apps/mobile). Item form ⇄ payloads and scope rules live in `lib/item-form.ts` (pure). The quick-add parser is imported only through `@gp/core/quick-add`, dynamically, to keep chrono out of the main bundle.
 - Next 16 keeps the previous route mounted but hidden (`<Activity>`): in e2e filter locators with `:visible` / `filter({ visible: true })` after client navigations. Week grid placement classes (`row-start-*`…) are safelisted with `@source inline` in globals.css.
 - Goal colors are palette names (`lib/goal-colors.ts`), never hex; no inline `style`.
 - PostgREST caps responses at 1000 rows: paginate (`.range`) anything that can grow (see `app/api/export`).

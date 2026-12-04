@@ -1,34 +1,23 @@
-import { parseDate } from "@gp/core";
-import type { ItemRow } from "@gp/db";
 import { describe, expect, it } from "vitest";
-import { buildAgenda } from "./agenda-build";
+import { buildAgenda, type AgendaItemRow } from "./agenda";
+import { parseDate } from "./dates";
 
 const BA = "America/Argentina/Buenos_Aires";
 
-function item(partial: Partial<ItemRow> & Pick<ItemRow, "id" | "title" | "kind" | "dtstart">): ItemRow {
+function item(partial: Partial<AgendaItemRow> & Pick<AgendaItemRow, "id" | "title" | "kind" | "dtstart">): AgendaItemRow {
   return {
-    user_id: "u",
     goal_id: null,
-    notes: null,
     location: null,
-    color: null,
     all_day: !partial.dtstart.includes("T") || partial.dtstart.endsWith("T00:00:00"),
     tzid: BA,
     duration_minutes: 0,
     rrule: null,
-    series_end: null,
-    span: null,
     measure: "check",
     unit: null,
     daily_target: null,
     target_op: "gte",
-    visibility: "private",
-    split_from: null,
-    deleted_at: null,
-    created_at: "",
-    updated_at: "",
     ...partial,
-  } as ItemRow;
+  };
 }
 
 const range = { from: parseDate("2026-12-07"), to: parseDate("2026-12-13") };

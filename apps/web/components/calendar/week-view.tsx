@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { useOptimistic, useRef, useState, useTransition, type DragEvent, type KeyboardEvent } from "react";
 import { EntryCheck } from "@/components/today/entry-check";
 import { Toast } from "@/components/ui/toast";
-import type { AgendaDay, AgendaItem } from "@/lib/agenda-build";
+import type { AgendaDay, AgendaItem } from "@gp/core";
 import { layoutDay, SLOTS } from "@/lib/calendar-layout";
 import { goalBg } from "@/lib/goal-colors";
 import { moveOccurrence, type MoveInput } from "@/lib/item-actions";

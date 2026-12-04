@@ -1,7 +1,7 @@
 import type { Route } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import type { AgendaDay, AgendaItem } from "@/lib/agenda-build";
+import type { AgendaDay, AgendaItem } from "@gp/core";
 import { goalBg } from "@/lib/goal-colors";
 import { EntryCheck } from "./entry-check";
 import { ValueEntry } from "./value-entry";

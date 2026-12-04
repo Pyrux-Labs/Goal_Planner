@@ -1,5 +1,4 @@
-import { parseDate, startOfWeek, type Temporal } from "@gp/core";
-import type { AgendaItem } from "@/lib/agenda-build";
+import { parseDate, startOfWeek, type AgendaItem, type Temporal } from "@gp/core";
 
 /** Quarter-hour rows in the week grid (24 h × 4). */
 export const SLOTS = 96;

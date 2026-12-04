@@ -1,4 +1,4 @@
-import { Temporal, periodStats, startOfWeek, todayIn, type PeriodStats } from "@gp/core";
+import { Temporal, periodStats, startOfWeek, todayIn, type AgendaItem, type PeriodStats } from "@gp/core";
 import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
@@ -6,7 +6,6 @@ import { ValueChart } from "@/components/stats/value-chart";
 import { Paywall } from "@/components/payments/paywall";
 import { YearHeatmap } from "@/components/stats/year-heatmap";
 import { getAgenda } from "@/lib/agenda";
-import type { AgendaItem } from "@/lib/agenda-build";
 import { goalBar } from "@/lib/goal-colors";
 import { getViewer } from "@/lib/profile";
 import { toOccurrences } from "@/lib/stat-occurrences";

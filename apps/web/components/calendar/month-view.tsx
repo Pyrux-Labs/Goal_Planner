@@ -1,8 +1,7 @@
-import type { Temporal } from "@gp/core";
+import type { AgendaDay, Temporal } from "@gp/core";
 import type { Route } from "next";
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
-import type { AgendaDay } from "@/lib/agenda-build";
 import { goalBg } from "@/lib/goal-colors";
 import { GridKeys } from "./grid-keys";
 
