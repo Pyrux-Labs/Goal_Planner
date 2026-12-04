@@ -31,3 +31,13 @@ blob-report/
 PENDIENTES.md
 supabase/.temp/
 supabase/.branches/
+
+# mobile (Expo) build output
+.expo/
+.expo-export/
+web-build/
+apps/mobile/android/
+apps/mobile/ios/
+*.apk
+*.aab
+*.ipa

@@ -1,3 +1,4 @@
+export { authErrorKey, type ErrorKey } from "./auth-errors";
 export {
   buildAgenda,
   type AgendaDay,

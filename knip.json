@@ -9,7 +9,16 @@
       ]
     },
     "packages/core": {},
-    "packages/db": {}
+    "packages/db": {},
+    "apps/mobile": {
+      "metro": false,
+      "entry": [
+        "metro.config.js"
+      ],
+      "ignoreDependencies": [
+        "react-native-css-interop"
+      ]
+    }
   },
   "ignore": [
     "packages/db/src/database.types.ts"

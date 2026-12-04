@@ -75,9 +75,13 @@
 - **Auditoría** (`docs/perf/f11-audit.md`): axe WCAG 2.2 AA en todas las pantallas clave en los dos temas (`e2e/a11y.spec.ts`). Arreglados: regiones scrolleables sin foco (grilla de semana, bloques de código), encabezados de la semana pisados a 360 px y el logo partido en el header de escritorio. Lighthouse mobile 99–100 en la app; la landing da 93 (LCP 3,2 s contra 26,5 s en v1, peso 381 KiB contra 5 MB). Llegar a ≥95 requiere achicar el JS compartido (follow-up).
 - **Perf de la landing** (PR #45): Sentry cliente con `import()` solo si hay DSN y mensajes de next-intl por grupo de rutas (`components/client-messages.tsx`). Lighthouse mobile 93 → 95–96.
 - **Falta (Gino)**: proyecto Supabase de prod, migraciones, `LAUNCH_MODE=live` en prod, smoke e2e contra prod y tag `v2.0`. Checklist en TODO.md. |
-| F12 | Arrancada en rama `v2/f12-mobile` (PR draft); el resto requiere cuentas de Apple y Google Play | - `apps/mobile`: Expo SDK 58.1.1 + expo-router, React 19.3.0 / RN 0.88.1 (las versiones que fija Expo 58; la web sigue en React 19.3.1). Login con email y contraseña y pantalla Hoy con `expandSeries` de `@gp/core` y tipos de `@gp/db`. Sesión vía `useSyncExternalStore` y datos con `use()` + Suspense (sin effects). Typecheck en turbo; `pnpm --filter @gp/mobile export:check` bundlea Android (Hermes).
-- `api-client` no existe todavía: la app usa supabase-js + funciones de dominio como la web. `buildAgenda` vive en `apps/web/lib/agenda-build.ts`: moverlo a `@gp/core` para compartirlo.
-- **Decisión abierta (Gino)**: estilos nativos con `StyleSheet` + tokens (`lib/theme.ts`, hoy) o NativeWind para seguir la regla de Tailwind.
+| F12 | En curso en `v2/f12-app` (todo lo que no requiere cuentas); tiendas, OAuth nativo, push y RevenueCat esperan a Gino | - `apps/mobile`: Expo SDK 58.1.1 + expo-router, React 19.3.0 / RN 0.88.1 (las que fija Expo 58; la web sigue en React 19.3.1).
+- **Estilos con NativeWind** (decisión de Gino, 04/12): `nativewind` 4.2.7 es la última estable y pide Tailwind 3, así que mobile fija `tailwindcss` 3.4.19 (la web sigue en Tailwind 4). La 5.0 (Tailwind 4) está en RC. Paleta única en `apps/mobile/colors.js` (la usan `tailwind.config.js` y la barra de tabs).
+- Reusa `@gp/core` (`buildAgenda`, movido desde la web en PR #49; `authErrorKey`; `parseQuickAdd`; `profilePatch`) y `@gp/db`. Los textos son los mismos `apps/web/messages/*.json` vía `use-intl` (locale del dispositivo, es por defecto).
+- Pantallas: login, signup, verificación con código de 6 dígitos (+ reenviar), recuperar y nueva contraseña, onboarding (usuario), Hoy (navegación por día, hábitos y agenda, checks y valores con UI optimista, quick-add) y Ajustes (perfil, cerrar sesión).
+- Offline: cola en AsyncStorage con el mismo modelo que la web (una op por ocurrencia, gana la última) y último día visto en caché; se sincroniza al cargar un día. Sin effects: sesión con `useSyncExternalStore`, datos con `use()` + Suspense + transiciones.
+- Calidad: typecheck, lint estricto y Vitest (cola y `applyOps`) en turbo; `pnpm --filter @gp/mobile export:check` bundlea Android (Hermes).
+- `api-client` no existe: la app usa supabase-js + funciones de dominio, igual que la web.
 - `updates.enabled = false` hasta configurar EAS Update. Solo tema oscuro por ahora. |
 
 ## Contexto
