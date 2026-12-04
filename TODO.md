@@ -61,6 +61,7 @@ cd apps/web && pnpm e2e --project desktop-ar --project pixel-auckland
 
 ## Waiting on Gino
 - Supabase staging keys (or `supabase login`) for the F3 staging deploy.
+- Accounts (bot, 2026-12-04): Expo org `pyrux-ar` (user `pyrux`, Google Pyrux login), project "Goal Planner" slug `goal-planner`, EAS project id `884aac38-d1a9-4993-927a-3148e45c28d0` → wire with `cd apps/mobile && npx eas-cli@latest init --id 884aac38-d1a9-4993-927a-3148e45c28d0` (sets `owner` + `extra.eas.projectId` in app.json). Google Cloud project + OAuth clients and Apple ID recovery: pending Gino's Pyrux Google password / Apple captcha. Apple Developer + Play Console on hold (gino-os T075).
 - Credentials:
   - Google OAuth client.
   - Resend.
