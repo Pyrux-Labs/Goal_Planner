@@ -1,3 +1,4 @@
+import Feather from "@expo/vector-icons/Feather";
 import { Redirect, Tabs } from "expo-router";
 import { Suspense, use, useSyncExternalStore } from "react";
 import { useTranslations } from "use-intl";
@@ -32,9 +33,13 @@ function SignedIn({ userId }: { userId: string }) {
           tabBarStyle: { backgroundColor: colors.bg, borderTopColor: colors.line },
         }}
       >
-        <Tabs.Screen name="index" options={{ title: t("today") }} />
-        <Tabs.Screen name="settings" options={{ title: t("settings") }} />
+        <Tabs.Screen name="index" options={{ title: t("today"), tabBarIcon: ({ color, size }) => <TabIcon name="sun" color={color} size={size} /> }} />
+        <Tabs.Screen name="settings" options={{ title: t("settings"), tabBarIcon: ({ color, size }) => <TabIcon name="settings" color={color} size={size} /> }} />
       </Tabs>
     </ProfileContext>
   );
+}
+
+function TabIcon({ name, color, size }: { name: "sun" | "settings"; color: unknown; size: number }) {
+  return <Feather name={name} color={typeof color === "string" ? color : colors.muted} size={size} />;
 }

@@ -46,8 +46,8 @@ export default function TodayScreen() {
         <Pressable accessibilityRole="button" accessibilityLabel="‹" onPress={() => { open(request.date.subtract({ days: 1 })); }} className="size-11 items-center justify-center">
           <Text className="text-2xl text-muted">‹</Text>
         </Pressable>
-        <Text accessibilityRole="header" className="flex-1 text-center text-xl font-semibold capitalize text-text">
-          {request.date.toLocaleString(locale === "en" ? "en-US" : "es-AR", { weekday: "long", day: "numeric", month: "long" })}
+        <Text accessibilityRole="header" className="flex-1 text-center text-xl font-semibold text-text">
+          {dayTitle(request.date)}
         </Text>
         <Pressable accessibilityRole="button" accessibilityLabel="›" onPress={() => { open(request.date.add({ days: 1 })); }} className="size-11 items-center justify-center">
           <Text className="text-2xl text-muted">›</Text>
@@ -58,6 +58,12 @@ export default function TodayScreen() {
       </Suspense>
     </SafeAreaView>
   );
+}
+
+/** "Viernes, 4 de diciembre": only the first letter goes up (CSS capitalize would do every word). */
+function dayTitle(date: Temporal.PlainDate): string {
+  const text = date.toLocaleString(locale === "en" ? "en-US" : "es-AR", { weekday: "long", day: "numeric", month: "long" });
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 interface DayProps {
@@ -161,8 +167,8 @@ function Row({ item, onChange }: { item: AgendaItem; onChange: (op: QueueOp) => 
     <View className="min-h-14 flex-row items-center gap-3 rounded-2xl bg-surface px-4 py-3">
       {item.kind === "event" ? null : item.measure === "value" ? null : (
         <Pressable
-          accessibilityRole="checkbox"
-          accessibilityState={{ checked: item.done }}
+          role="checkbox"
+          aria-checked={item.done}
           accessibilityLabel={item.done ? t("markUndone", { title: item.title }) : t("markDone", { title: item.title })}
           onPress={() => { onChange({ itemId: item.itemId, occurrence: item.occurrence, kind: "entry", done: !item.done }); }}
           hitSlop={8}
