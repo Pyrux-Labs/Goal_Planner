@@ -1,0 +1,25 @@
+{
+  "expo": {
+    "name": "Goal Planner",
+    "slug": "goal-planner",
+    "scheme": "goalplanner",
+    "version": "2.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "plugins": [
+      "expo-router"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "ios": {
+      "bundleIdentifier": "ar.com.goalplanner.app"
+    },
+    "android": {
+      "package": "ar.com.goalplanner.app"
+    },
+    "updates": {
+      "enabled": false
+    }
+  }
+}

@@ -74,7 +74,10 @@
 - **README** para reclutadores: GIF (`scripts/demo-gif.mjs`), diagrama de arquitectura, decisiones, calidad y cómo correrlo. Nuevo `apps/web/.env.example`.
 - **Auditoría** (`docs/perf/f11-audit.md`): axe WCAG 2.2 AA en todas las pantallas clave en los dos temas (`e2e/a11y.spec.ts`). Arreglados: regiones scrolleables sin foco (grilla de semana, bloques de código), encabezados de la semana pisados a 360 px y el logo partido en el header de escritorio. Lighthouse mobile 99–100 en la app; la landing da 93 (LCP 3,2 s contra 26,5 s en v1, peso 381 KiB contra 5 MB). Llegar a ≥95 requiere achicar el JS compartido (follow-up).
 - **Falta (Gino)**: proyecto Supabase de prod, migraciones, `LAUNCH_MODE=live` en prod, smoke e2e contra prod y tag `v2.0`. Checklist en TODO.md. |
-| F12 | Pendiente (requiere cuentas de Apple y Google Play) | |
+| F12 | Arrancada en rama `v2/f12-mobile` (PR draft); el resto requiere cuentas de Apple y Google Play | - `apps/mobile`: Expo SDK 58.1.1 + expo-router, React 19.3.0 / RN 0.88.1 (las versiones que fija Expo 58; la web sigue en React 19.3.1). Login con email y contraseña y pantalla Hoy con `expandSeries` de `@gp/core` y tipos de `@gp/db`. Sesión vía `useSyncExternalStore` y datos con `use()` + Suspense (sin effects). Typecheck en turbo; `pnpm --filter @gp/mobile export:check` bundlea Android (Hermes).
+- `api-client` no existe todavía: la app usa supabase-js + funciones de dominio como la web. `buildAgenda` vive en `apps/web/lib/agenda-build.ts`: moverlo a `@gp/core` para compartirlo.
+- **Decisión abierta (Gino)**: estilos nativos con `StyleSheet` + tokens (`lib/theme.ts`, hoy) o NativeWind para seguir la regla de Tailwind.
+- `updates.enabled = false` hasta configurar EAS Update. Solo tema oscuro por ahora. |
 
 ## Contexto
 
