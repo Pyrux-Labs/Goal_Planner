@@ -36,7 +36,8 @@ export default async function RootLayout({ children }: RootLayoutProps) {
   return (
     <html lang={locale} data-theme="dark" className={`${manrope.variable} ${jetbrains.variable}`} suppressHydrationWarning>
       <body className="min-h-dvh bg-bg font-sans text-text antialiased">
-        <NextIntlClientProvider>
+        {/* No messages here: route groups pass only what their client islands use (components/client-messages). */}
+        <NextIntlClientProvider messages={{}}>
           <ThemeProvider nonce={nonce}>{children}</ThemeProvider>
         </NextIntlClientProvider>
       </body>

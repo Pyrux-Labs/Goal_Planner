@@ -16,7 +16,23 @@ Measured on 2026-12-01 against a local production build (`pnpm build && LAUNCH_M
 
 **v1 vs v2 landing (mobile):** performance 74 → 93, accessibility 89 → 100, LCP 26.5 s → 3.2 s, page weight 5044 KiB → 381 KiB.
 
-The mobile landing falls short of the ≥95 goal. Its LCP element is the hero screenshot, which is only 19 KiB (served by `next/image` at 640w webp). The time goes to the simulated download of the framework JS that competes with the image on slow 4G; a lower quality setting or AVIF made no difference (93 / 90 across runs). The next step would be trimming what every page ships: the root `NextIntlClientProvider` serializes all messages into each page, and the shared 130 KiB chunk (probably the Sentry client) deserves a look. Both are left as a follow-up in TODO.md.
+The mobile landing fell short of the ≥95 goal at first (93). Its LCP element is the hero screenshot, only 19 KiB (`next/image` 640w webp); the time went to downloading framework JS that competes with the image on slow 4G. Fixed in the follow-up below.
+
+### Follow-up (2026-12-04): landing 93 → 95–96
+
+Two changes, same tooling and profile as above (3 runs each after):
+
+1. **Sentry client loaded lazily.** `instrumentation-client.ts` imported `@sentry/nextjs` statically, so the browser SDK sat in the shared chunk of every page even with no DSN set. It is now a dynamic `import()` that only runs when `NEXT_PUBLIC_SENTRY_DSN` exists; `onRouterTransitionStart` forwards to it once loaded.
+2. **Messages per route group.** The root `NextIntlClientProvider` gets `messages={{}}`; `components/client-messages.tsx` passes only the namespaces each group's client islands use (`(app)`: 13 namespaces, `(auth)`: `auth` + `errors`, onboarding: `errors` + `onboarding` + `settings`). Landing, legal and docs send none.
+
+| Landing `/`, mobile | Before | After |
+|---|---|---|
+| Performance | 93 | 95 / 96 / 96 |
+| LCP | 3.2 s | 2.8–3.0 s |
+| TBT | 55 ms | 40–60 ms |
+| HTML (uncompressed) | 55.5 KiB | 33.8 KiB |
+| Largest shared chunk (gzip) | 132 KiB | 72 KiB |
+| Total JS on the landing (gzip) | ≈259 KiB | 199 KiB |
 
 ## Accessibility
 

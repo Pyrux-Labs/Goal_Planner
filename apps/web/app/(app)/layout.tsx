@@ -4,11 +4,29 @@ import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { todayIn } from "@gp/core";
 import { SessionWatcher } from "@/components/account/session-watcher";
+import { ClientMessages } from "@/components/client-messages";
 import { NavLinks, type NavItem } from "@/components/nav-links";
 import { OfflineSync } from "@/components/offline-sync";
 import { Shortcuts } from "@/components/shortcuts";
 import { serverEnv } from "@/lib/env";
 import { getViewer } from "@/lib/profile";
+
+// Namespaces read by client components under (app), including error.tsx.
+const APP_CLIENT_NAMESPACES = [
+  "auth",
+  "calendar",
+  "connections",
+  "errors",
+  "goals",
+  "items",
+  "notifications",
+  "onboarding",
+  "quickAdd",
+  "settings",
+  "shell",
+  "social",
+  "today",
+] as const;
 
 const SETTINGS_ICON = "M11 14a3 3 0 100-6 3 3 0 000 6zM4 11h1.5M16.5 11H18M11 4v1.5M11 16.5V18M6 6l1 1M15 15l1 1M6 16l1-1M15 7l1-1";
 
@@ -30,7 +48,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   const settings: NavItem = { href: "/settings", label: t("settings"), icon: SETTINGS_ICON };
 
   return (
-    <>
+    <ClientMessages namespaces={APP_CLIENT_NAMESPACES}>
       <a
         href="#main"
         className="sr-only bg-raised text-text focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-10 focus:rounded-lg focus:px-3 focus:py-2"
@@ -65,6 +83,6 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       </Suspense>
       <OfflineSync today={today.toString()} warmUrls={warmUrls} />
       <SessionWatcher supabaseUrl={serverEnv.supabaseUrl} supabaseKey={serverEnv.supabaseKey} />
-    </>
+    </ClientMessages>
   );
 }
