@@ -1,6 +1,6 @@
 # Handoff — Goal Planner v2
 
-_Last updated: 2026-12-04 (landing perf merged; F12 started in a draft PR; cutover waits for Gino)._
+_Last updated: 2026-12-04 (F12 account-free scope done in PR #50; cutover and store/account parts wait for Gino)._
 
 ## Done
 - **F0**:
@@ -41,15 +41,17 @@ _Last updated: 2026-12-04 (landing perf merged; F12 started in a draft PR; cutov
 - ~~Perf follow-up for the landing~~ done 2026-12-04 (PR #45): lazy Sentry client + per-group next-intl messages, Lighthouse mobile 93 → 95–96 (`docs/perf/f11-audit.md`). Prod verified still on "coming soon".
 - Automated a11y: axe already runs on every key screen in both themes (`e2e/a11y.spec.ts`); green on 2026-12-04, nothing to fix.
 - Manual a11y pass with VoiceOver (iOS) and TalkBack (Android) on a real phone.
-- **F12 (Expo)**, started 2026-12-04 on branch `v2/f12-mobile` (draft PR #46, not merged because F12 is incomplete):
-  - Done: `apps/mobile` (Expo 58.1.1 + expo-router), email/password login, Today screen using `@gp/core` `expandSeries` + `@gp/db` types. Typecheck in turbo, knip clean, Android Hermes bundle builds (`pnpm --filter @gp/mobile export:check`).
-  - Not tried in Expo Go on a phone yet. To try: copy `apps/mobile/.env.example` to `apps/mobile/.env.local`, set the local publishable key (`pnpm exec supabase status`) and the LAN IP instead of 127.0.0.1, then `pnpm --filter @gp/mobile start` and scan the QR. Seed user gino@dev.local / password123.
-  - Next step: move `buildAgenda` (`apps/web/lib/agenda-build.ts`) into `@gp/core` and reuse it in mobile (entries, goal colors, check/uncheck via `set_entry`); then signup + 6-digit verify; decide StyleSheet vs NativeWind (Gino).
-  - Still blocked on accounts: native Google/Apple auth, Expo push, RevenueCat, EAS Build → TestFlight / Play internal testing.
+- **F12 (Expo)**: everything that needs no accounts is done (PR #50, branch `v2/f12-app`; #46 was superseded because the rebased branch couldn't be force-pushed). See PLAN "Estado" F12 for the detail.
+  - `apps/mobile`: Expo 58.1.1 + expo-router + NativeWind 4.2.7 (Tailwind 3.4.19; NativeWind 5 with Tailwind 4 is still RC). Auth (login, signup, 6-digit verify + resend, forgot/reset), onboarding, Today (day nav, checks, values, quick-add), Settings, offline queue + day cache. Texts from `apps/web/messages`.
+  - Verified: typecheck, strict lint, Vitest (9), knip, Android Hermes bundle, and a Playwright smoke of the web export against local Supabase (login → today → check → quick-add → offline check queued and synced).
+  - **Not tried on a real phone / Expo Go yet.** To try: create `apps/mobile/.env.local` with `EXPO_PUBLIC_SUPABASE_URL=http://<LAN IP>:54621` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<pnpm exec supabase status>`, then `pnpm --filter @gp/mobile start` and scan the QR. Seed user gino@dev.local / password123.
+  - Web smoke locally: build with `pnpm --filter @gp/mobile export:web` (same env vars), serve `apps/mobile/.expo-export/web` with an SPA fallback and drive it with Playwright (script not committed; it is a few lines, see PR #50).
+  - Next without accounts (not in the F12 plan, nice to have): light theme, Manrope/JetBrains fonts, calendar/goals/stats screens, item edit sheet, undo toasts.
+  - **Waiting on Gino:** native Google/Apple sign-in (OAuth clients), Expo push (needs an Expo account/EAS project id), RevenueCat, EAS Build → TestFlight / Play internal testing, store listings, "today" widget (needs a dev build, not Expo Go).
 
 ## Resume
 ```bash
-cd ~/Proyectos/Goal_Planner && git checkout main && git pull && git checkout v2/f12-mobile   # F12 (draft PR #46)
+cd ~/Proyectos/Goal_Planner && git checkout main && git pull && git checkout v2/f12-app   # F12 (PR #50, if not merged yet)
 pnpm install
 pnpm db:start && pnpm db:reset   # local Supabase + seed on ports 546xx (tanda uses 543xx/544xx)
 pnpm check && pnpm db:test
