@@ -1,6 +1,6 @@
-import type { Temporal} from "@gp/core";
-import { eachDay, expandSeries, meetsTarget, type SeriesException, type TargetOp } from "@gp/core";
-import type { EntryRow, GoalRow, ItemExceptionRow, ItemRow } from "@gp/db";
+import { eachDay, type Temporal } from "./dates";
+import { expandSeries, type SeriesException } from "./recurrence";
+import { meetsTarget, type TargetOp } from "./streaks";
 
 type ItemKind = "task" | "habit" | "event";
 type EntryStatus = "done" | "undone" | "skipped";
@@ -43,11 +43,54 @@ export interface AgendaDay {
   total: number;
 }
 
+// Row shapes as PostgREST returns them (structural, so @gp/core stays free of @gp/db;
+// the generated ItemRow etc. satisfy them).
+export interface AgendaItemRow {
+  id: string;
+  kind: string;
+  title: string;
+  location: string | null;
+  all_day: boolean;
+  dtstart: string;
+  tzid: string;
+  duration_minutes: number;
+  rrule: string | null;
+  goal_id: string | null;
+  measure: string;
+  unit: string | null;
+  daily_target: number | null;
+  target_op: string;
+}
+
+export interface AgendaExceptionRow {
+  item_id: string;
+  occurrence_date: string;
+  cancelled: boolean;
+  dtstart: string | null;
+  duration_minutes: number | null;
+  title: string | null;
+  notes: string | null;
+  location: string | null;
+}
+
+export interface AgendaEntryRow {
+  item_id: string;
+  occurrence_date: string;
+  status: string;
+  value: number | null;
+}
+
+export interface AgendaGoalRow {
+  id: string;
+  title: string;
+  color: string | null;
+}
+
 export interface AgendaInput {
-  items: readonly ItemRow[];
-  exceptions: readonly Pick<ItemExceptionRow, "item_id" | "occurrence_date" | "cancelled" | "dtstart" | "duration_minutes" | "title" | "notes" | "location">[];
-  entries: readonly Pick<EntryRow, "item_id" | "occurrence_date" | "status" | "value">[];
-  goals: readonly Pick<GoalRow, "id" | "title" | "color">[];
+  items: readonly AgendaItemRow[];
+  exceptions: readonly AgendaExceptionRow[];
+  entries: readonly AgendaEntryRow[];
+  goals: readonly AgendaGoalRow[];
   from: Temporal.PlainDate;
   to: Temporal.PlainDate;
   timeZone: string;
@@ -55,7 +98,7 @@ export interface AgendaInput {
 
 const hhmm = (t: Temporal.PlainTime) => t.toString().slice(0, 5);
 
-function isDone(item: ItemRow, status: EntryStatus | null, value: number | null): boolean {
+function isDone(item: AgendaItemRow, status: EntryStatus | null, value: number | null): boolean {
   if (item.measure === "value") {
     if (value === null) return false;
     return item.daily_target === null ? true : meetsTarget(value, item.daily_target, asOp(item.target_op));

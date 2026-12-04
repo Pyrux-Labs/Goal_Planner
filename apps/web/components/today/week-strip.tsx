@@ -1,8 +1,7 @@
 import type { Route } from "next";
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { parseDate } from "@gp/core";
-import type { AgendaDay } from "@/lib/agenda-build";
+import { parseDate, type AgendaDay } from "@gp/core";
 
 interface WeekStripProps {
   days: readonly AgendaDay[];

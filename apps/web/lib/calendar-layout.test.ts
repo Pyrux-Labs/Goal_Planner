@@ -1,6 +1,5 @@
-import { parseDate } from "@gp/core";
+import { parseDate, type AgendaItem } from "@gp/core";
 import { describe, expect, it } from "vitest";
-import type { AgendaItem } from "./agenda-build";
 import { layoutDay, monthWeeks, weekDays } from "./calendar-layout";
 
 function at(title: string, time: string | null, durationMinutes: number): AgendaItem {

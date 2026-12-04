@@ -1,8 +1,7 @@
 import "server-only";
-import { Temporal, parseQuickAdd, schemas, todayIn } from "@gp/core";
+import { buildAgenda, Temporal, parseQuickAdd, schemas, todayIn } from "@gp/core";
 import type { EntryRow, GoalRow, ItemExceptionRow, ItemRow, Json } from "@gp/db";
 import { z } from "zod";
-import { buildAgenda } from "@/lib/agenda-build";
 import { countEnd, movePlan, type MovableItem } from "@/lib/item-form";
 import { ApiError, fromDbError } from "./errors";
 import { asPrincipal, type Principal } from "./principal";

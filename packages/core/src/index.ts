@@ -1,3 +1,13 @@
+export {
+  buildAgenda,
+  type AgendaDay,
+  type AgendaEntryRow,
+  type AgendaExceptionRow,
+  type AgendaGoalRow,
+  type AgendaInput,
+  type AgendaItem,
+  type AgendaItemRow,
+} from "./agenda";
 export { LAUNCH_MODES, parseLaunchMode, type LaunchMode } from "./launch-mode";
 export { Temporal, eachDay, isValidTimeZone, parseDate, parseLocalDateTime, startOfWeek, todayIn } from "./dates";
 export {
