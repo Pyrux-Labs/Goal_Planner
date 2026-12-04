@@ -1,6 +1,6 @@
 # Handoff — Goal Planner v2
 
-_Last updated: 2026-12-01 (F11 pre-cutover in PR; cutover and F12 wait for Gino)._
+_Last updated: 2026-12-04 (landing perf merged; F12 started in a draft PR; cutover waits for Gino)._
 
 ## Done
 - **F0**:
@@ -38,9 +38,14 @@ _Last updated: 2026-12-01 (F11 pre-cutover in PR; cutover and F12 wait for Gino)
   4. In the prod DB: `reminders_job_url` in `app_config` (`https://www.goalplanner.com.ar/api/jobs/reminders`) and `vault.create_secret('<CRON_SECRET>', 'reminders_job_secret')`.
   5. Redeploy `main`. Smoke test against prod: `E2E_BASE_URL=https://www.goalplanner.com.ar pnpm e2e smoke.spec.ts --project desktop-ar` (only the signed-out tests; don't create users in prod), then sign up with a real account by hand.
   6. `git tag v2.0 && git push origin v2.0`.
-- Perf follow-up for the landing (93 → ≥95 on mobile): `app/layout.tsx` wraps everything in `<NextIntlClientProvider>` without `messages`, so every page serializes all messages into the HTML; pass only the namespaces each client island needs. Also check what the 130 KiB shared chunk holds (Sentry client?). Numbers are in `docs/perf/f11-audit.md`.
+- ~~Perf follow-up for the landing~~ done 2026-12-04 (PR #45): lazy Sentry client + per-group next-intl messages, Lighthouse mobile 93 → 95–96 (`docs/perf/f11-audit.md`). Prod verified still on "coming soon".
+- Automated a11y: axe already runs on every key screen in both themes (`e2e/a11y.spec.ts`); green on 2026-12-04, nothing to fix.
 - Manual a11y pass with VoiceOver (iOS) and TalkBack (Android) on a real phone.
-- **F12 (Expo)** needs the Apple Developer (US$99/year) and Google Play (US$25) accounts; see the PLAN.
+- **F12 (Expo)**, started 2026-12-04 on branch `v2/f12-mobile` (draft PR #46, not merged because F12 is incomplete):
+  - Done: `apps/mobile` (Expo 58.1.1 + expo-router), email/password login, Today screen using `@gp/core` `expandSeries` + `@gp/db` types. Typecheck in turbo, knip clean, Android Hermes bundle builds (`pnpm --filter @gp/mobile export:check`).
+  - Not tried in Expo Go on a phone yet. To try: copy `apps/mobile/.env.example` to `apps/mobile/.env.local`, set the local publishable key (`pnpm exec supabase status`) and the LAN IP instead of 127.0.0.1, then `pnpm --filter @gp/mobile start` and scan the QR. Seed user gino@dev.local / password123.
+  - Next step: move `buildAgenda` (`apps/web/lib/agenda-build.ts`) into `@gp/core` and reuse it in mobile (entries, goal colors, check/uncheck via `set_entry`); then signup + 6-digit verify; decide StyleSheet vs NativeWind (Gino).
+  - Still blocked on accounts: native Google/Apple auth, Expo push, RevenueCat, EAS Build → TestFlight / Play internal testing.
 
 ## Resume
 ```bash
