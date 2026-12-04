@@ -49,7 +49,7 @@ _Last updated: 2026-12-04 (landing perf merged; F12 started in a draft PR; cutov
 
 ## Resume
 ```bash
-cd ~/Proyectos/Goal_Planner && git checkout main && git pull && git checkout v2/f11-polish
+cd ~/Proyectos/Goal_Planner && git checkout main && git pull && git checkout v2/f12-mobile   # F12 (draft PR #46)
 pnpm install
 pnpm db:start && pnpm db:reset   # local Supabase + seed on ports 546xx (tanda uses 543xx/544xx)
 pnpm check && pnpm db:test
