@@ -1,6 +1,28 @@
 # Handoff — Goal Planner v2
 
-_Last updated: 2026-12-04 (F12 account-free scope done in PR #50; cutover and store/account parts wait for Gino)._
+_Last updated: 2026-12-05 (Gino's decisions recorded; the plan below was NOT started: session stopped by the usage guard at 93%)._
+
+## ⏸ HANDOFF
+- Nothing in progress. Next session: run the whole plan in "Decisions 2026-12-05" (R022: stop only at the usage cap or for a decision/credential only Gino has; questions go to "## ❓ Gino").
+- Suggested order: (1) PR #51 docs + merge when green, (2) F11 cutover prep (no deletions), (3) mobile screens/theme/fonts, (4) Android Google sign-in, (5) Expo push, (6) EAS Android builds, (7) Play listing assets.
+
+## ❓ Gino
+- Which DB to drop for the fresh one: is `goal-planner-staging` (`fzyswfbbdblgkktugpea`, paused) the one? The bot is confirming. Do NOT delete anything until he answers. Never touch tanda, panchomania or Pyrux_OS.
+- Play Console account (US$25 one-time): Gino creates and pays it.
+
+## Decisions 2026-12-05 (Gino, via gino-os bot)
+1. **DB:** fresh DB ("borrá la vieja y armemos la nueva"). v1 is already gone; only `goal-planner-staging` is left. Prepare the F11 cutover so it is one command away: migrations, config and an env-var checklist.
+2. **Stores:** Google Play only. No Apple Developer for now, so no iOS builds, no TestFlight and no Apple sign-in. Keep the code iOS-ready.
+3. **Payments off:** no RevenueCat; paywall disabled/hidden (`paywall_enabled` stays false). Keep the hooks clean for later.
+4. **Build the rest:**
+   - Native Google sign-in on Android (Google Cloud project `glass-chemist-516823-h7`, Expo org `pyrux-ar`, EAS project `884aac38-d1a9-4993-927a-3148e45c28d0`).
+   - Expo push for reminders.
+   - Calendar/goals/stats mobile screens.
+   - Light theme and fonts.
+   - EAS Android builds: preview APK and production AAB.
+   Publish only after it all works on the PC (web, plus the Android emulator or an APK). Prepare the Play listing so Gino only pays and uploads: Spanish texts, screenshots, privacy policy URL and data safety answers.
+5. **PR #51 docs:** the Apple ID now exists (Gino's personal Gmail), and there is no Apple Developer membership, by decision. Merge it when green.
+- Deploy each green phase and never break prod. Never print or commit secrets.
 
 ## Done
 - **F0**:
