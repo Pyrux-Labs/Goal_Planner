@@ -499,5 +499,19 @@
       // and column/key alignment. Set to "null" to emit raw, unformatted SQL.
       // "format_options": "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":180,\"commaStyle\":\"trailing\"}",
     }
+  },
+  // Prod overrides: applied only when targeting this project (config push --project-ref igdditezfbqijdrvktpp).
+  "remotes": {
+    "production": {
+      "project_id": "igdditezfbqijdrvktpp",
+      "auth": {
+        "site_url": "https://www.goalplanner.com.ar",
+        "additional_redirect_urls": ["https://www.goalplanner.com.ar/auth/callback", "https://goalplanner.com.ar/auth/callback"],
+        "email": { "max_frequency": "60s" }
+      },
+      // Keep the hosted defaults here (free tier): don't push dev pooler sizes or vector storage.
+      "db": { "pooler": { "default_pool_size": 15, "max_client_conn": 200 } },
+      "storage": { "vector": { "enabled": false } }
+    }
   }
 }
