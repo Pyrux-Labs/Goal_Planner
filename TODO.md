@@ -1,17 +1,27 @@
 # Handoff — Goal Planner v2
 
-_Last updated: 2026-12-05 (Gino's decisions recorded; the plan below was NOT started: session stopped by the usage guard at 93%)._
+_Last updated: 2026-12-05 (Gino's decisions recorded; new prod DB created and migrated by the bot; the rest NOT started: the session was stopped by the usage guard at 93%, and Gino relaunches it by hand)._
 
 ## ⏸ HANDOFF
 - Nothing in progress. Next session: run the whole plan in "Decisions 2026-12-05" (R022: stop only at the usage cap or for a decision/credential only Gino has; questions go to "## ❓ Gino").
-- Suggested order: (1) PR #51 docs + merge when green, (2) F11 cutover prep (no deletions), (3) mobile screens/theme/fonts, (4) Android Google sign-in, (5) Expo push, (6) EAS Android builds, (7) Play listing assets.
+- Suggested order: (1) PR #51 docs + merge when green, (2) F11 cutover: DB already created and migrated (see Decisions 1); still to do: prod-ready config push, Google provider, Vercel env, cron/vault, smoke, LAUNCH_MODE=live, (3) mobile screens/theme/fonts, (4) Android Google sign-in, (5) Expo push, (6) EAS Android builds, (7) Play listing assets.
 
 ## ❓ Gino
-- Which DB to drop for the fresh one: is `goal-planner-staging` (`fzyswfbbdblgkktugpea`, paused) the one? The bot is confirming. Do NOT delete anything until he answers. Never touch tanda, panchomania or Pyrux_OS.
 - Play Console account (US$25 one-time): Gino creates and pays it.
 
 ## Decisions 2026-12-05 (Gino, via gino-os bot)
-1. **DB:** fresh DB ("borrá la vieja y armemos la nueva"). v1 is already gone; only `goal-planner-staging` is left. Prepare the F11 cutover so it is one command away: migrations, config and an env-var checklist.
+1. **DB:** fresh DB. **Done by the bot on 2026-12-05 (Gino confirmed):**
+   - Deleted `goal-planner-staging` (`fzyswfbbdblgkktugpea`). v1 was already gone.
+   - Created the new prod project `goal-planner` (ref `igdditezfbqijdrvktpp`, sa-east-1, org `uukekzaibymygcttivfk`, free tier, 2/2 active with tanda).
+   - The DB password is in Gino's Bitwarden, item `supabase-goal-planner-db`. Use it without seeing it: `~/Proyectos/gino-os/bin/bw-login run supabase-goal-planner-db bash -c 'SUPABASE_DB_PASSWORD="$PW" pnpm exec supabase <cmd> --remote'`.
+   - Repo is linked (`supabase link`). All 11 migrations are applied (`db push --remote`, up to 20261205120000_payments).
+   - **No `config push` yet.** The diff shows local is dev-shaped: redirect URLs are only localhost, `email.max_frequency` is 1s, and there is no prod site URL. Before pushing, make config.jsonc prod-ready via `env()` or a remote override: site URL `https://www.goalplanner.com.ar` and redirect `https://www.goalplanner.com.ar/auth/callback`. The push then also brings templates, OTP 6, min password 8 + letters_digits, the OAuth server, and MFA off.
+   - **Lost with staging:** the Google auth provider config (client id/secret on staging). Re-enable Google on the new project; the web OAuth client is in Google Cloud `glass-chemist-516823-h7`. Add the Supabase callback `https://igdditezfbqijdrvktpp.supabase.co/auth/v1/callback` to the OAuth client.
+   - **There is no staging DB anymore**, and the free tier is full. All `staging` / Preview items below (F3/F7/F8 on staging) are obsolete. Previews and e2e run against local supabase. Never point Preview at prod with real data. Decide and note it.
+   - Still to do for the cutover:
+     - Vercel Production env with the new keys (pipe `supabase projects api-keys` into `vercel env add`, never print). Fix Preview too: it still has the deleted v1 keys.
+     - CRON_SECRET in Vercel, plus `app_config.reminders_job_url` and `vault.create_secret(CRON_SECRET,'reminders_job_secret')` in prod.
+     - LAUNCH_MODE=live only after the smoke test passes, then tag v2.0.
 2. **Stores:** Google Play only. No Apple Developer for now, so no iOS builds, no TestFlight and no Apple sign-in. Keep the code iOS-ready.
 3. **Payments off:** no RevenueCat; paywall disabled/hidden (`paywall_enabled` stays false). Keep the hooks clean for later.
 4. **Build the rest:**
