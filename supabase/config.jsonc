@@ -508,7 +508,7 @@
         "site_url": "https://www.goalplanner.com.ar",
         "additional_redirect_urls": ["https://www.goalplanner.com.ar/auth/callback", "https://goalplanner.com.ar/auth/callback"],
         // Custom SMTP (Resend, domain goalplanner.com.ar verified 2026-12-05): unlocks templates + higher send limit on free tier.
-        // Pass: Bitwarden item "resend-goalplanner-smtp" → bin/bw-login run resend-goalplanner-smtp bash -c 'RESEND_SMTP_PASS="$PW" pnpm exec supabase config push ...'
+        // Pass: Bitwarden item "resend-goalplanner-smtp" → both secrets needed on every push (see TODO.md "Supabase prod push")
         "email": {
           "max_frequency": "60s",
           "smtp": {
@@ -521,7 +521,16 @@
             "sender_name": "Goal Planner"
           }
         },
-        "rate_limit": { "email_sent": 30 }
+        "rate_limit": { "email_sent": 30 },
+        // Google web OAuth client "Goal Planner web" (GCP glass-chemist-516823-h7, Pyrux account). Secret: Bitwarden "goalplanner-google-oauth-secret".
+        // Android native sign-in later: append the Android/web client ids comma-separated to client_id.
+        "external": {
+          "google": {
+            "enabled": true,
+            "client_id": "642738555590-sj63qgit8gnf63csrg9u3qeafdagmqsk.apps.googleusercontent.com",
+            "secret": "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)"
+          }
+        }
       },
       // Keep the hosted defaults here (free tier): don't push dev pooler sizes or vector storage.
       "db": { "pooler": { "default_pool_size": 15, "max_client_conn": 200 } },
