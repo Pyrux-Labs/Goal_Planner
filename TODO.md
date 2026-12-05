@@ -15,8 +15,9 @@ _Last updated: 2026-12-05 (Gino's decisions recorded; new prod DB created and mi
    - Created the new prod project `goal-planner` (ref `igdditezfbqijdrvktpp`, sa-east-1, org `uukekzaibymygcttivfk`, free tier, 2/2 active with tanda).
    - The DB password is in Gino's Bitwarden, item `supabase-goal-planner-db`. Use it without seeing it: `~/Proyectos/gino-os/bin/bw-login run supabase-goal-planner-db bash -c 'SUPABASE_DB_PASSWORD="$PW" pnpm exec supabase <cmd> --remote'`.
    - Repo is linked (`supabase link`). All 11 migrations are applied (`db push --remote`, up to 20261205120000_payments).
-   - **Config pushed 2026-12-05 (Gino-OS, from outside)** via the `remotes.production` override in config.jsonc: site URL www.goalplanner.com.ar + /auth/callback redirects, OTP 6, min password 8 + letters_digits, OAuth server on, MFA off, email frequency 60s (pooler and vector storage left at hosted values). **Not pushed: email templates.** The free tier rejects them with the default mailer (`entitlement_required auth.email_templates`), so signup/reset mails go out with Supabase's default link template and the 6-digit OTP flow breaks until custom SMTP exists. Next: a Resend account (needs Gino) + verify goalplanner.com.ar DNS → Auth → SMTP in the dashboard → `supabase config push --remote=igdditezfbqijdrvktpp --yes` (also brings the templates).
-   - **Lost with staging:** the Google auth provider config (client id/secret on staging). Re-enable Google on the new project; the web OAuth client is in Google Cloud `glass-chemist-516823-h7`. Add the Supabase callback `https://igdditezfbqijdrvktpp.supabase.co/auth/v1/callback` to the OAuth client.
+   - **Config pushed 2026-12-05 (Gino-OS, from outside)** via the `remotes.production` override in config.jsonc: site URL www.goalplanner.com.ar + /auth/callback redirects, OTP 6, min password 8 + letters_digits, OAuth server on, MFA off, email frequency 60s (pooler and vector storage left at hosted values). **Custom SMTP done 2026-12-05:** Resend (team "pyrux", Google Pyrux login), domain goalplanner.com.ar verified (DNS records in Cloudflare via Domain Connect; Cloudflare = Gino's personal Gmail account), sender no-reply@goalplanner.com.ar, email_sent 30/h, templates pushed. SMTP tested (250).
+   - **Google provider done 2026-12-05:** web client "Goal Planner web" (renamed from staging) in GCP `glass-chemist-516823-h7` (Pyrux Google account, `authuser=1`); redirect URI now `https://igdditezfbqijdrvktpp.supabase.co/auth/v1/callback`; new client secret; enabled in prod (authorize → Google account chooser OK, no real login tested). App side (Vercel `AUTH_GOOGLE` flag/env) still to do in the dev session.
+   - **Supabase prod push** (both secrets are in Bitwarden, never in git; run from gino-os so bw-login unlocks): `G=~/Proyectos/gino-os/bin/bw-login; $G run resend-goalplanner-smtp bash -c 'export RESEND_SMTP_PASS="$PW"; '"$G"' run goalplanner-google-oauth-secret bash -c "cd ~/Proyectos/Goal_Planner && SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET=\"\$PW\" pnpm exec supabase config push --remote=igdditezfbqijdrvktpp --yes"'`
    - **There is no staging DB anymore**, and the free tier is full. All `staging` / Preview items below (F3/F7/F8 on staging) are obsolete. Previews and e2e run against local supabase. Never point Preview at prod with real data. Decide and note it.
    - Still to do for the cutover:
      - Vercel Production env with the new keys (pipe `supabase projects api-keys` into `vercel env add`, never print). Fix Preview too: it still has the deleted v1 keys.
@@ -94,8 +95,8 @@ cd apps/web && pnpm e2e --project desktop-ar --project pixel-auckland
 ## Waiting on Gino
 - Supabase staging keys (or `supabase login`) for the F3 staging deploy.
 - Credentials:
-  - Google OAuth client.
-  - Resend.
+  - ~~Google OAuth client.~~ done 2026-12-05
+  - ~~Resend.~~ done 2026-12-05
   - Sentry DSN and auth token.
   - Mercado Pago / Polar sandbox (Preview env: `MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET`, `POLAR_ACCESS_TOKEN`, `POLAR_WEBHOOK_SECRET`, `POLAR_PRODUCT_ID`; webhooks → `https://staging.goalplanner.com.ar/api/webhooks/mercadopago` and `/polar`).
 - Apply pending migrations to the staging DB (the CLI asks a human to confirm hosted changes): `20261202120000_reminders_feeds.sql`, `20261203120000_api.sql`, `20261204120000_social.sql`, `20261205120000_payments.sql`. Run `pnpm exec supabase db push --db-url "postgresql://postgres.fzyswfbbdblgkktugpea:<password>@aws-0-sa-east-1.pooler.supabase.com:5432/postgres"` and confirm.
