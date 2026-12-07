@@ -1,9 +1,11 @@
 import "server-only";
 import { sendNotification, WebPushError } from "web-push";
 import { serverEnv } from "@/lib/env";
+import { expoMessage, expoResult } from "@/lib/expo-push";
 
 export interface PushSubscriptionRow {
   id: string;
+  kind: string;
   endpoint: string;
   keys: unknown;
 }
@@ -24,8 +26,28 @@ function keysOf(value: unknown): { p256dh: string; auth: string } | null {
   return typeof p256dh === "string" && typeof auth === "string" ? { p256dh, auth } : null;
 }
 
-/** Sends one notification. "gone" means the browser dropped the subscription: delete it. */
+async function sendExpo(token: string, payload: PushPayload): Promise<PushResult> {
+  const { url, accessToken } = serverEnv.expoPush;
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        accept: "application/json",
+        ...(accessToken ? { authorization: `Bearer ${accessToken}` } : {}),
+      },
+      body: JSON.stringify(expoMessage(token, payload)),
+      signal: AbortSignal.timeout(10_000),
+    });
+    return expoResult(res.status, await res.json().catch(() => null));
+  } catch {
+    return "failed";
+  }
+}
+
+/** Sends one notification. "gone" means the browser or the app dropped the subscription: delete it. */
 export async function sendPush(sub: PushSubscriptionRow, payload: PushPayload): Promise<PushResult> {
+  if (sub.kind === "expo") return sendExpo(sub.endpoint, payload);
   const vapid = serverEnv.vapid;
   const keys = keysOf(sub.keys);
   if (!vapid || !keys) return "failed";

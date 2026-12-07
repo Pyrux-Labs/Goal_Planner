@@ -38,7 +38,7 @@ export async function removePushSubscription(endpoint: string): Promise<Result> 
 /** Sends a sample notification to every device of the signed-in user. */
 export async function sendTestPush(): Promise<Result> {
   const supabase = await createClient();
-  const { data, error } = await supabase.from("push_subscriptions").select("id, endpoint, keys").eq("kind", "webpush");
+  const { data, error } = await supabase.from("push_subscriptions").select("id, kind, endpoint, keys");
   if (error || data.length === 0) return { ok: false, error: "no_devices" };
   const t = await getTranslations("reminders");
   const results = await Promise.all(

@@ -328,7 +328,14 @@
     "at": "At {time}",
     "allDay": "Today",
     "test": "This is how reminders will look.",
-    "testTitle": "Goal Planner"
+    "testTitle": "Goal Planner",
+    "device": "Reminders on this phone",
+    "deviceBody": "We notify you about your tasks, habits and events with the reminders they have.",
+    "enable": "Turn on",
+    "enabled": "On for this phone.",
+    "denied": "Notifications are blocked. Turn them on in the phone's settings.",
+    "unsupported": "Notifications only work on a phone, not on an emulator or the web.",
+    "disable": "Turn off"
   },
   "notifications": {
     "title": "Reminders",

@@ -1,8 +1,9 @@
-import { useState, useSyncExternalStore } from "react";
+import { Suspense, use, useState, useSyncExternalStore, useTransition } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTranslations } from "use-intl";
-import { Button, Field, FormError } from "@/components/ui";
+import { Body, Button, Field, FormError, SectionTitle } from "@/components/ui";
+import { disablePush, enablePush, pushState, type PushState } from "@/lib/push";
 import { useProfile } from "@/lib/profile-context";
 import { saveProfile, type ProfileFields } from "@/lib/profile-save";
 import { getSession, subscribeSession, supabase } from "@/lib/supabase";
@@ -53,16 +54,58 @@ export default function Settings() {
             {t("save")}
           </Button>
         </View>
+        <PushSection />
         <View className="gap-3">
           <Text accessibilityRole="header" className="font-sans text-xs font-semibold uppercase tracking-wider text-faint">
             {t("account")}
           </Text>
           <Text className="font-sans text-muted">{t("signedInAs", { email })}</Text>
-          <Button variant="ghost" onPress={() => void supabase.auth.signOut()}>
+          <Button variant="ghost" onPress={() => void disablePush().then(() => supabase.auth.signOut())}>
             {ta("signOut")}
           </Button>
         </View>
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+function PushSection() {
+  const t = useTranslations("reminders");
+  const [request, setRequest] = useState<Promise<PushState | "off">>(() => pushState());
+  return (
+    <View className="gap-3">
+      <SectionTitle>{t("device")}</SectionTitle>
+      <Text className="font-sans text-muted">{t("deviceBody")}</Text>
+      <Suspense fallback={null}>
+        <PushControl request={request} onChange={setRequest} />
+      </Suspense>
+    </View>
+  );
+}
+
+function PushControl({ request, onChange }: { request: Promise<PushState | "off">; onChange: (next: Promise<PushState | "off">) => void }) {
+  const t = useTranslations("reminders");
+  const te = useTranslations("errors");
+  const state = use(request);
+  const [busy, startTransition] = useTransition();
+  const run = (action: () => Promise<PushState | "off">) => { startTransition(() => { onChange(action()); }); };
+  if (state === "unsupported") return <Body>{t("unsupported")}</Body>;
+  if (state === "enabled") {
+    return (
+      <>
+        <Text className="font-sans text-sm text-sage">{t("enabled")}</Text>
+        <Button variant="ghost" busy={busy} onPress={() => { run(() => disablePush().then((): "off" => "off")); }}>
+          {t("disable")}
+        </Button>
+      </>
+    );
+  }
+  return (
+    <>
+      {state === "denied" ? <FormError>{t("denied")}</FormError> : state === "failed" ? <FormError>{te("unknown")}</FormError> : null}
+      <Button busy={busy} onPress={() => { run(enablePush); }}>
+        {t("enable")}
+      </Button>
+    </>
   );
 }

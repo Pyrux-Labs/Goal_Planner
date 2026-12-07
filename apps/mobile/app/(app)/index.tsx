@@ -1,6 +1,7 @@
 import { parseDate, type AgendaDay, type AgendaItem, type Temporal } from "@gp/core";
 import { Suspense, use, type ReactNode, useOptimistic, useState, useTransition } from "react";
 import { Pressable, RefreshControl, ScrollView, Text, TextInput, View } from "react-native";
+import { useLocalSearchParams } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTranslations } from "use-intl";
 import { Button, Loading } from "@/components/ui";
@@ -11,6 +12,7 @@ import { save } from "@/lib/entries";
 import { locale } from "@/lib/i18n";
 import { dayTitle } from "@/lib/months";
 import { useProfile } from "@/lib/profile-context";
+import { launchDate } from "@/lib/push";
 import type { QueueOp } from "@/lib/queue-core";
 import { quickAdd } from "@/lib/quick-add";
 
@@ -19,11 +21,17 @@ interface Request {
   promise: Promise<DayResult>;
 }
 
-export default function TodayScreen() {
+export default function TodayRoute() {
+  // "?d=" comes from a tapped reminder; a new one remounts the screen on that day.
+  const { d } = useLocalSearchParams<{ d?: string }>();
+  return <TodayScreen key={d ?? "today"} initial={d ?? launchDate()} />;
+}
+
+function TodayScreen({ initial }: { initial: string | null }) {
   const profile = useProfile();
   const t = useTranslations("today");
   const [request, setRequest] = useState<Request>(() => {
-    const date = todayOf(profile);
+    const date = initialDate(initial) ?? todayOf(profile);
     return { date, promise: fetchDay(profile, date) };
   });
   const [isPending, startTransition] = useTransition();
@@ -59,6 +67,15 @@ export default function TodayScreen() {
       </Suspense>
     </SafeAreaView>
   );
+}
+
+function initialDate(value: string | null): Temporal.PlainDate | null {
+  if (!value) return null;
+  try {
+    return parseDate(value);
+  } catch {
+    return null;
+  }
 }
 
 interface DayProps {

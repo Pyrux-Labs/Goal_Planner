@@ -25,6 +25,9 @@ const serverSchema = z.object({
   VAPID_PRIVATE_KEY: z.string().min(20).optional(),
   VAPID_SUBJECT: z.string().startsWith("mailto:").or(z.url()).default("https://www.goalplanner.com.ar"),
   CRON_SECRET: z.string().min(32).optional(),
+  // Native push (Expo). The token is only needed if "enhanced security" is on in Expo.
+  EXPO_PUSH_URL: z.url().default("https://exp.host/--/api/v2/push/send"),
+  EXPO_ACCESS_TOKEN: z.string().min(20).optional(),
   // Requests per minute per API token / AI client.
   API_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(120),
   // Payments (F10): each provider shows up only when its credentials exist.
@@ -49,6 +52,8 @@ const parsed = serverSchema.parse({
   VAPID_PRIVATE_KEY: process.env.VAPID_PRIVATE_KEY || undefined,
   VAPID_SUBJECT: process.env.VAPID_SUBJECT || undefined,
   CRON_SECRET: process.env.CRON_SECRET || undefined,
+  EXPO_PUSH_URL: process.env.EXPO_PUSH_URL || undefined,
+  EXPO_ACCESS_TOKEN: process.env.EXPO_ACCESS_TOKEN || undefined,
   API_RATE_LIMIT_PER_MINUTE: process.env.API_RATE_LIMIT_PER_MINUTE || undefined,
   MP_ACCESS_TOKEN: process.env.MP_ACCESS_TOKEN || undefined,
   MP_WEBHOOK_SECRET: process.env.MP_WEBHOOK_SECRET || undefined,
@@ -81,6 +86,7 @@ export const serverEnv = {
       ? { publicKey: parsed.NEXT_PUBLIC_VAPID_PUBLIC_KEY, privateKey: parsed.VAPID_PRIVATE_KEY, subject: parsed.VAPID_SUBJECT }
       : null,
   cronSecret: parsed.CRON_SECRET,
+  expoPush: { url: parsed.EXPO_PUSH_URL, accessToken: parsed.EXPO_ACCESS_TOKEN ?? null },
   apiRateLimit: parsed.API_RATE_LIMIT_PER_MINUTE,
   // Webhooks verify with the secret; checkout also needs the token (and Polar's product).
   mercadopago: parsed.MP_WEBHOOK_SECRET

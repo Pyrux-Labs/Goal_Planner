@@ -33,9 +33,8 @@ export async function runSocialPushJob(admin: Admin, now = Temporal.Now.instant(
   const users = [...new Set(claimed.map((c) => c.recipient_id))];
   const { data: subs, error: subError } = await admin
     .from("push_subscriptions")
-    .select("id, user_id, endpoint, keys")
-    .in("user_id", users)
-    .eq("kind", "webpush");
+    .select("id, user_id, kind, endpoint, keys")
+    .in("user_id", users);
   if (subError) throw new Error(subError.message);
   const byUser = new Map<string, PushSubscriptionRow[]>();
   for (const s of subs) byUser.set(s.user_id, [...(byUser.get(s.user_id) ?? []), s]);
