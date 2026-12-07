@@ -1,6 +1,39 @@
 # Handoff — Goal Planner v2
 
-_Last updated: 2026-12-04 (F12 account-free scope done in PR #50; cutover and store/account parts wait for Gino)._
+_Last updated: 2026-12-05 (Gino's decisions recorded; new prod DB created and migrated by the bot; the rest NOT started: the session was stopped by the usage guard at 93%, and Gino relaunches it by hand)._
+
+## ⏸ HANDOFF
+- Nothing in progress. Next session: run the whole plan in "Decisions 2026-12-05" (R022: stop only at the usage cap or for a decision/credential only Gino has; questions go to "## ❓ Gino").
+- Suggested order: (1) PR #51 docs + merge when green, (2) F11 cutover: DB already created and migrated (see Decisions 1); still to do: prod-ready config push, Google provider, Vercel env, cron/vault, smoke, LAUNCH_MODE=live, (3) mobile screens/theme/fonts, (4) Android Google sign-in, (5) Expo push, (6) EAS Android builds, (7) Play listing assets.
+
+## ❓ Gino
+- Play Console account (US$25 one-time): Gino creates and pays it.
+
+## Decisions 2026-12-05 (Gino, via gino-os bot)
+1. **DB:** fresh DB. **Done by the bot on 2026-12-05 (Gino confirmed):**
+   - Deleted `goal-planner-staging` (`fzyswfbbdblgkktugpea`). v1 was already gone.
+   - Created the new prod project `goal-planner` (ref `igdditezfbqijdrvktpp`, sa-east-1, org `uukekzaibymygcttivfk`, free tier, 2/2 active with tanda).
+   - The DB password is in Gino's Bitwarden, item `supabase-goal-planner-db`. Use it without seeing it: `~/Proyectos/gino-os/bin/bw-login run supabase-goal-planner-db bash -c 'SUPABASE_DB_PASSWORD="$PW" pnpm exec supabase <cmd> --remote'`.
+   - Repo is linked (`supabase link`). All 11 migrations are applied (`db push --remote`, up to 20261205120000_payments).
+   - **Config pushed 2026-12-05 (Gino-OS, from outside)** via the `remotes.production` override in config.jsonc: site URL www.goalplanner.com.ar + /auth/callback redirects, OTP 6, min password 8 + letters_digits, OAuth server on, MFA off, email frequency 60s (pooler and vector storage left at hosted values). **Custom SMTP done 2026-12-05:** Resend (team "pyrux", Google Pyrux login), domain goalplanner.com.ar verified (DNS records in Cloudflare via Domain Connect; Cloudflare = Gino's personal Gmail account), sender no-reply@goalplanner.com.ar, email_sent 30/h, templates pushed. SMTP tested (250).
+   - **Google provider done 2026-12-05:** web client "Goal Planner web" (renamed from staging) in GCP `glass-chemist-516823-h7` (Pyrux Google account, `authuser=1`); redirect URI now `https://igdditezfbqijdrvktpp.supabase.co/auth/v1/callback`; new client secret; enabled in prod (authorize → Google account chooser OK, no real login tested). App side (Vercel `AUTH_GOOGLE` flag/env) still to do in the dev session.
+   - **Supabase prod push** (both secrets are in Bitwarden, never in git; run from gino-os so bw-login unlocks): `G=~/Proyectos/gino-os/bin/bw-login; $G run resend-goalplanner-smtp bash -c 'export RESEND_SMTP_PASS="$PW"; '"$G"' run goalplanner-google-oauth-secret bash -c "cd ~/Proyectos/Goal_Planner && SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET=\"\$PW\" pnpm exec supabase config push --remote=igdditezfbqijdrvktpp --yes"'`
+   - **There is no staging DB anymore**, and the free tier is full. All `staging` / Preview items below (F3/F7/F8 on staging) are obsolete. Previews and e2e run against local supabase. Never point Preview at prod with real data. Decide and note it.
+   - Still to do for the cutover:
+     - Vercel Production env with the new keys (pipe `supabase projects api-keys` into `vercel env add`, never print). Fix Preview too: it still has the deleted v1 keys.
+     - CRON_SECRET in Vercel, plus `app_config.reminders_job_url` and `vault.create_secret(CRON_SECRET,'reminders_job_secret')` in prod.
+     - LAUNCH_MODE=live only after the smoke test passes, then tag v2.0.
+2. **Stores:** Google Play only. No Apple Developer for now, so no iOS builds, no TestFlight and no Apple sign-in. Keep the code iOS-ready.
+3. **Payments off:** no RevenueCat; paywall disabled/hidden (`paywall_enabled` stays false). Keep the hooks clean for later.
+4. **Build the rest:**
+   - Native Google sign-in on Android (Google Cloud project `glass-chemist-516823-h7`, Expo org `pyrux-ar`, EAS project `884aac38-d1a9-4993-927a-3148e45c28d0`).
+   - Expo push for reminders.
+   - Calendar/goals/stats mobile screens.
+   - Light theme and fonts.
+   - EAS Android builds: preview APK and production AAB.
+   Publish only after it all works on the PC (web, plus the Android emulator or an APK). Prepare the Play listing so Gino only pays and uploads: Spanish texts, screenshots, privacy policy URL and data safety answers.
+5. **PR #51 docs:** the Apple ID now exists (Gino's personal Gmail), and there is no Apple Developer membership, by decision. Merge it when green.
+- Deploy each green phase and never break prod. Never print or commit secrets.
 
 ## Done
 - **F0**:
@@ -63,8 +96,8 @@ cd apps/web && pnpm e2e --project desktop-ar --project pixel-auckland
 - Supabase staging keys (or `supabase login`) for the F3 staging deploy.
 - Accounts (bot, 2026-12-04): Expo org `pyrux-ar` (user `pyrux`, Google Pyrux login), project "Goal Planner" slug `goal-planner`, EAS project id `884aac38-d1a9-4993-927a-3148e45c28d0` → wire with `cd apps/mobile && npx eas-cli@latest init --id 884aac38-d1a9-4993-927a-3148e45c28d0` (sets `owner` + `extra.eas.projectId` in app.json). Google Cloud project "Goal Planner" id `glass-chemist-516823-h7` (org pyrux.com.ar), Auth Platform external, support/contact pyrux@pyrux.com.ar; OAuth Web client "Goal Planner web (staging)" id `642738555590-sj63qgit8gnf63csrg9u3qeafdagmqsk.apps.googleusercontent.com` (origins staging + www.goalplanner.com.ar, redirect https://fzyswfbbdblgkktugpea.supabase.co/auth/v1/callback); Supabase staging Auth → Providers → Google enabled with this client id + secret (saved 2026-12-04; site URL/redirects still come from the `config push` in Half-done 2). Pending: prod redirect when prod Supabase exists; iOS client (bundle ar.com.goalplanner.app) + Android client (needs EAS SHA-1). Apple: the Apple ID now exists (Gino's personal Gmail); no Apple Developer membership by decision (2026-12-05), so no iOS client for now. Play Console: Gino creates and pays it.
 - Credentials:
-  - Google OAuth client.
-  - Resend.
+  - ~~Google OAuth client.~~ done 2026-12-05
+  - ~~Resend.~~ done 2026-12-05
   - Sentry DSN and auth token.
   - Mercado Pago / Polar sandbox (Preview env: `MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET`, `POLAR_ACCESS_TOKEN`, `POLAR_WEBHOOK_SECRET`, `POLAR_PRODUCT_ID`; webhooks → `https://staging.goalplanner.com.ar/api/webhooks/mercadopago` and `/polar`).
 - Apply pending migrations to the staging DB (the CLI asks a human to confirm hosted changes): `20261202120000_reminders_feeds.sql`, `20261203120000_api.sql`, `20261204120000_social.sql`, `20261205120000_payments.sql`. Run `pnpm exec supabase db push --db-url "postgresql://postgres.fzyswfbbdblgkktugpea:<password>@aws-0-sa-east-1.pooler.supabase.com:5432/postgres"` and confirm.
