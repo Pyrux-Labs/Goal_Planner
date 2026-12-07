@@ -1,15 +1,20 @@
-import { getTranslations } from "next-intl/server";
-import Link from "next/link";
-import { redirect } from "next/navigation";
-import { Suspense, type ReactNode } from "react";
 import { todayIn } from "@gp/core";
+import type { Route } from "next";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { getLocale, getTranslations } from "next-intl/server";
+import { Suspense, type ReactNode } from "react";
 import { SessionWatcher } from "@/components/account/session-watcher";
 import { ClientMessages } from "@/components/client-messages";
-import { NavLinks, type NavItem } from "@/components/nav-links";
 import { OfflineSync } from "@/components/offline-sync";
+import { AppFrame, SIDEBAR_COOKIE, type ShellNavItem } from "@/components/shell/app-frame";
 import { Shortcuts } from "@/components/shortcuts";
+import { Avatar } from "@/components/social/avatar";
+import { QuickAdd } from "@/components/today/quick-add";
+import { StarField } from "@/components/ui/star-field";
 import { serverEnv } from "@/lib/env";
 import { getViewer } from "@/lib/profile";
+import { createClient } from "@/lib/supabase/server";
 
 // Namespaces read by client components under (app), including error.tsx.
 const APP_CLIENT_NAMESPACES = [
@@ -19,6 +24,7 @@ const APP_CLIENT_NAMESPACES = [
   "errors",
   "goals",
   "items",
+  "nav",
   "notifications",
   "onboarding",
   "quickAdd",
@@ -28,57 +34,52 @@ const APP_CLIENT_NAMESPACES = [
   "today",
 ] as const;
 
-const SETTINGS_ICON = "M11 14a3 3 0 100-6 3 3 0 000 6zM4 11h1.5M16.5 11H18M11 4v1.5M11 16.5V18M6 6l1 1M15 15l1 1M6 16l1-1M15 7l1-1";
-
 export default async function AppLayout({ children }: { children: ReactNode }) {
   const viewer = await getViewer();
-  if (!viewer.profile.username) redirect("/onboarding");
-  const t = await getTranslations("nav");
-  const ts = await getTranslations("shell");
+  // First run: profile, then the first goal and habits (app/onboarding).
+  if (!viewer.profile.username || !viewer.profile.onboarded_at) redirect("/onboarding");
+  const [t, locale, jar, supabase] = await Promise.all([getTranslations("nav"), getLocale(), cookies(), createClient()]);
+  const { data: goals } = await supabase
+    .from("goals")
+    .select("id, title, color, icon")
+    .is("deleted_at", null)
+    .order("end_date")
+    .limit(50);
   const today = todayIn(viewer.profile.timezone);
   // The next two weeks open offline (the service worker caches these pages).
   const warmUrls = ["/", ...Array.from({ length: 14 }, (_, i) => `/?d=${today.add({ days: i }).toString()}`)];
-  const items: NavItem[] = [
-    { href: "/", label: t("today"), icon: "M4 7h14M4 7v10a1 1 0 001 1h12a1 1 0 001-1V7M4 7l1-3h12l1 3M9 12h4" },
-    { href: "/calendar", label: t("calendar"), icon: "M4 6h14v12H4zM4 10h14M8 3v4M14 3v4" },
-    { href: "/goals", label: t("goals"), icon: "M11 3a8 8 0 108 8M11 7a4 4 0 104 4M11 11l7-7" },
-    { href: "/stats", label: t("stats"), icon: "M5 18V11M11 18V5M17 18v-9" },
-    { href: "/friends", label: t("friends"), icon: "M8 10a3 3 0 100-6 3 3 0 000 6zM2.5 18a5.5 5.5 0 0111 0M15 10a2.5 2.5 0 100-5M16 13.2a4.5 4.5 0 013.5 4.8" },
+  const items: ShellNavItem[] = [
+    { href: "/", label: t("today"), icon: "today" },
+    { href: "/calendar", label: t("calendar"), icon: "calendar" },
+    { href: "/goals", label: t("goals"), icon: "goals" },
+    { href: "/stats", label: t("stats"), icon: "stats" },
+    { href: "/friends", label: t("friends"), icon: "friends" },
   ];
-  const settings: NavItem = { href: "/settings", label: t("settings"), icon: SETTINGS_ICON };
+  const name = viewer.profile.display_name ?? viewer.profile.username;
 
   return (
     <ClientMessages namespaces={APP_CLIENT_NAMESPACES}>
-      <a
-        href="#main"
-        className="sr-only bg-raised text-text focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-10 focus:rounded-lg focus:px-3 focus:py-2"
+      <StarField intensity="soft" />
+      <AppFrame
+        items={items}
+        settings={{ href: "/settings", label: t("settings"), icon: "settings" }}
+        initialCollapsed={jar.get(SIDEBAR_COOKIE)?.value === "collapsed"}
+        accountHref={`/u/${viewer.profile.username}` as Route}
+        accountLabel={t("profile")}
+        account={
+          <>
+            <Avatar path={viewer.profile.avatar_path} name={name} />
+            <span data-account-name className="flex min-w-0 flex-col leading-tight">
+              <span className="truncate text-sm font-bold text-text">{name}</span>
+              <span className="truncate text-xs text-faint">@{viewer.profile.username}</span>
+            </span>
+          </>
+        }
       >
-        {ts("skip")}
-      </a>
-      <header className="mx-auto flex max-w-xl items-center justify-between px-4 pt-4">
-        <span className="shrink-0 whitespace-nowrap text-sm font-semibold text-gold">Goal Planner</span>
-        <nav aria-label={t("main")} className="hidden gap-1 text-sm sm:flex">
-          <NavLinks items={[...items, settings]} variant="top" />
-        </nav>
-        {/* Phones: settings lives up here so the tab bar keeps five tabs. */}
-        <Link
-          href={settings.href}
-          aria-label={settings.label}
-          className="grid size-11 place-items-center rounded-full text-muted hover:bg-raised hover:text-text sm:hidden"
-        >
-          <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
-            <path d={SETTINGS_ICON} stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </Link>
-      </header>
-      {children}
-      <nav
-        aria-label={t("main")}
-        className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-5 border-t border-line bg-bg px-2 pt-1.5 pb-[max(env(safe-area-inset-bottom),12px)] sm:hidden"
-      >
-        <NavLinks items={items} variant="tabs" />
-      </nav>
+        {children}
+      </AppFrame>
       <Suspense fallback={null}>
+        <QuickAdd today={today.toString()} locale={locale === "en" ? "en" : "es"} goals={goals ?? []} />
         <Shortcuts today={today.toString()} />
       </Suspense>
       <OfflineSync today={today.toString()} warmUrls={warmUrls} />

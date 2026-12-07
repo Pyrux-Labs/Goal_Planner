@@ -85,9 +85,7 @@ export default async function FriendsPage({ searchParams }: PageProps<"/friends"
                   <Link href={`/u/${f.username}` as Route} className="font-semibold hover:underline">
                     {who(f)}
                   </Link>{" "}
-                  {f.value === null
-                    ? t("did", { item: f.item_title })
-                    : t("logged", { item: f.item_title, value: format.number(f.value), unit: f.unit ?? "" })}
+                  {t("did", { item: f.item_title })}
                 </p>
                 <p className="text-xs text-faint">{format.relativeTime(new Date(f.at))}</p>
               </div>

@@ -1,13 +1,11 @@
 import { eachDay, type Temporal } from "./dates";
 import { expandSeries, type SeriesException } from "./recurrence";
-import { meetsTarget, type TargetOp } from "./streaks";
 
 type ItemKind = "task" | "habit" | "event";
 type EntryStatus = "done" | "undone" | "skipped";
 
 // The generated types widen CHECK-constrained text columns to string.
 const asKind = (k: string): ItemKind => (k === "habit" || k === "event" ? k : "task");
-const asOp = (op: string): TargetOp => (op === "lte" ? "lte" : "gte");
 const asStatus = (s: string): EntryStatus => (s === "done" || s === "skipped" ? s : "undone");
 
 /** One occurrence as the day view shows it, already in the viewer's zone. */
@@ -25,13 +23,8 @@ export interface AgendaItem {
   endTime: string | null;
   durationMinutes: number;
   recurring: boolean;
-  goal: { id: string; title: string; color: string | null } | null;
-  measure: "check" | "value";
-  unit: string | null;
-  dailyTarget: number | null;
-  targetOp: TargetOp;
+  goal: { id: string; title: string; color: string | null; icon: string } | null;
   status: EntryStatus | null;
-  value: number | null;
   done: boolean;
 }
 
@@ -56,10 +49,6 @@ export interface AgendaItemRow {
   duration_minutes: number;
   rrule: string | null;
   goal_id: string | null;
-  measure: string;
-  unit: string | null;
-  daily_target: number | null;
-  target_op: string;
 }
 
 export interface AgendaExceptionRow {
@@ -77,13 +66,13 @@ export interface AgendaEntryRow {
   item_id: string;
   occurrence_date: string;
   status: string;
-  value: number | null;
 }
 
 export interface AgendaGoalRow {
   id: string;
   title: string;
   color: string | null;
+  icon: string;
 }
 
 export interface AgendaInput {
@@ -97,14 +86,6 @@ export interface AgendaInput {
 }
 
 const hhmm = (t: Temporal.PlainTime) => t.toString().slice(0, 5);
-
-function isDone(item: AgendaItemRow, status: EntryStatus | null, value: number | null): boolean {
-  if (item.measure === "value") {
-    if (value === null) return false;
-    return item.daily_target === null ? true : meetsTarget(value, item.daily_target, asOp(item.target_op));
-  }
-  return status === "done";
-}
 
 /** Expands series into per-day lists (habits apart, the rest by time). */
 export function buildAgenda({ items, exceptions, entries, goals, from, to, timeZone }: AgendaInput): AgendaDay[] {
@@ -146,7 +127,6 @@ export function buildAgenda({ items, exceptions, entries, goals, from, to, timeZ
       const key = `${item.id}:${occurrence}`;
       const entry = entryByKey.get(key);
       const status = entry ? asStatus(entry.status) : null;
-      const value = entry?.value ?? null;
       const start = occ.start.withTimeZone(timeZone);
       const end = occ.end.withTimeZone(timeZone);
       const base: AgendaItem = {
@@ -161,14 +141,9 @@ export function buildAgenda({ items, exceptions, entries, goals, from, to, timeZ
         endTime: occ.allDay ? null : hhmm(end.toPlainTime()),
         durationMinutes: Math.round(occ.start.until(occ.end).total("minutes")),
         recurring: item.rrule !== null,
-        goal: goal ? { id: goal.id, title: goal.title, color: goal.color } : null,
-        measure: item.measure === "value" ? "value" : "check",
-        unit: item.unit,
-        dailyTarget: item.daily_target,
-        targetOp: asOp(item.target_op),
+        goal: goal ? { id: goal.id, title: goal.title, color: goal.color, icon: goal.icon } : null,
         status,
-        value,
-        done: isDone(item, status, value),
+        done: status === "done",
       };
       const covered = occ.allDay ? eachDay(occ.firstDay, occ.lastDay) : [start.toPlainDate()];
       for (const day of covered) days.get(day.toString())?.push(base);

@@ -9,7 +9,7 @@ export function toOccurrences(days: readonly AgendaDay[], filter?: (goalId: stri
     for (const item of [...day.habits, ...day.agenda]) {
       if (seen.has(item.key) || (filter && !filter(item.goal?.id ?? null))) continue;
       seen.add(item.key);
-      out.push({ itemId: item.itemId, title: item.title, kind: item.kind, date: day.date, done: item.done, value: item.value });
+      out.push({ itemId: item.itemId, title: item.title, kind: item.kind, date: day.date, done: item.done });
     }
   }
   return out;

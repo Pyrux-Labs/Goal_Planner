@@ -4,8 +4,7 @@
  * Pure so it can be tested without React Native.
  */
 export type QueueOp =
-  | { itemId: string; occurrence: string; kind: "entry"; done: boolean }
-  | { itemId: string; occurrence: string; kind: "value"; value: number | null };
+  | { itemId: string; occurrence: string; kind: "entry"; done: boolean };
 
 export type Queue = Record<string, QueueOp>;
 

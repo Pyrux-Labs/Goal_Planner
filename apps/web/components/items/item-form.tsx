@@ -5,7 +5,11 @@ import type { Route } from "next";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useActionState, useState, type ReactNode } from "react";
-import { Field } from "@/components/ui/field";
+import { CalendarDays, Eye, StickyNote, Target } from "lucide-react";
+import { buttonClass } from "@/components/ui/button";
+import { CONTROL, Field } from "@/components/ui/field";
+import { GoalIcon } from "@/components/ui/goal-icon";
+import { Panel } from "@/components/ui/panel";
 import { FormAlert } from "@/components/ui/form-alert";
 import { SelectField } from "@/components/ui/select-field";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -24,30 +28,31 @@ interface ItemFormInitial {
   notes: string;
   goalId: string;
   repeat: Repeat;
-  measure: "check" | "value";
-  unit: string;
-  dailyTarget: string;
-  targetOp: "gte" | "lte";
   visibility: "private" | "friends" | "members";
   reminder: string;
 }
 
 interface ItemFormProps {
   initial: ItemFormInitial;
-  goals: readonly { id: string; title: string }[];
+  goals: readonly { id: string; title: string; color: string | null; icon: string }[];
   weekdayLabels: Record<Weekday, string>;
   recurring: boolean;
   cancelHref: Route;
 }
 
-const label = "text-sm font-medium text-text";
+const label = "text-sm font-semibold text-text";
 
-function Group({ title, children }: { title: string; children: ReactNode }) {
+function Group({ title, icon, children }: { title: string; icon: ReactNode; children: ReactNode }) {
   return (
-    <fieldset className="flex min-w-0 flex-col gap-4 rounded-2xl bg-surface p-5">
-      <legend className="float-left mb-1 text-lg font-semibold">{title}</legend>
-      {children}
-    </fieldset>
+    <Panel as="div" className="min-w-0">
+      <fieldset className="flex min-w-0 flex-col gap-4">
+        <legend className="float-left mb-1 flex items-center gap-2 text-base font-bold">
+          <span className="text-accent-text">{icon}</span>
+          {title}
+        </legend>
+        {children}
+      </fieldset>
+    </Panel>
   );
 }
 
@@ -57,8 +62,8 @@ function ScopeChoice({ name, legend, defaultValue }: { name: string; legend: str
     <fieldset className="flex flex-col gap-2">
       <legend className={`${label} mb-2`}>{legend}</legend>
       {(["this", "following", "all"] as const).map((s) => (
-        <label key={s} className="flex min-h-11 items-center gap-3 rounded-xl bg-raised px-3">
-          <input type="radio" name={name} value={s} defaultChecked={s === defaultValue} className="size-4 accent-accent" />
+        <label key={s} className="flex min-h-12 cursor-pointer items-center gap-3 rounded-control border border-line bg-raised px-3.5 text-sm font-semibold has-checked:border-accent">
+          <input type="radio" name={name} value={s} defaultChecked={s === defaultValue} className="size-4" />
           {t(`scope_${s}`)}
         </label>
       ))}
@@ -73,7 +78,7 @@ export function ItemForm({ initial, goals, weekdayLabels, recurring, cancelHref 
   const [kind, setKind] = useState(initial.kind);
   const [allDay, setAllDay] = useState(initial.time === "");
   const [repeatKind, setRepeatKind] = useState<Repeat["kind"]>(initial.repeat.kind);
-  const [measure, setMeasure] = useState(initial.measure);
+  const [goalId, setGoalId] = useState(initial.goalId);
   const err = (key: string) => {
     const e = state.fields?.[key];
     return e ? te(e) : undefined;
@@ -82,78 +87,48 @@ export function ItemForm({ initial, goals, weekdayLabels, recurring, cancelHref 
   const interval = r.kind === "none" || r.kind === "custom" ? 1 : r.interval;
   const count = r.kind === "none" || r.kind === "custom" ? null : r.count;
 
+  const ic = "size-4.5";
   return (
-    <form action={action} className="flex flex-col gap-4">
+    <form action={action} className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
       {initial.id ? <input type="hidden" name="id" value={initial.id} /> : null}
       {initial.occurrence ? <input type="hidden" name="occurrence" value={initial.occurrence} /> : null}
+
+      <div className="flex min-w-0 flex-col gap-5">
       <FormAlert>{state.error ? te(state.error) : null}</FormAlert>
-
-      <Group title={t("details")}>
-        <fieldset className="flex flex-col gap-2">
-          <legend className={`${label} mb-2`}>{t("kind")}</legend>
-          <div className="grid grid-cols-3 gap-1 rounded-xl bg-raised p-1">
-            {(["task", "habit", "event"] as const).map((k) => (
-              <label
-                key={k}
-                className="flex h-10 cursor-pointer items-center justify-center rounded-lg text-sm font-semibold text-muted has-checked:bg-overlay has-checked:text-text has-focus-visible:outline-2 has-focus-visible:outline-accent"
-              >
-                <input
-                  type="radio"
-                  name="kind"
-                  value={k}
-                  checked={kind === k}
-                  onChange={() => {
-                    setKind(k);
-                  }}
-                  className="sr-only"
-                />
-                {t(k)}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        <Field name="title" label={t("title")} defaultValue={initial.title} required maxLength={200} error={err("title")} />
-        {kind === "habit" ? (
-          <>
-            <SelectField
-              name="measure"
-              label={t("measure")}
-              value={measure}
-              onChange={(e) => {
-                setMeasure(e.target.value === "value" ? "value" : "check");
-              }}
+      <Panel as="div" className="flex flex-col gap-4">
+        <div role="radiogroup" aria-label={t("kind")} className="flex w-fit rounded-full border border-line bg-raised p-1">
+          {(["task", "habit", "event"] as const).map((k) => (
+            <label
+              key={k}
+              className="cursor-pointer rounded-full px-4 py-1.5 text-sm font-bold text-muted transition-colors has-checked:bg-text has-checked:text-bg has-focus-visible:outline-2 has-focus-visible:outline-accent"
             >
-              <option value="check">{t("measure_check")}</option>
-              <option value="value">{t("measure_value")}</option>
-            </SelectField>
-            {measure === "value" ? (
-              <div className="grid grid-cols-[1fr_1fr] gap-3">
-                <SelectField name="target_op" label={t("target")} defaultValue={initial.targetOp}>
-                  <option value="gte">{t("target_gte")}</option>
-                  <option value="lte">{t("target_lte")}</option>
-                </SelectField>
-                <Field name="daily_target" label={t("targetValue")} inputMode="decimal" defaultValue={initial.dailyTarget} error={err("daily_target")} />
-                <Field name="unit" label={t("unit")} defaultValue={initial.unit} maxLength={20} placeholder="kg" />
-              </div>
-            ) : null}
-          </>
-        ) : null}
-        <SelectField name="goal_id" label={t("goal")} defaultValue={initial.goalId}>
-          <option value="">{t("noGoal")}</option>
-          {goals.map((g) => (
-            <option key={g.id} value={g.id}>
-              {g.title}
-            </option>
+              <input
+                type="radio"
+                name="kind"
+                value={k}
+                checked={kind === k}
+                onChange={() => {
+                  setKind(k);
+                }}
+                className="sr-only"
+              />
+              {t(k)}
+            </label>
           ))}
-        </SelectField>
-        <SelectField name="visibility" label={t("visibility")} defaultValue={initial.visibility}>
-          <option value="private">{t("visibility_private")}</option>
-          <option value="friends">{t("visibility_friends")}</option>
-          <option value="members">{t("visibility_members")}</option>
-        </SelectField>
-      </Group>
+        </div>
+        <Field
+          name="title"
+          label={<span className="sr-only">{t("title")}</span>}
+          defaultValue={initial.title}
+          placeholder={t("titlePlaceholder")}
+          required
+          maxLength={200}
+          error={err("title")}
+          className="h-14 font-display text-xl font-semibold"
+        />
+      </Panel>
 
-      <Group title={t("schedule")}>
+      <Group title={t("schedule")} icon={<CalendarDays className={ic} strokeWidth={1.9} />}>
         {recurring ? <p className="text-sm text-muted">{t("recurringNote")}</p> : null}
         <div className="grid grid-cols-2 gap-3">
           <Field name="date" type="date" label={t("date")} defaultValue={initial.date} required error={err("date")} />
@@ -169,7 +144,7 @@ export function ItemForm({ initial, goals, weekdayLabels, recurring, cancelHref 
             onChange={(e) => {
               setAllDay(e.target.checked);
             }}
-            className="size-5 accent-accent"
+            className="size-5"
           />
           {t("allDay")}
         </label>
@@ -224,7 +199,7 @@ export function ItemForm({ initial, goals, weekdayLabels, recurring, cancelHref 
                   {WEEKDAYS.map((d) => (
                     <label
                       key={d}
-                      className="flex h-11 cursor-pointer items-center justify-center rounded-xl bg-raised text-sm font-semibold text-muted has-checked:bg-accent has-checked:text-on-accent has-focus-visible:outline-2 has-focus-visible:outline-accent"
+                      className="flex h-11 cursor-pointer items-center justify-center rounded-control border border-line bg-raised text-sm font-semibold text-muted first-letter:uppercase has-checked:border-transparent has-checked:bg-ember has-checked:text-on-accent has-focus-visible:outline-2 has-focus-visible:outline-accent"
                     >
                       <input
                         type="checkbox"
@@ -257,37 +232,63 @@ export function ItemForm({ initial, goals, weekdayLabels, recurring, cancelHref 
             label={t("rrule")}
             hint={t("rruleHint")}
             defaultValue={r.kind === "custom" ? r.rrule : ""}
-            className="font-mono"
             error={err("rrule")}
           />
         ) : null}
       </Group>
 
-      <Group title={t("notes")}>
+      <Group title={t("notes")} icon={<StickyNote className={ic} strokeWidth={1.9} />}>
         <Field name="location" label={t("location")} defaultValue={initial.location} maxLength={500} />
         <label className="flex flex-col gap-1.5">
           <span className={label}>{t("notes")}</span>
-          <textarea
-            name="notes"
-            rows={3}
-            maxLength={5000}
-            defaultValue={initial.notes}
-            className="rounded-xl border border-line bg-raised px-3 py-2 text-base text-text"
-          />
+          <textarea name="notes" rows={3} maxLength={5000} defaultValue={initial.notes} className={`${CONTROL} h-auto py-2.5`} />
         </label>
       </Group>
+      </div>
 
-      {recurring ? (
-        <div className="rounded-2xl bg-surface p-5">
-          <ScopeChoice name="scope" legend={t("scope")} defaultValue="this" />
+      <div className="flex flex-col gap-5 lg:sticky lg:top-8">
+      <Group title={t("goal")} icon={<Target className={ic} strokeWidth={1.9} />}>
+        <div role="radiogroup" aria-label={t("goal")} className="-mx-1 flex max-h-72 flex-col gap-1 overflow-y-auto px-1">
+          {[{ id: "", title: t("noGoal"), color: null, icon: "" }, ...goals].map((g) => (
+            <label
+              key={g.id || "none"}
+              className="flex min-h-12 cursor-pointer items-center gap-3 rounded-control border border-transparent px-2.5 text-sm font-semibold transition-colors hover:bg-raised has-checked:border-accent/60 has-checked:bg-raised has-focus-visible:outline-2 has-focus-visible:outline-accent"
+            >
+              <input
+                type="radio"
+                name="goal_id"
+                value={g.id}
+                checked={goalId === g.id}
+                onChange={() => {
+                  setGoalId(g.id);
+                }}
+                className="sr-only"
+              />
+              {g.id ? <GoalIcon icon={g.icon} color={g.color} size="sm" /> : <span className="size-8 rounded-lg border-2 border-dashed border-ghost" />}
+              <span className={`truncate ${g.id ? "" : "text-muted"}`}>{g.title}</span>
+            </label>
+          ))}
         </div>
+      </Group>
+      <Group title={t("visibility")} icon={<Eye className={ic} strokeWidth={1.9} />}>
+        <SelectField name="visibility" label={<span className="sr-only">{t("visibility")}</span>} defaultValue={initial.visibility}>
+          <option value="private">{t("visibility_private")}</option>
+          <option value="friends">{t("visibility_friends")}</option>
+          <option value="members">{t("visibility_members")}</option>
+        </SelectField>
+      </Group>
+      {recurring ? (
+        <Panel as="div">
+          <ScopeChoice name="scope" legend={t("scope")} defaultValue="this" />
+        </Panel>
       ) : null}
 
-      <div className="flex gap-2 [&>button]:grow">
-        <Link href={cancelHref} className="flex h-11 items-center rounded-xl border border-line px-4 text-sm font-semibold hover:bg-raised">
+      <div className="flex gap-2 [&>*]:grow">
+        <Link href={cancelHref} className={buttonClass({ variant: "secondary" })}>
           {t("cancel")}
         </Link>
         <SubmitButton>{t("save")}</SubmitButton>
+      </div>
       </div>
     </form>
   );
@@ -308,8 +309,8 @@ export function DeleteItemForm({
   const te = useTranslations("errors");
   const [state, action] = useActionState(deleteItem, {} satisfies FormState);
   return (
-    <form action={action} aria-labelledby="delete-item" className="flex flex-col gap-4 rounded-2xl bg-surface p-5">
-      <h2 id="delete-item" className="text-lg font-semibold">
+    <form action={action} aria-labelledby="delete-item" className="flex flex-col gap-4 rounded-panel border border-line bg-panel p-5 sm:p-6">
+      <h2 id="delete-item" className="text-base font-bold">
         {t("deleteTitle")}
       </h2>
       <input type="hidden" name="id" value={id} />
@@ -317,7 +318,9 @@ export function DeleteItemForm({
       {occurrence ? <input type="hidden" name="occurrence" value={occurrence} /> : null}
       {recurring ? <ScopeChoice name="scope" legend={t("deleteScope")} defaultValue="this" /> : null}
       <FormAlert>{state.error ? te(state.error) : null}</FormAlert>
-      <SubmitButton variant="danger">{t("deleteConfirm")}</SubmitButton>
+      <SubmitButton variant="danger" className="self-start">
+        {t("deleteConfirm")}
+      </SubmitButton>
     </form>
   );
 }

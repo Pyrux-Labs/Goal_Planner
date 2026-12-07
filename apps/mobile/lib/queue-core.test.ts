@@ -8,7 +8,7 @@ describe("offline queue", () => {
     let q: Queue = {};
     q = put(q, check("gym", "2026-12-07", true));
     q = put(q, check("gym", "2026-12-07", false));
-    q = put(q, { itemId: "peso", occurrence: "2026-12-07", kind: "value", value: 84.5 });
+    q = put(q, check("read", "2026-12-07", true));
     expect(Object.keys(q)).toHaveLength(2);
     expect(q[targetOf(check("gym", "2026-12-07", false))]).toEqual(check("gym", "2026-12-07", false));
   });

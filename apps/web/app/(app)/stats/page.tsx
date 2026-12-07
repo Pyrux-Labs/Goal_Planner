@@ -1,12 +1,14 @@
-import { Temporal, periodStats, startOfWeek, todayIn, toOccurrences, type AgendaItem, type PeriodStats } from "@gp/core";
+import { Temporal, periodStats, todayIn, toOccurrences, type PeriodStats } from "@gp/core";
 import type { Metadata, Route } from "next";
+import { ChevronLeft, ChevronRight, Flame } from "lucide-react";
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { ValueChart } from "@/components/stats/value-chart";
 import { Paywall } from "@/components/payments/paywall";
-import { YearHeatmap } from "@/components/stats/year-heatmap";
+import { YearGalaxy, type GalaxyDay } from "@/components/stats/year-galaxy";
+import { PageShell } from "@/components/ui/page";
+import { Panel } from "@/components/ui/panel";
+import { EmberBar } from "@/components/goals/ember-bar";
 import { getAgenda } from "@/lib/agenda";
-import { goalBar } from "@/lib/goal-colors";
 import { getViewer } from "@/lib/profile";
 
 import { createClient } from "@/lib/supabase/server";
@@ -17,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const utc = (d: Temporal.PlainDate) => new Date(Date.UTC(d.year, d.month - 1, d.day));
-const iconBtn = "flex size-11 items-center justify-center rounded-xl text-muted hover:bg-raised hover:text-text";
+const iconBtn = "grid size-10 place-items-center rounded-full text-muted transition-colors hover:bg-raised hover:text-text";
 const pct = (n: number) => `${String(Math.round(n * 100))}%`;
 
 function monthOf(raw: string | string[] | undefined, fallback: Temporal.PlainYearMonth) {
@@ -29,14 +31,11 @@ function monthOf(raw: string | string[] | undefined, fallback: Temporal.PlainYea
   }
 }
 
-function Tile({ label, value, sub, wide = false }: { label: string; value: string; sub?: string; wide?: boolean }) {
+function Fact({ label, value }: { label: string; value: string }) {
   return (
-    <div className={`flex flex-col-reverse gap-1 rounded-2xl bg-surface p-4 ${wide ? "col-span-2 sm:col-span-1" : ""}`}>
-      <dt className="text-xs text-muted">{label}</dt>
-      <dd className="font-mono text-2xl font-medium">
-        {value}
-        {sub ? <span className="ml-2 font-sans text-xs text-faint">{sub}</span> : null}
-      </dd>
+    <div className="flex flex-col-reverse gap-1">
+      <dt className="text-sm text-muted">{label}</dt>
+      <dd className="tabular font-display text-3xl font-semibold first-letter:uppercase">{value}</dd>
     </div>
   );
 }
@@ -71,10 +70,8 @@ export default async function StatsPage({ searchParams }: PageProps<"/stats">) {
     supabase.rpc("has_entitlement", { p_entitlement: "annual_stats" }).then((r) => r.data === true),
   ]);
   const stats = periodStats({ occurrences: toOccurrences(days), from, to, today });
-  const meta = new Map<string, AgendaItem>();
-  for (const d of days) for (const i of [...d.habits, ...d.agenda]) meta.set(i.itemId, i);
-
-  const yearFrom = startOfWeek(today.subtract({ days: 364 }), profile.week_start);
+  // The year sky covers the calendar year up to today.
+  const yearFrom = Temporal.PlainDate.from({ year: today.year, month: 1, day: 1 });
   const year = entitled
     ? periodStats({ occurrences: toOccurrences(await getAgenda(id, yearFrom, today, tz)), from: yearFrom, to: today, today })
     : null;
@@ -84,146 +81,151 @@ export default async function StatsPage({ searchParams }: PageProps<"/stats">) {
   const weekdayName = (iso: number, style: "long" | "short") =>
     format.dateTime(new Date(Date.UTC(2024, 0, iso)), { weekday: style, timeZone: "UTC" }); // 2024-01-01 = Monday
   const title = format.dateTime(utc(from), { month: "long", year: "numeric", timeZone: "UTC" });
-  const valueItems = stats.items.filter((i) => meta.get(i.itemId)?.measure === "value" && i.values.length > 0);
-  const short = (date: string) => format.dateTime(utc(Temporal.PlainDate.from(date)), { day: "numeric", month: "short", timeZone: "UTC" });
+  const short = (date: string) => format.dateTime(utc(Temporal.PlainDate.from(date)), { day: "numeric", month: "long", timeZone: "UTC" });
+  const galaxyDays = new Map<string, GalaxyDay>((year?.daily ?? []).map((d) => [d.date, d]));
+  const fullDays = (year?.daily ?? []).filter((d) => d.due > 0 && d.completion === 1).length;
+  const bestStreak = stats.items.reduce((best, i) => Math.max(best, i.streak.best), 0);
 
   return (
-    <main id="main" className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 pt-2 pb-28">
-      <div className="flex items-center gap-2">
-        <h1 className="mr-1 text-[22px] font-bold tracking-tight first-letter:uppercase sm:text-2xl">{title}</h1>
-        <Link prefetch href={`/stats?m=${prev}` as Route} aria-label={t("prevMonth")} className={iconBtn}>
-          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-            <path d="M10 3.5L5.5 8l4.5 4.5" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" />
-          </svg>
-        </Link>
-        <Link prefetch href={`/stats?m=${next}` as Route} aria-label={t("nextMonth")} className={iconBtn}>
-          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-            <path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" />
-          </svg>
-        </Link>
-      </div>
+    <PageShell>
+      <header className="flex flex-wrap items-center gap-3">
+        <h1 className="mr-2 font-display text-title font-semibold tracking-tight md:text-hero">{t("title")}</h1>
+      </header>
 
-      {stats.due === 0 ? (
-        <div className="flex flex-col gap-1 rounded-[22px] bg-surface p-6">
-          <p className="font-semibold">{t("noData")}</p>
-          <p className="text-sm text-muted">{t("noDataBody")}</p>
-        </div>
-      ) : (
-        <>
-          <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            <Tile label={t("completion")} value={pct(stats.completion)} />
-            <Tile label={t("done")} value={`${String(stats.completed)}/${String(stats.due)}`} />
-            <Tile wide label={t("bestDay")} value={stats.bestWeekday === null ? "—" : weekdayName(stats.bestWeekday, "long")} />
-          </dl>
-
-          <section aria-labelledby="weekdays" className="flex flex-col gap-3 rounded-2xl bg-surface p-5">
-            <h2 id="weekdays" className="text-lg font-semibold">
-              {t("byWeekday")}
-            </h2>
-            <ul className="flex flex-col gap-2">
-              {stats.byWeekday.map((w) => (
-                <li key={w.weekday} className="grid grid-cols-[3rem_1fr_3rem] items-center gap-3 text-sm">
-                  <span className="text-muted first-letter:uppercase">{weekdayName(w.weekday, "short")}</span>
-                  <progress aria-label={weekdayName(w.weekday, "long")} max={100} value={Math.round(w.completion * 100)} className={goalBar(w.weekday === stats.bestWeekday ? "accent" : "gold")} />
-                  <span className="text-right font-mono text-xs text-muted">{w.due === 0 ? "—" : pct(w.completion)}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          <section aria-labelledby="items" className="flex flex-col gap-2 rounded-2xl bg-surface p-5">
-            <h2 id="items" className="text-lg font-semibold">
-              {t("items")}
-            </h2>
-            <table className="w-full text-sm">
-              <thead className="text-left text-xs text-muted">
-                <tr>
-                  <th scope="col" className="py-2 font-medium">
-                    {t("name")}
-                  </th>
-                  <th scope="col" className="py-2 text-right font-medium">
-                    %
-                  </th>
-                  <th scope="col" className="py-2 text-right font-medium">
-                    {t("streak")}
-                  </th>
-                  <th scope="col" className="py-2 text-right font-medium">
-                    {t("best")}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {stats.items.map((i) => (
-                  <tr key={i.itemId} className="border-t border-line">
-                    <th scope="row" className="max-w-0 truncate py-2.5 text-left font-semibold">
-                      {i.title}
-                    </th>
-                    <td className="py-2.5 text-right font-mono">{i.due === 0 ? "—" : pct(i.completion)}</td>
-                    <td className="py-2.5 text-right font-mono text-gold">{i.streak.current}</td>
-                    <td className="py-2.5 text-right font-mono text-muted">{i.streak.best}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </section>
-        </>
-      )}
-
-      {valueItems.map((i) => {
-        const m = meta.get(i.itemId);
-        const first = i.values[0];
-        const last = i.values.at(-1);
-        const unit = m?.unit ? ` ${m.unit}` : "";
-        const num = (v: number) => format.number(v, { maximumFractionDigits: 2 });
-        const target = m?.dailyTarget ?? null;
-        return (
-          <section key={i.itemId} aria-labelledby={`chart-${i.itemId}`} className="flex flex-col gap-2 rounded-2xl bg-surface p-5">
-            <div className="flex items-baseline justify-between gap-3">
-              <h2 id={`chart-${i.itemId}`} className="text-lg font-semibold">
-                {i.title}
-              </h2>
-              {last ? <span className="font-mono text-2xl">{`${num(last.value)}${unit}`}</span> : null}
-            </div>
-            <ValueChart
-              values={i.values}
-              target={target}
-              label={t("chartLabel", {
-                title: i.title,
-                first: first ? `${num(first.value)}${unit}` : "—",
-                last: last ? `${num(last.value)}${unit}` : "—",
-                target: target === null ? "" : t("chartTarget", { target: `${num(target)}${unit}` }),
-              })}
-              targetLabel={target === null ? "" : t("target", { value: num(target) })}
-              firstLabel={first ? short(first.date) : ""}
-              lastLabel={last ? short(last.date) : ""}
-            />
-          </section>
-        );
-      })}
-
-      <section aria-labelledby="year" className="flex flex-col gap-3 rounded-2xl bg-surface p-5">
-        <h2 id="year" className="text-lg font-semibold">
-          {year ? t("year") : t("lockedTitle")}
-        </h2>
+      <Panel aria-labelledby="year" className="overflow-hidden">
         {year ? (
-          <>
-            <YearHeatmap daily={year.daily} label={t("yearLabel", { completed: year.completed, due: year.due })} />
-            <h3 className="mt-2 text-sm font-semibold text-muted">{t("trend")}</h3>
-            <ul className="grid grid-cols-6 gap-2 sm:grid-cols-12">
-              {byMonth(year).slice(-12).map((m) => (
-                <li key={m.month} className="flex flex-col items-center gap-1">
-                  <span className="font-mono text-[11px]">{m.due === 0 ? "—" : pct(m.completion)}</span>
-                  <span className="text-[11px] text-faint first-letter:uppercase">
-                    {format.dateTime(utc(Temporal.PlainDate.from(`${m.month}-01`)), { month: "short", timeZone: "UTC" })}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </>
+          <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
+            <YearGalaxy
+              year={today.year}
+              days={galaxyDays}
+              today={today.toString()}
+              label={t("yearLabel", { completed: year.completed, due: year.due })}
+              describe={(date, day) => `${short(date)}: ${day && day.due > 0 ? `${String(day.completed)}/${String(day.due)}` : "—"}`}
+              className="mx-auto w-full max-w-xl"
+            />
+            <div className="flex flex-col gap-6">
+              <div className="flex flex-col gap-1">
+                <h2 id="year" className="font-display text-2xl font-semibold">
+                  {t("yearTitle", { year: today.year })}
+                </h2>
+                <p className="text-sm text-muted">{t("yearBody")}</p>
+              </div>
+              <dl className="grid grid-cols-2 gap-5 lg:grid-cols-1">
+                <Fact label={t("fullDays")} value={String(fullDays)} />
+                <Fact label={t("yearCompletion")} value={year.due === 0 ? "—" : pct(year.completion)} />
+              </dl>
+              <ul className="grid grid-cols-6 gap-x-2 gap-y-3">
+                {byMonth(year).map((m) => (
+                  <li key={m.month} className="flex flex-col items-center gap-1">
+                    <span className="tabular text-xs font-bold">{m.due === 0 ? "—" : pct(m.completion)}</span>
+                    <span className="text-[11px] text-faint first-letter:uppercase">
+                      {format.dateTime(utc(Temporal.PlainDate.from(`${m.month}-01`)), { month: "short", timeZone: "UTC" })}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
         ) : (
-          <Paywall checkout={sp.checkout === "done" || sp.checkout === "failed" ? sp.checkout : null} />
+          <div className="flex flex-col gap-3">
+            <h2 id="year" className="font-display text-xl font-semibold">
+              {t("lockedTitle")}
+            </h2>
+            <Paywall checkout={sp.checkout === "done" || sp.checkout === "failed" ? sp.checkout : null} />
+          </div>
+        )}
+      </Panel>
+
+      <section aria-labelledby="month-title" className="flex flex-col gap-5">
+        <div className="flex items-center gap-2">
+          <h2 id="month-title" className="mr-2 font-display text-2xl font-semibold first-letter:uppercase">
+            {title}
+          </h2>
+          <Link prefetch href={`/stats?m=${prev}` as Route} aria-label={t("prevMonth")} className={iconBtn}>
+            <ChevronLeft className="size-5" strokeWidth={1.75} />
+          </Link>
+          <Link prefetch href={`/stats?m=${next}` as Route} aria-label={t("nextMonth")} className={iconBtn}>
+            <ChevronRight className="size-5" strokeWidth={1.75} />
+          </Link>
+        </div>
+
+        {stats.due === 0 ? (
+          <Panel>
+            <p className="font-semibold">{t("noData")}</p>
+            <p className="text-sm text-muted">{t("noDataBody")}</p>
+          </Panel>
+        ) : (
+          <div className="grid items-start gap-5 lg:grid-cols-[20rem_minmax(0,1fr)]">
+            <div className="flex flex-col gap-5">
+              <Panel>
+                <dl className="grid grid-cols-2 gap-5">
+                  <Fact label={t("completion")} value={pct(stats.completion)} />
+                  <Fact label={t("done")} value={`${String(stats.completed)}/${String(stats.due)}`} />
+                  <Fact label={t("bestDay")} value={stats.bestWeekday === null ? "—" : weekdayName(stats.bestWeekday, "long")} />
+                  <Fact label={t("bestStreak")} value={String(bestStreak)} />
+                </dl>
+              </Panel>
+              <Panel aria-labelledby="weekdays">
+                <h3 id="weekdays" className="mb-4 text-base font-bold">
+                  {t("byWeekday")}
+                </h3>
+                <ul className="flex flex-col gap-3">
+                  {stats.byWeekday.map((w) => (
+                    <li key={w.weekday} className="grid grid-cols-[2.75rem_1fr_2.75rem] items-center gap-3 text-sm">
+                      <span className={`font-semibold first-letter:uppercase ${w.weekday === stats.bestWeekday ? "text-accent-text" : "text-muted"}`}>
+                        {weekdayName(w.weekday, "short")}
+                      </span>
+                      <EmberBar value={w.completion} label={weekdayName(w.weekday, "long")} />
+                      <span className="tabular text-right text-xs font-bold text-muted">{w.due === 0 ? "—" : pct(w.completion)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </Panel>
+            </div>
+
+            <Panel aria-labelledby="items" pad="none" className="overflow-hidden">
+              <h3 id="items" className="px-5 pt-5 pb-2 text-base font-bold sm:px-6">
+                {t("items")}
+              </h3>
+              <table className="w-full text-sm">
+                <thead className="text-left text-xs text-faint">
+                  <tr>
+                    <th scope="col" className="px-5 py-2 font-semibold sm:px-6">
+                      {t("name")}
+                    </th>
+                    <th scope="col" className="py-2 text-right font-semibold">
+                      %
+                    </th>
+                    <th scope="col" className="py-2 text-right font-semibold">
+                      {t("streak")}
+                    </th>
+                    <th scope="col" className="px-5 py-2 text-right font-semibold sm:px-6">
+                      {t("best")}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {stats.items.map((i) => (
+                    <tr key={i.itemId} className="border-t border-line">
+                      <th scope="row" className="max-w-0 truncate px-5 py-3 text-left font-semibold sm:px-6">
+                        {i.title}
+                      </th>
+                      <td className="tabular py-3 text-right font-semibold">{i.due === 0 ? "—" : pct(i.completion)}</td>
+                      <td className="tabular py-3 text-right font-semibold text-gold">
+                        <span className="inline-flex items-center gap-1">
+                          {i.streak.current > 0 ? <Flame className="size-3.5" strokeWidth={2} /> : null}
+                          {i.streak.current}
+                        </span>
+                      </td>
+                      <td className="tabular px-5 py-3 text-right text-muted sm:px-6">{i.streak.best}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </Panel>
+          </div>
         )}
       </section>
-    </main>
+    </PageShell>
   );
 }

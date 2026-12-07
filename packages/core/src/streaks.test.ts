@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { eachDay, parseDate } from "./dates";
-import { meetsTarget, streakStats } from "./streaks";
+import { streakStats } from "./streaks";
 
 const d = parseDate;
 const set = (...xs: string[]) => new Set(xs);
@@ -32,15 +32,5 @@ describe("streakStats", () => {
 
   it("no due occurrences means 0% instead of NaN", () => {
     expect(streakStats({ expected: [], done: set(), today: d("2026-01-01") }).completion).toBe(0);
-  });
-});
-
-describe("meetsTarget", () => {
-  it("handles at-least and at-most targets", () => {
-    expect(meetsTarget(8, 8, "gte")).toBe(true);
-    expect(meetsTarget(7, 8, "gte")).toBe(false);
-    expect(meetsTarget(84.9, 85, "lte")).toBe(true);
-    expect(meetsTarget(null, 85, "lte")).toBe(false);
-    expect(meetsTarget(3, null, "gte")).toBe(true);
   });
 });

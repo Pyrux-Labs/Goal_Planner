@@ -17,23 +17,7 @@ export async function goalSummaries(userId: string, timeZone: string, onlyId?: s
 
   const today = todayIn(timeZone);
   const from = summaryFrom(goals, today);
-  const metricIds = goals.map((g) => g.metric_item_id).filter((x): x is string => x !== null);
-  const [days, { data: units }, { data: values }] = await Promise.all([
-    from ? getAgenda(userId, from, today, timeZone) : Promise.resolve([]),
-    metricIds.length
-      ? supabase.from("items").select("id, unit").in("id", metricIds)
-      : Promise.resolve({ data: [] as { id: string; unit: string | null }[] }),
-    metricIds.length
-      ? supabase
-          .from("entries")
-          .select("item_id, occurrence_date, value")
-          .eq("user_id", userId)
-          .in("item_id", metricIds)
-          .not("value", "is", null)
-          .order("occurrence_date")
-          .limit(1000)
-      : Promise.resolve({ data: [] as { item_id: string; occurrence_date: string; value: number | null }[] }),
-  ]);
+  const days = from ? await getAgenda(userId, from, today, timeZone) : [];
 
-  return summarizeGoals({ goals, days, values: values ?? [], units: units ?? [], today });
+  return summarizeGoals({ goals, days, today });
 }

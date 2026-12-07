@@ -1,10 +1,15 @@
-import { expandSeries, meetsTarget, todayIn } from "@gp/core";
+import { expandSeries, todayIn } from "@gp/core";
 import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
+import { ChevronLeft } from "lucide-react";
 import { Avatar } from "@/components/social/avatar";
+import { buttonClass } from "@/components/ui/button";
+import { CONTROL } from "@/components/ui/field";
+import { PageHeader, PageShell } from "@/components/ui/page";
+import { Panel } from "@/components/ui/panel";
 import { InviteLink } from "@/components/social/invite-link";
 import { groupStats } from "@/lib/group-stats";
 import { getViewer } from "@/lib/profile";
@@ -18,16 +23,16 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const WINDOW_DAYS = 30;
-const small = "h-9 rounded-lg px-3 text-sm font-semibold";
+const small = "h-9 rounded-control px-3 text-sm font-semibold transition-colors";
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-3 rounded-2xl bg-surface p-5">
-      <h2 id={id} className="text-lg font-semibold">
+    <Panel aria-labelledby={id} className="flex flex-col gap-3">
+      <h2 id={id} className="text-base font-bold">
         {title}
       </h2>
       {children}
-    </section>
+    </Panel>
   );
 }
 
@@ -49,7 +54,7 @@ export default async function ItemPeoplePage({ params }: PageProps<"/items/[id]/
     supabase.from("item_exceptions").select("*").eq("item_id", id),
     supabase
       .from("entries")
-      .select("user_id, occurrence_date, status, value")
+      .select("user_id, occurrence_date, status")
       .eq("item_id", id)
       .gte("occurrence_date", from.toString())
       .lte("occurrence_date", today.toString()),
@@ -74,10 +79,7 @@ export default async function ItemPeoplePage({ params }: PageProps<"/items/[id]/
   ).map((o) => o.occurrenceDate);
   const doneBy = new Map<string, Set<string>>(members.map((m) => [m.user_id, new Set<string>()]));
   for (const e of entries ?? []) {
-    const done =
-      e.status === "done" &&
-      (item.measure !== "value" || meetsTarget(e.value, item.daily_target, item.target_op === "lte" ? "lte" : "gte"));
-    if (done) doneBy.get(e.user_id)?.add(e.occurrence_date);
+    if (e.status === "done") doneBy.get(e.user_id)?.add(e.occurrence_date);
   }
   const stats = groupStats({ expected, doneBy, today });
   const byId = new Map(members.map((m) => [m.user_id, m]));
@@ -85,14 +87,12 @@ export default async function ItemPeoplePage({ params }: PageProps<"/items/[id]/
   const addable = (friends ?? []).filter((f) => f.relation === "friend" && !memberIds.has(f.user_id));
 
   return (
-    <main id="main" className="mx-auto flex max-w-xl flex-col gap-5 px-4 py-6 pb-28">
-      <div className="flex flex-col gap-1">
-        <Link href={(owner ? `/items/${id}` : "/friends") as Route} className="text-sm text-muted hover:text-text">
-          {owner ? t("backToItem") : t("back")}
-        </Link>
-        <h1 className="text-3xl font-bold tracking-tight">{item.title}</h1>
-        <p className="text-sm text-muted">{t("peopleIntro", { count: members.length || 1 })}</p>
-      </div>
+    <PageShell width="medium">
+      <Link href={(owner ? `/items/${id}` : "/friends") as Route} className="-mb-3 flex w-fit items-center gap-1 text-sm font-semibold text-muted hover:text-text">
+        <ChevronLeft className="size-4" strokeWidth={2} />
+        {owner ? t("backToItem") : t("back")}
+      </Link>
+      <PageHeader title={item.title} subtitle={t("peopleIntro", { count: members.length || 1 })} />
 
       {members.length > 1 ? (
         <Section id="ranking" title={t("ranking")}>
@@ -104,8 +104,8 @@ export default async function ItemPeoplePage({ params }: PageProps<"/items/[id]/
               const m = byId.get(s.userId);
               if (!m) return null;
               return (
-                <li key={s.userId} className="flex items-center gap-3 rounded-xl bg-raised px-3 py-2">
-                  <span className="w-5 text-center text-sm font-bold text-muted">{i + 1}</span>
+                <li key={s.userId} className="flex items-center gap-3 rounded-control bg-raised px-3 py-2">
+                  <span className="tabular w-5 text-center text-sm font-bold text-muted">{i + 1}</span>
                   <Avatar path={m.avatar_path} name={m.username} />
                   <span className="min-w-0 grow truncate font-medium">
                     {m.display_name ?? `@${m.username}`}
@@ -153,14 +153,14 @@ export default async function ItemPeoplePage({ params }: PageProps<"/items/[id]/
                 <label htmlFor="share-friend" className="sr-only">
                   {t("addFriendToItem")}
                 </label>
-                <select id="share-friend" name="user_id" className="h-11 min-w-0 grow rounded-xl border border-line bg-raised px-3 text-sm">
+                <select id="share-friend" name="user_id" className={`${CONTROL} min-w-0 grow text-sm`}>
                   {addable.map((f) => (
                     <option key={f.user_id} value={f.user_id}>
                       {f.display_name ?? `@${f.username}`}
                     </option>
                   ))}
                 </select>
-                <button type="submit" className="h-11 rounded-xl bg-accent px-4 text-sm font-semibold text-on-accent">
+                <button type="submit" className={buttonClass({ variant: "primary" })}>
                   {t("addToItem")}
                 </button>
               </form>
@@ -177,7 +177,7 @@ export default async function ItemPeoplePage({ params }: PageProps<"/items/[id]/
             <input type="hidden" name="intent" value="notify" />
             <input type="hidden" name="notify" value={mine.notify ? "off" : "on"} />
             <p className="text-sm text-muted">{t("notifyBody")}</p>
-            <button type="submit" aria-pressed={mine.notify} className={`${small} shrink-0 bg-raised hover:bg-overlay aria-pressed:bg-accent aria-pressed:text-on-accent`}>
+            <button type="submit" aria-pressed={mine.notify} className={`${small} shrink-0 bg-raised hover:bg-overlay aria-pressed:bg-ember aria-pressed:text-on-accent`}>
               {mine.notify ? t("on") : t("off")}
             </button>
           </form>
@@ -191,6 +191,6 @@ export default async function ItemPeoplePage({ params }: PageProps<"/items/[id]/
           ) : null}
         </Section>
       ) : null}
-    </main>
+    </PageShell>
   );
 }

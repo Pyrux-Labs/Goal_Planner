@@ -124,21 +124,6 @@ export async function setEntry(itemId: string, occurrence: string, done: boolean
   return actionId === undefined ? { ok: true } : { ok: true, actionId };
 }
 
-/** Logs (or clears, with null) the value of a measurable habit. */
-export async function logValue(itemId: string, occurrence: string, value: number | null): Promise<ActionResult> {
-  await getViewer();
-  if (value !== null && !Number.isFinite(value)) return { ok: false, error: "invalid" };
-  const supabase = await createClient();
-  const { data, error } =
-    value === null
-      ? await supabase.rpc("set_entry", { p_item_id: itemId, p_occurrence: occurrence, p_status: "undone" })
-      : await supabase.rpc("log_value", { p_item_id: itemId, p_occurrence: occurrence, p_value: value });
-  if (error) return { ok: false, error: errorKey(error.code) };
-  revalidatePath("/", "layout");
-  const actionId = actionIdOf(data);
-  return actionId === undefined ? { ok: true } : { ok: true, actionId };
-}
-
 export interface MoveInput {
   itemId: string;
   occurrence: string;

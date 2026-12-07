@@ -24,8 +24,17 @@ export { WEEKDAYS, fromRrule, shiftByDay, toRrule, type Repeat, type Weekday } f
 export { parseQuickAdd, type QuickAddContext, type QuickAddDraft, type QuickAddLocale } from "./quick-add";
 export { ALL_DAY_REMINDER_TIME, localTime, nextFire, outsideQuietHours, type ReminderFire } from "./reminders";
 export { periodStats, type ItemStats, type PeriodStats, type Rate, type StatOccurrence } from "./stats";
-export { meetsTarget, streakStats, type StreakInput, type StreakStats, type TargetOp } from "./streaks";
+export { streakStats, type StreakInput, type StreakStats } from "./streaks";
 export * as schemas from "./schemas";
-export { metricProgress, type GoalProgress, type MetricInput } from "./goal-progress";
+export { type GoalProgress } from "./goal-progress";
+export {
+  DEFAULT_GOAL_ICON,
+  GOAL_ICONS,
+  GOAL_ICON_GROUPS,
+  isGoalIcon,
+  suggestIcon,
+  type GoalIcon,
+  type GoalIconGroup,
+} from "./goal-icons";
 export { toOccurrences } from "./stat-occurrences";
 export { summarizeGoals, summaryFrom, type GoalSummary, type GoalSummaryInput, type SummaryGoal } from "./goal-summary";

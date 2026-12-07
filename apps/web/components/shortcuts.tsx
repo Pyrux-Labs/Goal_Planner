@@ -8,8 +8,8 @@ const typing = (el: EventTarget | null) =>
   el instanceof HTMLElement && (el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName));
 
 /**
- * App-wide keys: N new item (on the focused or shown day), T today,
- * ⌘K / Ctrl+K quick add. Esc is the native dialog close.
+ * App-wide keys: N new item (quick add, or the full form on a focused
+ * calendar day), T today, ⌘K / Ctrl+K quick add. Esc is the native dialog close.
  */
 export function Shortcuts({ today }: { today: string }) {
   const router = useRouter();
@@ -20,11 +20,8 @@ export function Shortcuts({ today }: { today: string }) {
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        const open = document.getElementById("quick-add-open");
-        if (open) {
-          e.preventDefault();
-          open.click();
-        }
+        e.preventDefault();
+        window.dispatchEvent(new Event("gp:quick-add"));
         return;
       }
       if (e.metaKey || e.ctrlKey || e.altKey || typing(e.target) || document.querySelector("dialog[open]")) return;
@@ -32,8 +29,8 @@ export function Shortcuts({ today }: { today: string }) {
       if (key === "n") {
         e.preventDefault();
         const focused = document.activeElement?.closest<HTMLElement>("[data-date]")?.dataset.date;
-        const date = focused ?? params.get("d") ?? today;
-        router.push(`/items/new?date=${date}` as Route);
+        if (focused) router.push(`/items/new?date=${focused}` as Route);
+        else window.dispatchEvent(new Event("gp:quick-add"));
       } else if (key === "t") {
         e.preventDefault();
         if (pathname === "/calendar") {

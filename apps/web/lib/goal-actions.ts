@@ -1,6 +1,6 @@
 "use server";
 
-import { schemas } from "@gp/core";
+import { isGoalIcon, schemas, suggestIcon } from "@gp/core";
 import { DomainError, type Json } from "@gp/db";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -13,20 +13,18 @@ const text = (fd: FormData, key: string) => {
   return typeof v === "string" ? v.trim() : "";
 };
 
-/** Creates or edits a goal; a measurable one links a value habit and a target. */
+/** Creates or edits a goal. Without a chosen icon it gets the one its title suggests. */
 export async function saveGoal(_prev: FormState, fd: FormData): Promise<FormState> {
   await getViewer();
-  const metric = text(fd, "metric_item_id");
-  const target = text(fd, "target_value").replace(",", ".");
+  const title = text(fd, "title");
+  const icon = text(fd, "icon");
   const raw = {
-    title: text(fd, "title"),
+    title,
     description: text(fd, "description") || null,
     color: text(fd, "color") || null,
+    icon: isGoalIcon(icon) ? icon : suggestIcon(title),
     start_date: text(fd, "start_date"),
     end_date: text(fd, "end_date"),
-    metric_item_id: metric || null,
-    target_value: metric && target ? Number(target) : null,
-    direction: metric ? (text(fd, "direction") === "increase" ? "increase" : "decrease") : null,
   };
   const parsed = schemas.goalCreate.safeParse(raw);
   if (!parsed.success) {
@@ -34,10 +32,6 @@ export async function saveGoal(_prev: FormState, fd: FormData): Promise<FormStat
     for (const issue of parsed.error.issues) fields[String(issue.path[0])] = issue.path[0] === "title" ? "required" : "invalid";
     return { fields };
   }
-  if (raw.metric_item_id && (raw.target_value === null || !Number.isFinite(raw.target_value))) {
-    return { fields: { target_value: "invalid" } };
-  }
-
   const payload: Record<string, Json> = {};
   for (const [key, value] of Object.entries(parsed.data)) if (value !== undefined) payload[key] = value;
   const supabase = await createClient();
@@ -48,7 +42,8 @@ export async function saveGoal(_prev: FormState, fd: FormData): Promise<FormStat
   if (error) return { error: error.code === DomainError.notFound ? "not_found" : "invalid" };
 
   revalidatePath("/", "layout");
-  redirect("/goals");
+  const next = text(fd, "next");
+  redirect(next.startsWith("/") && !next.startsWith("//") ? next : "/goals");
 }
 
 /** Deletes a goal; its items stay (unlinked) unless asked to delete them too. */

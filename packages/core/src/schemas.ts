@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { isValidTimeZone } from "./dates";
+import { GOAL_ICONS } from "./goal-icons";
 
 /**
  * Input schemas shared by Server Actions, the REST API and MCP. They mirror
@@ -32,10 +33,6 @@ const itemFields = {
   duration_minutes: z.int().min(0).max(525600),
   rrule: z.string().max(500).regex(RRULE_PATTERN).nullable(),
   series_end: isoDate.nullable(),
-  measure: z.enum(["check", "value"]),
-  unit: z.string().max(20).nullable(),
-  daily_target: z.number().positive().nullable(),
-  target_op: z.enum(["gte", "lte"]),
   visibility,
 };
 
@@ -43,11 +40,7 @@ export const itemCreate = z
   .object(itemFields)
   .partial()
   .required({ kind: true, title: true, dtstart: true })
-  .strict()
-  .refine((v) => v.measure !== "value" || v.kind === "habit", {
-    error: "Only habits can be measured with a value",
-    path: ["measure"],
-  });
+  .strict();
 export type ItemCreate = z.infer<typeof itemCreate>;
 
 export const itemPatch = z.object(itemFields).partial().strict();
@@ -71,7 +64,6 @@ export const setEntry = z.object({
   item_id: z.uuid(),
   occurrence: isoDate,
   status: entryStatus,
-  value: z.number().min(-1e9).max(1e9).nullable().optional(),
   note: z.string().max(1000).nullable().optional(),
 });
 
@@ -81,11 +73,9 @@ export const goalFields = z
     description: z.string().max(5000).nullable(),
     color: z.string().max(32).nullable(),
     category: z.string().max(40).nullable(),
+    icon: z.enum(GOAL_ICONS),
     start_date: isoDate,
     end_date: isoDate,
-    metric_item_id: z.uuid().nullable(),
-    target_value: z.number().nullable(),
-    direction: z.enum(["increase", "decrease"]).nullable(),
   })
   .strict();
 

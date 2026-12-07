@@ -80,7 +80,7 @@ test("REST: tokens, idempotency, read-only scope, undo and the OpenAPI contract"
   expect(doc.openapi).toBe("3.1.0");
   const ids = Object.values(doc.paths).flatMap((p) => Object.values(p).map((o) => o.operationId));
   expect(new Set(ids).size).toBe(ids.length);
-  expect(ids).toEqual(expect.arrayContaining(["get_agenda", "create_item", "move_item", "complete", "log_value", "undo"]));
+  expect(ids).toEqual(expect.arrayContaining(["get_agenda", "create_item", "move_item", "complete", "undo"]));
 });
 
 test("rate limit answers 429 with Retry-After", async ({ page, request }) => {

@@ -6,7 +6,9 @@ export function FormAlert({ children, tone = "error" }: { children: ReactNode; t
   return (
     <p
       role={tone === "error" ? "alert" : "status"}
-      className={`rounded-xl px-3 py-2 text-sm ${tone === "error" ? "bg-raised text-accent-text" : "bg-raised text-sage"}`}
+      className={`rounded-control border px-3 py-2.5 text-sm ${
+        tone === "error" ? "border-danger/40 bg-danger/10 text-danger" : "border-sage/40 bg-sage/10 text-sage"
+      }`}
     >
       {children}
     </p>

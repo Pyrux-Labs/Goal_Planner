@@ -47,7 +47,6 @@ export const ROUTES: readonly RestRoute[] = [
   },
   { method: "POST", path: "/items/{id}/move", op: "move_item", summary: "Move an occurrence", input: ({ body, params }) => ({ ...body, id: params.id }) },
   { method: "POST", path: "/entries/complete", op: "complete", summary: "Complete an occurrence", input: ({ body }) => body },
-  { method: "POST", path: "/entries/value", op: "log_value", summary: "Log a measurable habit's value", input: ({ body }) => body },
   { method: "POST", path: "/goals", op: "create_goal", summary: "Create a goal", status: 201, input: ({ body }) => body },
   { method: "PATCH", path: "/goals/{id}", op: "update_goal", summary: "Update a goal", input: ({ body, params }) => ({ ...body, id: params.id }) },
   {

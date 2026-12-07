@@ -6,7 +6,7 @@ function at(title: string, time: string | null, durationMinutes: number): Agenda
   return {
     key: title, itemId: title, occurrence: "2026-12-01", kind: "event", title, location: null,
     allDay: time === null, time, endTime: null, durationMinutes, recurring: false, goal: null,
-    measure: "check", unit: null, dailyTarget: null, targetOp: "gte", status: null, value: null, done: false,
+    status: null, done: false,
   };
 }
 

@@ -1,7 +1,7 @@
 import { Suspense, use, useState, useTransition } from "react";
 import { RefreshControl, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useFormatter, useTranslations } from "use-intl";
+import { useTranslations } from "use-intl";
 import { Loading, ProgressBar } from "@/components/ui";
 import { goalBg } from "@/lib/goal-colors";
 import { loadGoals, type MobileGoalSummary } from "@/lib/goals";
@@ -44,15 +44,10 @@ function GoalList({ request, refreshing, onRefresh }: { request: Promise<MobileG
 
 function GoalCard({ summary }: { summary: MobileGoalSummary }) {
   const t = useTranslations("goals");
-  const format = useFormatter();
-  const { goal, progress, unit, daysLeft, ended } = summary;
+  const { goal, progress, daysLeft, ended } = summary;
   const percent = Math.round(progress.ratio * 100);
   const detail =
-    progress.kind === "metric"
-      ? progress.current === null
-        ? t("noData")
-        : t("metricNow", { current: format.number(progress.current), unit: unit ?? "", target: format.number(goal.target_value ?? 0) })
-      : progress.kind === "completion"
+    progress.kind === "completion"
         ? t("completion", { done: progress.done, expected: progress.expected })
         : t("noData");
   return (

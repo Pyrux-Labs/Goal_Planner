@@ -2,15 +2,15 @@ import { describe, expect, it } from "vitest";
 import { parseDate } from "./dates";
 import { periodStats, type StatOccurrence } from "./stats";
 
-// December 2026: Gym Mon/Wed/Fri, Peso daily with values, one event (ignored).
+// December 2026: Gym Mon/Wed/Fri, Read daily, one event (ignored).
 const gymDays = ["2026-11-27", "2026-11-30", "2026-12-02", "2026-12-04", "2026-12-07", "2026-12-09", "2026-12-11"];
 const gymDone = new Set(["2026-11-27", "2026-11-30", "2026-12-02", "2026-12-04", "2026-12-09"]);
 const occurrences: StatOccurrence[] = [
-  ...gymDays.map((date) => ({ itemId: "gym", title: "Gym", kind: "habit" as const, date, done: gymDone.has(date), value: null })),
+  ...gymDays.map((date) => ({ itemId: "gym", title: "Gym", kind: "habit" as const, date, done: gymDone.has(date) })),
   ...["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05", "2026-12-06", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10"].map((date, i) => ({
-    itemId: "peso", title: "Peso", kind: "habit" as const, date, done: i % 2 === 0, value: i % 2 === 0 ? 90 - i : null,
+    itemId: "peso", title: "Peso", kind: "habit" as const, date, done: i % 2 === 0,
   })),
-  { itemId: "dent", title: "Dentista", kind: "event", date: "2026-12-03", done: false, value: null },
+  { itemId: "dent", title: "Dentista", kind: "event", date: "2026-12-03", done: false },
 ];
 
 const stats = periodStats({
@@ -37,12 +37,10 @@ describe("periodStats", () => {
     expect(stats.bestWeekday).not.toBeNull();
   });
 
-  it("keeps streaks across the month boundary and lists values", () => {
+  it("keeps streaks across the month boundary", () => {
     const gym = stats.items.find((i) => i.itemId === "gym");
     // 27 Nov ✓, 30 ✓, 2 ✓, 4 ✓, 7 ✗, 9 ✓ → current 1, best 4.
     expect(gym?.streak).toMatchObject({ current: 1, best: 4 });
-    const peso = stats.items.find((i) => i.itemId === "peso");
-    expect(peso?.values.map((v) => v.value)).toEqual([90, 88, 86, 84, 82]);
     expect(stats.items.map((i) => i.itemId)).not.toContain("dent");
   });
 });

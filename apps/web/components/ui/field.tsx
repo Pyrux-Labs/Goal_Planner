@@ -7,6 +7,9 @@ interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
   error?: string | undefined;
 }
 
+export const CONTROL =
+  "h-11 w-full rounded-control border border-line bg-raised px-3 text-base text-text transition-colors hover:border-ghost focus:border-accent focus:outline-none aria-invalid:border-danger";
+
 /** Labelled input with hint and error wired through aria-describedby. */
 export function Field({ name, label, hint, error, id, className, ...input }: FieldProps) {
   const inputId = id ?? `field-${name}`;
@@ -16,7 +19,7 @@ export function Field({ name, label, hint, error, id, className, ...input }: Fie
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={inputId} className="text-sm font-medium text-text">
+      <label htmlFor={inputId} className="text-sm font-semibold text-text">
         {label}
       </label>
       <input
@@ -24,7 +27,7 @@ export function Field({ name, label, hint, error, id, className, ...input }: Fie
         name={name}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
-        className={`h-11 rounded-xl border border-line bg-raised px-3 text-base text-text placeholder:text-faint aria-invalid:border-accent ${className ?? ""}`}
+        className={`${CONTROL} ${className ?? ""}`}
         {...input}
       />
       {hint ? (
@@ -33,7 +36,7 @@ export function Field({ name, label, hint, error, id, className, ...input }: Fie
         </p>
       ) : null}
       {error ? (
-        <p id={errorId} className="text-sm text-accent-text">
+        <p id={errorId} className="text-sm text-danger">
           {error}
         </p>
       ) : null}

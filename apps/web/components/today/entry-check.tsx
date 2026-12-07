@@ -1,5 +1,7 @@
 "use client";
 
+import { Check } from "lucide-react";
+import { motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useOptimistic, useState, useTransition } from "react";
 import { Toast } from "@/components/ui/toast";
@@ -60,17 +62,17 @@ export function EntryCheck({ itemId, occurrence, title, done }: EntryCheckProps)
         aria-checked={checked}
         aria-label={checked ? t("markUndone", { title }) : t("markDone", { title })}
         onClick={toggle}
-        className="-m-2.5 flex size-11 shrink-0 items-center justify-center rounded-xl"
+        className="group/check -m-2 flex size-11 shrink-0 items-center justify-center rounded-control"
       >
         <span
-          className={`flex size-[22px] items-center justify-center rounded-[7px] transition-colors ${
-            checked ? "bg-accent text-on-accent" : "border-[1.5px] border-ghost"
+          className={`flex size-6 items-center justify-center rounded-lg transition-[background-color,border-color] duration-200 ${
+            checked ? "bg-ember text-on-accent" : "border-2 border-ghost group-hover/check:border-accent"
           }`}
         >
           {checked ? (
-            <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
-              <path d="M2.5 6.2l2.3 2.3L9.5 3.8" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+            <motion.span initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", bounce: 0.5, duration: 0.35 }}>
+              <Check className="size-4" strokeWidth={3} />
+            </motion.span>
           ) : null}
         </span>
       </button>

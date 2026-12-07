@@ -101,14 +101,14 @@ isOneToOne: true
                   ]
                 },"entries": {
                   Row: {
-                    "created_at": string,"id": string,"item_id": string,"note": string | null,"occurrence_date": string,"status": string,"updated_at": string,"user_id": string,"value": number | null
+                    "created_at": string,"id": string,"item_id": string,"note": string | null,"occurrence_date": string,"status": string,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"item_id": string,"note"?: string | null,"occurrence_date": string,"status": string,"updated_at"?: string,"user_id"?: string,"value"?: number | null
+                    "created_at"?: string,"id"?: string,"item_id": string,"note"?: string | null,"occurrence_date": string,"status": string,"updated_at"?: string,"user_id"?: string
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"item_id"?: string,"note"?: string | null,"occurrence_date"?: string,"status"?: string,"updated_at"?: string,"user_id"?: string,"value"?: number | null
+                    "created_at"?: string,"id"?: string,"item_id"?: string,"note"?: string | null,"occurrence_date"?: string,"status"?: string,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -153,23 +153,17 @@ isOneToOne: false
                   ]
                 },"goals": {
                   Row: {
-                    "category": string | null,"color": string | null,"created_at": string,"deleted_at": string | null,"description": string | null,"direction": string | null,"end_date": string,"id": string,"metric_item_id": string | null,"start_date": string,"target_value": number | null,"title": string,"updated_at": string,"user_id": string
+                    "category": string | null,"color": string | null,"created_at": string,"deleted_at": string | null,"description": string | null,"end_date": string,"icon": string,"id": string,"start_date": string,"title": string,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "category"?: string | null,"color"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"description"?: string | null,"direction"?: string | null,"end_date": string,"id"?: string,"metric_item_id"?: string | null,"start_date": string,"target_value"?: number | null,"title": string,"updated_at"?: string,"user_id"?: string
+                    "category"?: string | null,"color"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"description"?: string | null,"end_date": string,"icon"?: string,"id"?: string,"start_date": string,"title": string,"updated_at"?: string,"user_id"?: string
                   }
                   Update: {
-                    "category"?: string | null,"color"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"description"?: string | null,"direction"?: string | null,"end_date"?: string,"id"?: string,"metric_item_id"?: string | null,"start_date"?: string,"target_value"?: number | null,"title"?: string,"updated_at"?: string,"user_id"?: string
+                    "category"?: string | null,"color"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"description"?: string | null,"end_date"?: string,"icon"?: string,"id"?: string,"start_date"?: string,"title"?: string,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
-      foreignKeyName: "goals_metric_item_id_fkey"
-      columns: ["metric_item_id"]
-isOneToOne: false
-      referencedRelation: "items"
-      referencedColumns: ["id"]
-    },{
       foreignKeyName: "goals_user_id_fkey"
       columns: ["user_id"]
 isOneToOne: false
@@ -277,14 +271,14 @@ isOneToOne: false
                   ]
                 },"items": {
                   Row: {
-                    "all_day": boolean,"color": string | null,"created_at": string,"daily_target": number | null,"deleted_at": string | null,"dtstart": string,"duration_minutes": number,"goal_id": string | null,"id": string,"kind": string,"location": string | null,"measure": string,"notes": string | null,"rrule": string | null,"series_end": string | null,"span": unknown,"split_from": string | null,"target_op": string,"title": string,"tzid": string,"unit": string | null,"updated_at": string,"user_id": string,"visibility": string
+                    "all_day": boolean,"color": string | null,"created_at": string,"deleted_at": string | null,"dtstart": string,"duration_minutes": number,"goal_id": string | null,"id": string,"kind": string,"location": string | null,"notes": string | null,"rrule": string | null,"series_end": string | null,"span": unknown,"split_from": string | null,"title": string,"tzid": string,"updated_at": string,"user_id": string,"visibility": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "all_day"?: boolean,"color"?: string | null,"created_at"?: string,"daily_target"?: number | null,"deleted_at"?: string | null,"dtstart": string,"duration_minutes"?: number,"goal_id"?: string | null,"id"?: string,"kind": string,"location"?: string | null,"measure"?: string,"notes"?: string | null,"rrule"?: string | null,"series_end"?: string | null,"span"?: never,"split_from"?: string | null,"target_op"?: string,"title": string,"tzid": string,"unit"?: string | null,"updated_at"?: string,"user_id"?: string,"visibility"?: string
+                    "all_day"?: boolean,"color"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"dtstart": string,"duration_minutes"?: number,"goal_id"?: string | null,"id"?: string,"kind": string,"location"?: string | null,"notes"?: string | null,"rrule"?: string | null,"series_end"?: string | null,"span"?: never,"split_from"?: string | null,"title": string,"tzid": string,"updated_at"?: string,"user_id"?: string,"visibility"?: string
                   }
                   Update: {
-                    "all_day"?: boolean,"color"?: string | null,"created_at"?: string,"daily_target"?: number | null,"deleted_at"?: string | null,"dtstart"?: string,"duration_minutes"?: number,"goal_id"?: string | null,"id"?: string,"kind"?: string,"location"?: string | null,"measure"?: string,"notes"?: string | null,"rrule"?: string | null,"series_end"?: string | null,"span"?: never,"split_from"?: string | null,"target_op"?: string,"title"?: string,"tzid"?: string,"unit"?: string | null,"updated_at"?: string,"user_id"?: string,"visibility"?: string
+                    "all_day"?: boolean,"color"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"dtstart"?: string,"duration_minutes"?: number,"goal_id"?: string | null,"id"?: string,"kind"?: string,"location"?: string | null,"notes"?: string | null,"rrule"?: string | null,"series_end"?: string | null,"span"?: never,"split_from"?: string | null,"title"?: string,"tzid"?: string,"updated_at"?: string,"user_id"?: string,"visibility"?: string
                   }
                   Relationships: [
                     {
@@ -349,14 +343,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "avatar_path": string | null,"created_at": string,"default_visibility": string,"display_name": string | null,"id": string,"locale": string,"quiet_end": string,"quiet_start": string,"timezone": string,"updated_at": string,"username": string | null,"week_start": number
+                    "avatar_path": string | null,"created_at": string,"default_visibility": string,"display_name": string | null,"id": string,"locale": string,"onboarded_at": string | null,"quiet_end": string,"quiet_start": string,"timezone": string,"updated_at": string,"username": string | null,"week_start": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar_path"?: string | null,"created_at"?: string,"default_visibility"?: string,"display_name"?: string | null,"id": string,"locale"?: string,"quiet_end"?: string,"quiet_start"?: string,"timezone"?: string,"updated_at"?: string,"username"?: string | null,"week_start"?: number
+                    "avatar_path"?: string | null,"created_at"?: string,"default_visibility"?: string,"display_name"?: string | null,"id": string,"locale"?: string,"onboarded_at"?: string | null,"quiet_end"?: string,"quiet_start"?: string,"timezone"?: string,"updated_at"?: string,"username"?: string | null,"week_start"?: number
                   }
                   Update: {
-                    "avatar_path"?: string | null,"created_at"?: string,"default_visibility"?: string,"display_name"?: string | null,"id"?: string,"locale"?: string,"quiet_end"?: string,"quiet_start"?: string,"timezone"?: string,"updated_at"?: string,"username"?: string | null,"week_start"?: number
+                    "avatar_path"?: string | null,"created_at"?: string,"default_visibility"?: string,"display_name"?: string | null,"id"?: string,"locale"?: string,"onboarded_at"?: string | null,"quiet_end"?: string,"quiet_start"?: string,"timezone"?: string,"updated_at"?: string,"username"?: string | null,"week_start"?: number
                   }
                   Relationships: [
                     
@@ -598,7 +592,7 @@ isOneToOne: false
                            },
 "friend_feed":
 { Args: { "p_before"?: string,"p_limit"?: number }; Returns: {
-              "at": string,"avatar_path": string,"display_name": string,"item_id": string,"item_kind": string,"item_title": string,"kudoed": boolean,"kudos": number,"occurrence_date": string,"unit": string,"user_id": string,"username": string,"value": number
+              "at": string,"avatar_path": string,"display_name": string,"item_id": string,"item_kind": string,"item_title": string,"kudoed": boolean,"kudos": number,"occurrence_date": string,"user_id": string,"username": string
             }[]
                            },
 "has_entitlement":
@@ -617,7 +611,6 @@ isOneToOne: false
               "all_day": boolean,
 "color": string | null,
 "created_at": string,
-"daily_target": number | null,
 "deleted_at": string | null,
 "dtstart": string,
 "duration_minutes": number,
@@ -625,16 +618,13 @@ isOneToOne: false
 "id": string,
 "kind": string,
 "location": string | null,
-"measure": string,
 "notes": string | null,
 "rrule": string | null,
 "series_end": string | null,
 "span": unknown,
 "split_from": string | null,
-"target_op": string,
 "title": string,
 "tzid": string,
-"unit": string | null,
 "updated_at": string,
 "user_id": string,
 "visibility": string
@@ -654,9 +644,6 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: {
               "avatar_path": string,"display_name": string,"friendship_id": string,"relation": string,"since": string,"user_id": string,"username": string
             }[]
-                           },
-"log_value":
-{ Args: { "p_item_id": string,"p_note"?: string,"p_occurrence": string,"p_value": number }; Returns: Json
                            },
 "profile_card":
 { Args: { "p_username": string }; Returns: Json
@@ -687,7 +674,7 @@ isOneToOne: false
 { Args: { "p_username": string }; Returns: string
                            },
 "set_entry":
-{ Args: { "p_item_id": string,"p_note"?: string,"p_occurrence": string,"p_status": string,"p_value"?: number }; Returns: Json
+{ Args: { "p_item_id": string,"p_note"?: string,"p_occurrence": string,"p_status": string }; Returns: Json
                            },
 "share_item":
 { Args: { "p_item_id": string,"p_user_id": string }; Returns: undefined

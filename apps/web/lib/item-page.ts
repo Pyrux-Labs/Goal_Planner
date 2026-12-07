@@ -9,7 +9,7 @@ export async function itemFormContext() {
   const format = await getFormatter();
   const { data: goals } = await supabase
     .from("goals")
-    .select("id, title")
+    .select("id, title, color, icon")
     .is("deleted_at", null)
     .order("created_at", { ascending: false })
     .limit(200);
