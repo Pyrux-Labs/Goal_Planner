@@ -32,10 +32,11 @@ export function today(profile: Profile): Temporal.PlainDate {
   return todayIn(profile.timeZone);
 }
 
-/** One day for the signed-in user: same queries and the same pure builder as the web. */
-export async function loadDay(profile: Profile, day: Temporal.PlainDate): Promise<AgendaDay> {
-  const wideFrom = day.subtract({ days: 1 }).toString();
-  const wideTo = day.add({ days: 1 }).toString();
+/** Days from `from` to `to` for the signed-in user: same queries and the same pure builder as the web. */
+export async function loadRange(profile: Profile, from: Temporal.PlainDate, to: Temporal.PlainDate): Promise<AgendaDay[]> {
+  // One day of margin on each side: an item's local day can fall on the next or previous UTC day.
+  const wideFrom = from.subtract({ days: 1 }).toString();
+  const wideTo = to.add({ days: 1 }).toString();
 
   const [items, goals] = await Promise.all([
     readAll((a, b) => supabase.rpc("items_in_range", { p_from: wideFrom, p_to: wideTo }).range(a, b)),
@@ -71,15 +72,20 @@ export async function loadDay(profile: Profile, day: Temporal.PlainDate): Promis
     ),
   ]);
 
-  const [result] = buildAgenda({
+  return buildAgenda({
     items,
     exceptions: exceptions.flat(),
     entries: entries.flat(),
     goals,
-    from: day,
-    to: day,
+    from,
+    to,
     timeZone: profile.timeZone,
   });
+}
+
+/** One day for the signed-in user. */
+export async function loadDay(profile: Profile, day: Temporal.PlainDate): Promise<AgendaDay> {
+  const [result] = await loadRange(profile, day, day);
   if (!result) throw new Error("empty agenda");
   return result;
 }

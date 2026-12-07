@@ -1,4 +1,4 @@
-import { Temporal, periodStats, startOfWeek, todayIn, type AgendaItem, type PeriodStats } from "@gp/core";
+import { Temporal, periodStats, startOfWeek, todayIn, toOccurrences, type AgendaItem, type PeriodStats } from "@gp/core";
 import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
@@ -8,7 +8,7 @@ import { YearHeatmap } from "@/components/stats/year-heatmap";
 import { getAgenda } from "@/lib/agenda";
 import { goalBar } from "@/lib/goal-colors";
 import { getViewer } from "@/lib/profile";
-import { toOccurrences } from "@/lib/stat-occurrences";
+
 import { createClient } from "@/lib/supabase/server";
 
 export async function generateMetadata(): Promise<Metadata> {

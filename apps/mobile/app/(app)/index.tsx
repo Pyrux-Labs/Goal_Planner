@@ -9,6 +9,7 @@ import { fetchDay, type DayResult } from "@/lib/day-cache";
 import { applyOps } from "@/lib/day-ops";
 import { save } from "@/lib/entries";
 import { locale } from "@/lib/i18n";
+import { dayTitle } from "@/lib/months";
 import { useProfile } from "@/lib/profile-context";
 import type { QueueOp } from "@/lib/queue-core";
 import { quickAdd } from "@/lib/quick-add";
@@ -35,22 +36,22 @@ export default function TodayScreen() {
   return (
     <SafeAreaView className="flex-1 bg-bg">
       <View className="flex-row items-center justify-between px-4 pt-2">
-        <Text className="text-sm font-semibold text-gold">Goal Planner</Text>
+        <Text className="font-sans text-sm font-semibold text-gold">Goal Planner</Text>
         {isToday ? null : (
           <Pressable accessibilityRole="button" onPress={() => { open(todayOf(profile)); }} hitSlop={12} className="min-h-11 justify-center">
-            <Text className="text-sm text-accent-text">{t("backToday")}</Text>
+            <Text className="font-sans text-sm text-accent-text">{t("backToday")}</Text>
           </Pressable>
         )}
       </View>
       <View className="flex-row items-center justify-between px-2">
         <Pressable accessibilityRole="button" accessibilityLabel="‹" onPress={() => { open(request.date.subtract({ days: 1 })); }} className="size-11 items-center justify-center">
-          <Text className="text-2xl text-muted">‹</Text>
+          <Text className="font-sans text-2xl text-muted">‹</Text>
         </Pressable>
-        <Text accessibilityRole="header" className="flex-1 text-center text-xl font-semibold text-text">
+        <Text accessibilityRole="header" className="font-sans flex-1 text-center text-xl font-semibold text-text">
           {dayTitle(request.date)}
         </Text>
         <Pressable accessibilityRole="button" accessibilityLabel="›" onPress={() => { open(request.date.add({ days: 1 })); }} className="size-11 items-center justify-center">
-          <Text className="text-2xl text-muted">›</Text>
+          <Text className="font-sans text-2xl text-muted">›</Text>
         </Pressable>
       </View>
       <Suspense fallback={<Loading />}>
@@ -58,12 +59,6 @@ export default function TodayScreen() {
       </Suspense>
     </SafeAreaView>
   );
-}
-
-/** "Viernes, 4 de diciembre": only the first letter goes up (CSS capitalize would do every word). */
-function dayTitle(date: Temporal.PlainDate): string {
-  const text = date.toLocaleString(locale === "en" ? "en-US" : "es-AR", { weekday: "long", day: "numeric", month: "long" });
-  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 interface DayProps {
@@ -118,16 +113,16 @@ function Day({ request, refreshing, onRefresh }: DayProps) {
       keyboardShouldPersistTaps="handled"
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
     >
-      {shown.total > 0 ? <Text className="text-center text-sm text-muted">{t("progress", { done: shown.done, total: shown.total })}</Text> : null}
+      {shown.total > 0 ? <Text className="font-sans text-center text-sm text-muted">{t("progress", { done: shown.done, total: shown.total })}</Text> : null}
       {offline || notice ? (
-        <Text accessibilityLiveRegion="polite" className="rounded-xl bg-raised p-3 text-sm text-muted">
+        <Text accessibilityLiveRegion="polite" className="font-sans rounded-xl bg-raised p-3 text-sm text-muted">
           {notice ?? t("errorBody")}
         </Text>
       ) : null}
       {empty ? (
         <View className="gap-2 rounded-2xl bg-surface p-5">
-          <Text className="text-lg font-semibold text-text">{t("emptyTitle")}</Text>
-          <Text className="text-muted">{t("emptyBody")}</Text>
+          <Text className="font-sans text-lg font-semibold text-text">{t("emptyTitle")}</Text>
+          <Text className="font-sans text-muted">{t("emptyBody")}</Text>
         </View>
       ) : null}
       {shown.habits.length > 0 ? (
@@ -152,7 +147,7 @@ function Day({ request, refreshing, onRefresh }: DayProps) {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <View className="gap-2">
-      <Text accessibilityRole="header" className="text-xs font-semibold uppercase tracking-wider text-faint">
+      <Text accessibilityRole="header" className="font-sans text-xs font-semibold uppercase tracking-wider text-faint">
         {title}
       </Text>
       {children}
@@ -174,14 +169,14 @@ function Row({ item, onChange }: { item: AgendaItem; onChange: (op: QueueOp) => 
           hitSlop={8}
           className={`size-7 items-center justify-center rounded-lg border ${item.done ? "border-accent bg-accent" : "border-ghost"}`}
         >
-          {item.done ? <Text className="font-bold text-on-accent">✓</Text> : null}
+          {item.done ? <Text className="font-sans font-bold text-on-accent">✓</Text> : null}
         </Pressable>
       )}
       <View className="flex-1">
-        <Text className={`text-base ${item.done ? "text-muted line-through" : "text-text"}`}>{item.title}</Text>
-        {time ? <Text className="text-sm text-faint">{time}</Text> : null}
+        <Text className={`font-sans text-base ${item.done ? "text-muted line-through" : "text-text"}`}>{item.title}</Text>
+        {time ? <Text className="font-sans text-sm text-faint">{time}</Text> : null}
         {item.dailyTarget !== null ? (
-          <Text className="text-sm text-faint">{t("target", { op: t(item.targetOp), value: `${String(item.dailyTarget)}${item.unit ? ` ${item.unit}` : ""}` })}</Text>
+          <Text className="font-sans text-sm text-faint">{t("target", { op: t(item.targetOp), value: `${String(item.dailyTarget)}${item.unit ? ` ${item.unit}` : ""}` })}</Text>
         ) : null}
       </View>
       {item.kind !== "event" && item.measure === "value" ? <ValueEntry item={item} onChange={onChange} /> : null}
@@ -209,9 +204,9 @@ function ValueEntry({ item, onChange }: { item: AgendaItem; onChange: (op: Queue
         onSubmitEditing={commit}
         keyboardType="decimal-pad"
         returnKeyType="done"
-        className={`min-h-11 w-20 rounded-xl border bg-raised px-2 text-right text-base text-text ${item.done ? "border-accent" : "border-line"}`}
+        className={`font-sans min-h-11 w-20 rounded-xl border bg-raised px-2 text-right text-base text-text ${item.done ? "border-accent" : "border-line"}`}
       />
-      {item.unit ? <Text className="text-sm text-muted">{item.unit}</Text> : null}
+      {item.unit ? <Text className="font-sans text-sm text-muted">{item.unit}</Text> : null}
     </View>
   );
 }
@@ -236,7 +231,7 @@ function QuickAdd({ onAdd }: { onAdd: (text: string) => Promise<boolean> }) {
         onChangeText={setText}
         onSubmitEditing={() => { submit(); }}
         returnKeyType="done"
-        className="min-h-12 rounded-xl border border-line bg-surface px-3.5 text-base text-text"
+        className="font-sans min-h-12 rounded-xl border border-line bg-surface px-3.5 text-base text-text"
       />
       {text.trim() ? (
         <Button busy={busy} onPress={() => { submit(); }}>
@@ -255,8 +250,8 @@ function DayError({ retry }: { retry: () => Promise<void> }) {
   const t = useTranslations("today");
   return (
     <SafeAreaView className="flex-1 justify-center gap-3 bg-bg px-4">
-      <Text className="text-xl font-semibold text-text">{t("errorTitle")}</Text>
-      <Text className="text-muted">{t("errorBody")}</Text>
+      <Text className="font-sans text-xl font-semibold text-text">{t("errorTitle")}</Text>
+      <Text className="font-sans text-muted">{t("errorBody")}</Text>
       <Button onPress={() => void retry()}>{t("retry")}</Button>
     </SafeAreaView>
   );

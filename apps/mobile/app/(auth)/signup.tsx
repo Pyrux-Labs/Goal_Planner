@@ -73,10 +73,10 @@ export default function Signup() {
         <Button busy={busy} onPress={() => void submit()}>
           {t("signupSubmit")}
         </Button>
-        <Text className="text-sm text-muted">
+        <Text className="font-sans text-sm text-muted">
           {t.rich("haveAccount", {
             link: (chunks) => (
-              <Text accessibilityRole="link" className="text-accent-text underline" onPress={() => {
+              <Text accessibilityRole="link" className="font-sans text-accent-text underline" onPress={() => {
                   router.replace("/login");
                 }}>
                 {chunks}
