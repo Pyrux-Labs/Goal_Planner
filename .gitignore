@@ -41,3 +41,6 @@ apps/mobile/ios/
 *.apk
 *.aab
 *.ipa
+
+# one-off prod SQL holding secrets (never commit)
+*.local.sql

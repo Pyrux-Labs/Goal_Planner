@@ -3,11 +3,15 @@
 _Last updated: 2026-12-05 (Gino's decisions recorded; new prod DB created and migrated by the bot; the rest NOT started: the session was stopped by the usage guard at 93%, and Gino relaunches it by hand)._
 
 ## ⏸ HANDOFF
-- Nothing in progress. Next session: run the whole plan in "Decisions 2026-12-05" (R022: stop only at the usage cap or for a decision/credential only Gino has; questions go to "## ❓ Gino").
-- Suggested order: (1) PR #51 docs + merge when green, (2) F11 cutover: DB already created and migrated (see Decisions 1); still to do: prod-ready config push, Google provider, Vercel env, cron/vault, smoke, LAUNCH_MODE=live, (3) mobile screens/theme/fonts, (4) Android Google sign-in, (5) Expo push, (6) EAS Android builds, (7) Play listing assets.
+- 2026-12-07: PR #51 and #52 merged. **F11 cutover done:** www.goalplanner.com.ar is live (LAUNCH_MODE=live, tag `v2.0`), signed-out smoke green, /login shows Google.
+- Next: (3) mobile screens/theme/fonts, (4) Android Google sign-in, (5) Expo push, (6) EAS Android builds, (7) Play listing assets.
 
 ## ❓ Gino
 - Play Console account (US$25 one-time): Gino creates and pays it.
+- **Reminders cron in prod** (the agent was not allowed to write to the prod DB): run, from the repo root,
+  `~/Proyectos/gino-os/bin/bw-login run supabase-goal-planner-db bash -c 'SUPABASE_DB_PASSWORD="$PW" pnpm exec supabase db query --remote --yes -f supabase/prod-cron.local.sql'` and then delete `supabase/prod-cron.local.sql` (gitignored; it holds the CRON_SECRET that is already in Vercel). Until then reminders and "X is done" pushes don't fire.
+- First real sign-up in prod by hand (email code and Google).
+- Vercel: `NEXT_PUBLIC_SUPABASE_URL` still targets Preview/Development too (harmless: Preview has no key). Unused legacy vars `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_APP_URL` can be deleted from the dashboard.
 
 ## Decisions 2026-12-05 (Gino, via gino-os bot)
 1. **DB:** fresh DB. **Done by the bot on 2026-12-05 (Gino confirmed):**
