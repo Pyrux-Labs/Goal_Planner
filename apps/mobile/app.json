@@ -60,6 +60,13 @@
             ]
           }
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#ff7b3d",
+          "defaultChannel": "reminders"
+        }
       ]
     ],
     "experiments": {

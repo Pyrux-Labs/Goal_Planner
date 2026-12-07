@@ -328,7 +328,14 @@
     "at": "A las {time}",
     "allDay": "Hoy",
     "test": "Así te van a llegar los recordatorios.",
-    "testTitle": "Goal Planner"
+    "testTitle": "Goal Planner",
+    "device": "Recordatorios en este teléfono",
+    "deviceBody": "Te avisamos de tus tareas, hábitos y eventos con los recordatorios que tengan.",
+    "enable": "Activar",
+    "enabled": "Activados en este teléfono.",
+    "denied": "El permiso de notificaciones está bloqueado. Activalo desde los ajustes del teléfono.",
+    "unsupported": "Las notificaciones solo funcionan en un teléfono, no en el emulador ni en la web.",
+    "disable": "Desactivar"
   },
   "notifications": {
     "title": "Recordatorios",
