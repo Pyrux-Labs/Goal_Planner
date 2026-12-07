@@ -13,12 +13,11 @@
     "apps/mobile": {
       "metro": false,
       "entry": [
-        "metro.config.js"
+        "metro.config.js",
+        "lib/*.web.ts"
       ],
       "ignoreDependencies": [
-        "react-native-css-interop",
-        "@expo-google-fonts/manrope",
-        "@expo-google-fonts/jetbrains-mono"
+        "react-native-css-interop"
       ]
     }
   },

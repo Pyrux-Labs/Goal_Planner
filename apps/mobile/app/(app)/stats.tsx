@@ -51,10 +51,10 @@ export default function StatsScreen() {
   );
 }
 
-function Tile({ label, value }: { label: string; value: string }) {
+function Tile({ label, value, mono = true }: { label: string; value: string; mono?: boolean }) {
   return (
     <View className="flex-1 gap-1 rounded-2xl bg-surface p-4">
-      <Text className="font-mono text-2xl font-medium text-text">{value}</Text>
+      <Text className={`${mono ? "font-mono" : "font-sans"} text-2xl font-medium text-text`}>{value}</Text>
       <Text className="font-sans text-xs text-muted">{label}</Text>
     </View>
   );
@@ -77,7 +77,7 @@ function Stats({ request, refreshing, onRefresh }: { request: Request; refreshin
             <Tile label={t("completion")} value={pct(stats.completion)} />
             <Tile label={t("done")} value={`${String(stats.completed)}/${String(stats.due)}`} />
           </View>
-          <Tile label={t("bestDay")} value={stats.bestWeekday === null ? "—" : weekdayName(stats.bestWeekday, "long")} />
+          <Tile mono={false} label={t("bestDay")} value={stats.bestWeekday === null ? "—" : weekdayName(stats.bestWeekday, "long")} />
           <View className="gap-3">
             <SectionTitle>{t("byWeekday")}</SectionTitle>
             {stats.byWeekday.map((w) => (

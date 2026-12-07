@@ -1,5 +1,5 @@
 const CONTACT = "pyrux@pyrux.com.ar";
-const UPDATED = "2026-12-01";
+const UPDATED = "2026-12-07";
 
 export function PrivacyEs() {
   return (
@@ -16,7 +16,10 @@ export function PrivacyEs() {
         <li>Cuenta: email, contraseña (cifrada, nunca la vemos) o el identificador de Google/Apple si entrás con ellos.</li>
         <li>Perfil: usuario, nombre, foto, zona horaria, idioma y preferencias.</li>
         <li>Lo que cargás: goals, tareas, hábitos, eventos, registros y valores (por ejemplo, tu peso).</li>
-        <li>Datos técnicos: registros de errores (Sentry) y un historial de cambios para poder deshacer acciones.</li>
+        <li>
+          Datos técnicos: registros de errores (Sentry), un historial de cambios para poder deshacer acciones y, si activás los
+          recordatorios, el identificador de notificaciones de tu navegador o teléfono.
+        </li>
       </ul>
       <h2>Para qué los usamos</h2>
       <p>
@@ -29,8 +32,8 @@ export function PrivacyEs() {
       <h2>Con quién se comparten</h2>
       <p>
         Con los proveedores que alojan el servicio, que los procesan por cuenta nuestra: Supabase (base de datos y autenticación,
-        servidores en São Paulo, Brasil), Vercel (hosting), Sentry (errores) y Resend (mails de acceso). Lo que marques como
-        compartido lo ven solo las personas que elijas.
+        servidores en São Paulo, Brasil), Vercel (hosting), Sentry (errores), Resend (mails de acceso) y, en la app, Expo y Google
+        (entrega de notificaciones). Lo que marques como compartido lo ven solo las personas que elijas.
       </p>
       <h2>Cuánto tiempo</h2>
       <p>
@@ -66,7 +69,10 @@ export function PrivacyEn() {
         <li>Account: email, password (hashed, we never see it) or your Google/Apple identifier if you sign in with them.</li>
         <li>Profile: username, name, photo, time zone, language and preferences.</li>
         <li>What you add: goals, tasks, habits, events, entries and values (for example, your weight).</li>
-        <li>Technical data: error logs (Sentry) and a change history so actions can be undone.</li>
+        <li>
+          Technical data: error logs (Sentry), a change history so actions can be undone and, if you turn reminders on, the
+          notification identifier of your browser or phone.
+        </li>
       </ul>
       <h2>Why</h2>
       <p>
@@ -78,8 +84,8 @@ export function PrivacyEn() {
       <h2>Who else processes it</h2>
       <p>
         The providers that host the service, on our behalf: Supabase (database and authentication, servers in São Paulo, Brazil),
-        Vercel (hosting), Sentry (errors) and Resend (sign-in emails). What you mark as shared is visible only to the people you
-        choose.
+        Vercel (hosting), Sentry (errors), Resend (sign-in emails) and, in the app, Expo and Google (notification delivery). What
+        you mark as shared is visible only to the people you choose.
       </p>
       <h2>How long</h2>
       <p>
