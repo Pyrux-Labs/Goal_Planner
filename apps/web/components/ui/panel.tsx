@@ -29,3 +29,15 @@ export function PanelHeader({ title, action, id }: { title: ReactNode; action?: 
     </div>
   );
 }
+
+/** A titled panel section (settings, friends, sharing). */
+export function PanelSection({ id, title, children, className = "" }: { id: string; title: ReactNode; children: ReactNode; className?: string }) {
+  return (
+    <Panel aria-labelledby={id} className={`flex flex-col gap-4 ${className}`}>
+      <h2 id={id} className="text-base font-bold text-text">
+        {title}
+      </h2>
+      {children}
+    </Panel>
+  );
+}

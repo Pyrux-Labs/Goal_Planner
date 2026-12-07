@@ -1,31 +1,21 @@
 import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
-import type { ReactNode } from "react";
 import { Avatar } from "@/components/social/avatar";
 import { InviteLink } from "@/components/social/invite-link";
 import { KudosButton } from "@/components/social/kudos-button";
 import { getViewer } from "@/lib/profile";
 import { friendAction } from "@/lib/social-actions";
 import { createClient } from "@/lib/supabase/server";
+import { PageHeader, PageShell } from "@/components/ui/page";
+import { PanelSection } from "@/components/ui/panel";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("social");
   return { title: t("title") };
 }
 
-const small = "h-9 rounded-lg px-3 text-sm font-semibold";
-
-function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
-  return (
-    <section aria-labelledby={id} className="flex flex-col gap-3 rounded-2xl bg-surface p-5">
-      <h2 id={id} className="text-lg font-semibold">
-        {title}
-      </h2>
-      {children}
-    </section>
-  );
-}
+const small = "h-9 rounded-control px-3 text-sm font-semibold";
 
 const who = (p: { display_name: string | null; username: string | null }) => p.display_name ?? `@${p.username ?? "?"}`;
 
@@ -47,11 +37,12 @@ export default async function FriendsPage({ searchParams }: PageProps<"/friends"
   const sharedItems = (shared ?? []).flatMap((s) => (s.items ? [{ id: s.item_id, title: s.items.title, role: s.role }] : []));
 
   return (
-    <main id="main" className="mx-auto flex max-w-xl flex-col gap-5 px-4 py-6 pb-28">
-      <h1 className="text-3xl font-bold tracking-tight">{t("title")}</h1>
+<PageShell width="wide">
+      <PageHeader title={t("title")} subtitle={t("subtitle")} />
+      <div className="grid items-start gap-5 lg:grid-cols-2">
 
       {incoming.length > 0 ? (
-        <Section id="requests" title={t("requests")}>
+        <PanelSection id="requests" title={t("requests")}>
           <ul className="flex flex-col gap-3">
             {incoming.map((p) => (
               <li key={p.friendship_id} className="flex items-center gap-3">
@@ -64,17 +55,17 @@ export default async function FriendsPage({ searchParams }: PageProps<"/friends"
                   <button type="submit" name="intent" value="decline" className={`${small} border border-line hover:bg-raised`}>
                     {t("decline")}
                   </button>
-                  <button type="submit" name="intent" value="accept" className={`${small} bg-accent text-on-accent`}>
+                  <button type="submit" name="intent" value="accept" className={`${small} bg-ember text-on-accent shadow-panel transition-[filter] hover:brightness-110`}>
                     {t("accept")}
                   </button>
                 </form>
               </li>
             ))}
           </ul>
-        </Section>
+        </PanelSection>
       ) : null}
 
-      <Section id="activity" title={t("activity")}>
+      <PanelSection id="activity" title={t("activity")}>
         {(feed ?? []).length === 0 ? <p className="text-sm text-muted">{t("noActivity")}</p> : null}
         <ul className="flex flex-col divide-y divide-line">
           {(feed ?? []).map((f) => (
@@ -93,9 +84,9 @@ export default async function FriendsPage({ searchParams }: PageProps<"/friends"
             </li>
           ))}
         </ul>
-      </Section>
+      </PanelSection>
 
-      <Section id="add" title={t("add")}>
+      <PanelSection id="add" title={t("add")}>
         <form method="get" className="flex gap-2" role="search">
           <label htmlFor="friend-search" className="sr-only">
             {t("searchLabel")}
@@ -107,9 +98,9 @@ export default async function FriendsPage({ searchParams }: PageProps<"/friends"
             placeholder={t("searchPlaceholder")}
             autoComplete="off"
             autoCapitalize="none"
-            className="h-11 min-w-0 grow rounded-xl border border-line bg-raised px-3 text-sm"
+            className="h-11 min-w-0 grow rounded-control border border-line bg-raised px-3 text-sm"
           />
-          <button type="submit" className="h-11 rounded-xl bg-raised px-4 text-sm font-semibold hover:bg-overlay">
+          <button type="submit" className="h-11 rounded-control bg-raised px-4 text-sm font-semibold hover:bg-overlay">
             {t("search")}
           </button>
         </form>
@@ -127,7 +118,7 @@ export default async function FriendsPage({ searchParams }: PageProps<"/friends"
                   {r.relation === "none" ? (
                     <form action={friendAction}>
                       <input type="hidden" name="username" value={r.username} />
-                      <button type="submit" name="intent" value="add" className={`${small} bg-accent text-on-accent`}>
+                      <button type="submit" name="intent" value="add" className={`${small} bg-ember text-on-accent shadow-panel transition-[filter] hover:brightness-110`}>
                         {t("addFriend")}
                       </button>
                     </form>
@@ -140,9 +131,9 @@ export default async function FriendsPage({ searchParams }: PageProps<"/friends"
           )
         ) : null}
         <InviteLink />
-      </Section>
+      </PanelSection>
 
-      <Section id="friends" title={t("friends")}>
+      <PanelSection id="friends" title={t("friends")}>
         {friends.length === 0 ? <p className="text-sm text-muted">{t("noFriends")}</p> : null}
         <ul className="flex flex-col gap-3">
           {friends.map((p) => (
@@ -162,25 +153,25 @@ export default async function FriendsPage({ searchParams }: PageProps<"/friends"
             </li>
           ))}
         </ul>
-      </Section>
+      </PanelSection>
 
       {sharedItems.length > 0 ? (
-        <Section id="shared" title={t("shared")}>
+        <PanelSection id="shared" title={t("shared")}>
           <ul className="flex flex-col gap-2">
             {sharedItems.map((s) => (
               <li key={s.id}>
-                <Link href={`/items/${s.id}/people` as Route} className="flex min-h-11 items-center justify-between rounded-xl bg-raised px-3 hover:bg-overlay">
+                <Link href={`/items/${s.id}/people` as Route} className="flex min-h-11 items-center justify-between rounded-control bg-raised px-3 hover:bg-overlay">
                   <span className="truncate font-medium">{s.title}</span>
                   <span className="text-xs text-muted">{s.role === "owner" ? t("youOwn") : t("member")}</span>
                 </Link>
               </li>
             ))}
           </ul>
-        </Section>
+        </PanelSection>
       ) : null}
 
       {(blocked ?? []).length > 0 ? (
-        <details className="rounded-2xl bg-surface p-5">
+        <details className="rounded-panel bg-surface p-5">
           <summary className="cursor-pointer font-semibold">{t("blocked")}</summary>
           <ul className="flex flex-col gap-3 pt-3">
             {(blocked ?? []).map((b) => (
@@ -197,6 +188,7 @@ export default async function FriendsPage({ searchParams }: PageProps<"/friends"
           </ul>
         </details>
       ) : null}
-    </main>
+      </div>
+    </PageShell>
   );
 }

@@ -6,9 +6,9 @@ export function LogoMark({ className = "size-9" }: { className?: string }) {
     <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
       <defs>
         <linearGradient id="gp-ember" x1="0" y1="1" x2="1" y2="0">
-          <stop offset="0" stopColor="#d94e06" />
-          <stop offset="0.45" stopColor="#ff5500" />
-          <stop offset="1" stopColor="#ff8548" />
+          <stop offset="0" stopColor="var(--gp-ember-1)" />
+          <stop offset="0.45" stopColor="var(--gp-ember-2)" />
+          <stop offset="1" stopColor="var(--gp-ember-3)" />
         </linearGradient>
       </defs>
       <path d="M29.82 24.08A12 12 0 1 1 20.08 10.18" fill="none" stroke="url(#gp-ember)" strokeWidth="4" strokeLinecap="round" />

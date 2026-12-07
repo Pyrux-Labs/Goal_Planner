@@ -1,5 +1,27 @@
 # Handoff — Goal Planner v2
 
+## ⏸ F13 redesign in progress (branch `v2/redesign`, stopped at 90% usage, 2026-12-07)
+Plan: `~/.claude/plans/que-onda-aca-van-drifting-hoare-of-6e234b3a-8472-45b0-87a7-5d62bd701eba.md` (steps 0–12). Android paused until the web is right.
+
+**Done (compiles; typecheck + lint + tests green, not yet built/e2e'd):**
+- Migration `20261208120000_redesign.sql`: measurable habits gone (columns, `log_value`, metric goals), `goals.icon` (45 curated, CHECK), `profiles.onboarded_at`; seed rewritten (gino/ana/demo, all onboarded). Local DB reset + types regenerated.
+- `@gp/core`: `goal-icons.ts` (+ `suggestIcon`), completion-only goal progress. Mobile only patched to compile.
+- Design system: tokens in `globals.css` (Unbounded + Manrope, ember), `components/ui/{button,panel,page,dialog,tooltip,logo,goal-icon,star-field}`.
+- Shell: expandable sidebar with tooltips (cookie `gp_sidebar`), phone top bar + tab bar + FAB, ES/EN switcher (`lib/locale-actions.ts`), global quick-add with a single title input + chips (`components/today/quick-add.tsx`).
+- Screens: Today (3 zones), goals (cards, icon picker, form), items (2 columns, goal picker), calendar, stats (year galaxy `components/stats/year-galaxy.tsx`), friends/settings/connections/profile/people moved to PageShell + PanelSection.
+- Onboarding: `app/onboarding/[step]` (welcome → profile → goal → habits → done, `lib/onboarding*.ts`). **Untested in a browser.**
+- `app/not-found.tsx` (useful links), `app/global-error.tsx`.
+
+**Next, in order:**
+1. `pnpm build` + `LAUNCH_MODE=live pnpm dev` and go through it in the browser (1440 and 390 px, dark/light, es/en): onboarding, quick-add, sidebar, goals, stats.
+2. Step 7, auth: Google Identity Services button + `signInWithIdToken` (new env `NEXT_PUBLIC_GOOGLE_CLIENT_ID`; CSP `frame-src`/`connect-src`/`style-src` for accounts.google.com in `proxy.ts`), Apple disabled with "Próximamente", two-column auth pages (`app/(auth)/layout.tsx`, `components/auth/*` still have old classes). Reproduce the first-login 404 (new e2e `first-run.spec.ts`).
+3. Step 9: landing (`app/welcome/page.tsx`) + shared `components/site-footer.tsx` ("Hecho por Pyrux", Pyrux in text-accent, no underline) also in `coming-soon.tsx` and legal.
+4. Step 0 leftovers: `docs/DESIGN.md`, ESLint bans (`rounded-[…]`, `max-w-xl` in app pages, hex in className), `impeccable detect` in CI; restyle `components/auth/*`, `coming-soon`, `docs/connect`, `oauth/consent`, toast, profile-form selects; `pnpm knip` (`goalIconComponent`, `components/nav-links.tsx` are probably dead); es/en message parity test.
+5. Steps 10–12: screenshots es/en, e2e (items.spec measurable test must go; layout + first-run), pgTAP (`pnpm db:test`, 030/070 may reference value/log_value), PR → main → prod, `supabase db push`, wipe the DBs (local + prod, prod writes may need Gino), PLAN-v2 Estado.
+- Prod bug found: `/api/jobs/reminders` fails with `Invalid API key` (wrong `SUPABASE_SECRET_KEY` in Vercel prod).
+
+Resume: `git checkout v2/redesign && pnpm install && pnpm db:start && pnpm db:reset && LAUNCH_MODE=live pnpm dev`.
+
 _Last updated: 2026-12-07. The 2026-12-05 plan is done except what needs Gino (list below). The autonomous HANDOFF was removed: nothing left to do without these credentials._
 
 ## Done 2026-12-07 (autonomous session)

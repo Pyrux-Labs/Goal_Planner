@@ -64,7 +64,7 @@ export async function updateProfile(_prev: FormState, fd: FormData): Promise<For
     (await cookies()).set(LOCALE_COOKIE, parsed.data.locale, { path: "/", maxAge: ONE_YEAR, sameSite: "lax" });
   }
 
-  if (fd.get("from") === "onboarding") redirect("/");
+  if (fd.get("from") === "onboarding") redirect("/onboarding/goal");
   revalidatePath("/", "layout");
   return { ok: true };
 }

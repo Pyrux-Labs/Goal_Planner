@@ -63,7 +63,7 @@ export function AvatarUploader({ userId, avatarUrl, initials, supabaseUrl, supab
         </span>
       )}
       <div className="flex flex-col gap-1">
-        <label className="w-fit cursor-pointer rounded-xl border border-line px-3 py-2 text-sm font-semibold hover:bg-raised has-focus-visible:outline-2 has-focus-visible:outline-accent">
+        <label className="w-fit cursor-pointer rounded-control border border-line px-3 py-2 text-sm font-semibold hover:bg-raised has-focus-visible:outline-2 has-focus-visible:outline-accent">
           {t("avatarChange")}
           <input
             type="file"

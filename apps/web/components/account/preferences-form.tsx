@@ -14,7 +14,7 @@ interface PreferencesFormProps {
   defaultVisibility: string;
 }
 
-const control = "h-11 rounded-xl border border-line bg-raised px-3 text-base text-text";
+const control = "h-11 rounded-control border border-line bg-raised px-3 text-base text-text";
 
 export function PreferencesForm({ locale, quietStart, quietEnd, defaultVisibility }: PreferencesFormProps) {
   const t = useTranslations("settings");

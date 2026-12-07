@@ -16,7 +16,7 @@ export function Toast({ message, onClose }: { message: ReactNode; onClose: () =>
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 12, opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="pointer-events-auto rounded-xl bg-overlay px-4 py-3 text-sm font-medium text-text shadow-lg"
+            className="pointer-events-auto rounded-control bg-overlay px-4 py-3 text-sm font-medium text-text shadow-lg"
           >
             {message}
           </motion.button>

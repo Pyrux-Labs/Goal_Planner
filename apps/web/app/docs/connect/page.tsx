@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 function Block({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-3 rounded-2xl bg-surface p-5">
+    <section className="flex flex-col gap-3 rounded-panel bg-surface p-5">
       <h2 className="text-lg font-semibold">{title}</h2>
       {children}
     </section>
@@ -19,7 +19,7 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
 
 const Code = ({ children }: { children: string }) => (
   // Long lines scroll sideways: focusable so the keyboard can scroll them too.
-  <pre tabIndex={0} className="overflow-x-auto rounded-xl bg-raised p-3 font-mono text-xs leading-relaxed focus-visible:outline-2 focus-visible:outline-accent">
+  <pre tabIndex={0} className="overflow-x-auto rounded-control bg-raised p-3 tabular text-xs leading-relaxed focus-visible:outline-2 focus-visible:outline-accent">
     <code>{children}</code>
   </pre>
 );
@@ -33,7 +33,7 @@ export default async function ConnectGuide() {
       <div className="flex flex-col gap-2">
         <h1 className="text-3xl font-bold tracking-tight">Connect your AI</h1>
         <p className="text-sm text-muted">
-          Goal Planner speaks MCP at <code className="font-mono">{mcp}</code>. Clients that support OAuth ask you to sign in and choose
+          Goal Planner speaks MCP at <code className="tabular">{mcp}</code>. Clients that support OAuth ask you to sign in and choose
           read-only or read and write. Others use a personal token from{" "}
           <Link href={"/settings/connections" as Route} className="font-semibold text-accent-text">
             Settings → Connections

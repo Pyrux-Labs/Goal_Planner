@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { revokeCalendarFeed, rotateCalendarFeed } from "@/lib/push-actions";
 
-const button = "flex h-11 items-center justify-center rounded-xl px-4 text-sm font-semibold disabled:opacity-60";
+const button = "flex h-11 items-center justify-center rounded-control px-4 text-sm font-semibold disabled:opacity-60";
 
 /** The feed URL is shown once (only its hash is stored); making a new one revokes the old. */
 export function CalendarFeed({ active }: { active: boolean }) {
@@ -31,7 +31,7 @@ export function CalendarFeed({ active }: { active: boolean }) {
             onFocus={(e) => {
               e.currentTarget.select();
             }}
-            className="h-11 rounded-xl border border-line bg-raised px-3 font-mono text-xs"
+            className="h-11 rounded-control border border-line bg-raised px-3 tabular text-xs"
           />
           <p className="text-xs text-faint">{t("feedOnce")}</p>
           <div className="flex flex-col gap-2 sm:flex-row">
@@ -68,7 +68,7 @@ export function CalendarFeed({ active }: { active: boolean }) {
               }
             });
           }}
-          className={`${button} flex-1 bg-accent text-on-accent hover:brightness-110`}
+          className={`${button} flex-1 bg-ember text-on-accent shadow-panel transition-[filter] hover:brightness-110`}
         >
           {hasFeed ? t("feedRotate") : t("feedCreate")}
         </button>

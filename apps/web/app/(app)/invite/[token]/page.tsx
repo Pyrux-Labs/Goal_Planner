@@ -48,7 +48,7 @@ export default async function InvitePage({ params, searchParams }: PageProps<"/i
           <p className="text-sm text-muted">{p.data.kind === "friend" ? t("inviteFriendBody") : t("inviteItemBody")}</p>
           <form action={acceptInvite}>
             <input type="hidden" name="token" value={token} />
-            <button type="submit" className="h-11 w-full rounded-xl bg-accent text-sm font-semibold text-on-accent">
+            <button type="submit" className="h-11 w-full rounded-control bg-ember text-sm font-semibold text-on-accent shadow-panel transition-[filter] hover:brightness-110">
               {t("join")}
             </button>
           </form>

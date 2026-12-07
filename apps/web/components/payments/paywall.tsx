@@ -20,7 +20,7 @@ export async function Paywall({ checkout }: { checkout: "done" | "failed" | null
   const price = priceSchema(data?.value);
   const mp = serverEnv.mercadopago?.accessToken ? true : false;
   const polar = serverEnv.polar?.accessToken && serverEnv.polar.productId ? true : false;
-  const button = "flex h-11 items-center justify-center rounded-xl px-4 text-sm font-semibold";
+  const button = "flex h-11 items-center justify-center rounded-control px-4 text-sm font-semibold";
 
   return (
     <div className="flex flex-col gap-3">
@@ -32,19 +32,19 @@ export async function Paywall({ checkout }: { checkout: "done" | "failed" | null
         </p>
       ) : null}
       {checkout === "done" ? (
-        <p role="status" className="rounded-xl bg-raised p-3 text-sm">
+        <p role="status" className="rounded-control bg-raised p-3 text-sm">
           {t("processing")}
         </p>
       ) : null}
       {checkout === "failed" ? (
-        <p role="alert" className="rounded-xl bg-raised p-3 text-sm text-accent-text">
+        <p role="alert" className="rounded-control bg-raised p-3 text-sm text-accent-text">
           {t("failed")}
         </p>
       ) : null}
       {mp || polar ? (
         <form action={startCheckout} className="flex flex-col gap-2 sm:flex-row">
           {mp && price ? (
-            <button type="submit" name="provider" value="mercadopago" className={`${button} grow bg-accent text-on-accent`}>
+            <button type="submit" name="provider" value="mercadopago" className={`${button} grow bg-ember text-on-accent shadow-panel transition-[filter] hover:brightness-110`}>
               {t("payMercadoPago", { price: format.number(price.ars, { style: "currency", currency: "ARS", maximumFractionDigits: 0 }) })}
             </button>
           ) : null}

@@ -7,6 +7,8 @@ import { Avatar } from "@/components/social/avatar";
 import { getViewer } from "@/lib/profile";
 import { friendAction } from "@/lib/social-actions";
 import { createClient } from "@/lib/supabase/server";
+import { ChevronLeft } from "lucide-react";
+import { PageShell } from "@/components/ui/page";
 
 const card = z.object({
   id: z.string(),
@@ -23,7 +25,7 @@ export async function generateMetadata({ params }: PageProps<"/u/[username]">): 
   return { title: `@${(await params).username}` };
 }
 
-const button = "h-11 rounded-xl px-4 text-sm font-semibold";
+const button = "h-11 rounded-control px-4 text-sm font-semibold";
 
 export default async function ProfilePage({ params }: PageProps<"/u/[username]">) {
   await getViewer();
@@ -38,14 +40,15 @@ export default async function ProfilePage({ params }: PageProps<"/u/[username]">
   const name = p.display_name ?? `@${p.username}`;
 
   return (
-    <main id="main" className="mx-auto flex max-w-xl flex-col gap-5 px-4 py-6 pb-28">
-      <Link href={"/friends" as Route} className="text-sm text-muted hover:text-text">
+    <PageShell width="medium">
+      <Link href={"/friends" as Route} className="-mb-3 flex w-fit items-center gap-1 text-sm font-semibold text-muted hover:text-text">
+        <ChevronLeft className="size-4" strokeWidth={2} />
         {t("back")}
       </Link>
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-5">
         <Avatar path={p.avatar_path} name={p.username} size="lg" />
         <div className="min-w-0">
-          <h1 className="truncate text-2xl font-bold tracking-tight">{name}</h1>
+          <h1 className="truncate font-display text-title font-semibold tracking-tight">{name}</h1>
           <p className="text-sm text-muted">
             @{p.username} · {t("friendsCount", { count: p.friends })}
           </p>
@@ -58,12 +61,12 @@ export default async function ProfilePage({ params }: PageProps<"/u/[username]">
           <input type="hidden" name="username" value={p.username} />
           {p.friendship_id ? <input type="hidden" name="friendship_id" value={p.friendship_id} /> : null}
           {p.relation === "none" ? (
-            <button type="submit" name="intent" value="add" className={`${button} bg-accent text-on-accent`}>
+            <button type="submit" name="intent" value="add" className={`${button} bg-ember text-on-accent shadow-panel transition-[filter] hover:brightness-110`}>
               {t("addFriend")}
             </button>
           ) : null}
           {p.relation === "incoming" ? (
-            <button type="submit" name="intent" value="accept" className={`${button} bg-accent text-on-accent`}>
+            <button type="submit" name="intent" value="accept" className={`${button} bg-ember text-on-accent shadow-panel transition-[filter] hover:brightness-110`}>
               {t("accept")}
             </button>
           ) : null}
@@ -83,7 +86,7 @@ export default async function ProfilePage({ params }: PageProps<"/u/[username]">
         </form>
       )}
 
-      <section aria-labelledby="profile-items" className="flex flex-col gap-3 rounded-2xl bg-surface p-5">
+      <section aria-labelledby="profile-items" className="flex flex-col gap-3 rounded-panel bg-surface p-5">
         <h2 id="profile-items" className="text-lg font-semibold">
           {t("profileItems")}
         </h2>
@@ -92,7 +95,7 @@ export default async function ProfilePage({ params }: PageProps<"/u/[username]">
         ) : (
           <ul className="flex flex-col gap-2">
             {p.items.map((i) => (
-              <li key={i.id} className="flex min-h-11 items-center justify-between rounded-xl bg-raised px-3">
+              <li key={i.id} className="flex min-h-11 items-center justify-between rounded-control bg-raised px-3">
                 <span className="truncate font-medium">{i.title}</span>
                 <span className="text-xs text-muted">{t("done30", { count: i.done_30d })}</span>
               </li>
@@ -100,6 +103,6 @@ export default async function ProfilePage({ params }: PageProps<"/u/[username]">
           </ul>
         )}
       </section>
-    </main>
+    </PageShell>
   );
 }
