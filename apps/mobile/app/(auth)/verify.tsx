@@ -50,7 +50,7 @@ export default function Verify() {
           {t("resend")}
         </Button>
         {resent ? (
-          <Text accessibilityLiveRegion="polite" className="text-sm text-muted">
+          <Text accessibilityLiveRegion="polite" className="font-sans text-sm text-muted">
             {t("resent")}
           </Text>
         ) : null}

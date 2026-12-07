@@ -49,10 +49,10 @@ export default function Login() {
         <TextLink onPress={() => {
                   router.push("/forgot");
                 }}>{t("forgotLink")}</TextLink>
-        <Text className="text-sm text-muted">
+        <Text className="font-sans text-sm text-muted">
           {t.rich("noAccount", {
             link: (chunks) => (
-              <Text accessibilityRole="link" className="text-accent-text underline" onPress={() => {
+              <Text accessibilityRole="link" className="font-sans text-accent-text underline" onPress={() => {
                   router.push("/signup");
                 }}>
                 {chunks}

@@ -1,4 +1,5 @@
-import type { AgendaDay, StatOccurrence } from "@gp/core";
+import type { AgendaDay } from "./agenda";
+import type { StatOccurrence } from "./stats";
 
 /** Agenda days → occurrences for `periodStats` (multi-day all-day items count once, on their first day). */
 export function toOccurrences(days: readonly AgendaDay[], filter?: (goalId: string | null) => boolean): StatOccurrence[] {

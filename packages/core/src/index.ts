@@ -26,3 +26,6 @@ export { ALL_DAY_REMINDER_TIME, localTime, nextFire, outsideQuietHours, type Rem
 export { periodStats, type ItemStats, type PeriodStats, type Rate, type StatOccurrence } from "./stats";
 export { meetsTarget, streakStats, type StreakInput, type StreakStats, type TargetOp } from "./streaks";
 export * as schemas from "./schemas";
+export { metricProgress, type GoalProgress, type MetricInput } from "./goal-progress";
+export { toOccurrences } from "./stat-occurrences";
+export { summarizeGoals, summaryFrom, type GoalSummary, type GoalSummaryInput, type SummaryGoal } from "./goal-summary";

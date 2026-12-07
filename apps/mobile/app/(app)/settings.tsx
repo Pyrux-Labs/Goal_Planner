@@ -31,11 +31,11 @@ export default function Settings() {
   return (
     <SafeAreaView className="flex-1 bg-bg">
       <ScrollView contentContainerClassName="gap-6 px-4 py-4" keyboardShouldPersistTaps="handled">
-        <Text accessibilityRole="header" className="text-3xl font-semibold tracking-tight text-text">
+        <Text accessibilityRole="header" className="font-sans text-3xl font-semibold tracking-tight text-text">
           {t("title")}
         </Text>
         <View className="gap-4">
-          <Text accessibilityRole="header" className="text-xs font-semibold uppercase tracking-wider text-faint">
+          <Text accessibilityRole="header" className="font-sans text-xs font-semibold uppercase tracking-wider text-faint">
             {t("profile")}
           </Text>
           <Field
@@ -54,10 +54,10 @@ export default function Settings() {
           </Button>
         </View>
         <View className="gap-3">
-          <Text accessibilityRole="header" className="text-xs font-semibold uppercase tracking-wider text-faint">
+          <Text accessibilityRole="header" className="font-sans text-xs font-semibold uppercase tracking-wider text-faint">
             {t("account")}
           </Text>
-          <Text className="text-muted">{t("signedInAs", { email })}</Text>
+          <Text className="font-sans text-muted">{t("signedInAs", { email })}</Text>
           <Button variant="ghost" onPress={() => void supabase.auth.signOut()}>
             {ta("signOut")}
           </Button>

@@ -9,7 +9,7 @@ export default function RootLayout() {
   return (
     <IntlProvider locale={locale} messages={messages} timeZone={deviceTimeZone}>
       <SafeAreaProvider>
-        <StatusBar style="light" />
+        <StatusBar style="auto" />
         <Stack screenOptions={{ headerShown: false }} />
       </SafeAreaProvider>
     </IntlProvider>
