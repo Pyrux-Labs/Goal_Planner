@@ -67,6 +67,19 @@
           "color": "#ff7b3d",
           "defaultChannel": "reminders"
         }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "resizeMode": "contain",
+          "backgroundColor": "#fbf5ee",
+          "dark": {
+            "image": "./assets/splash-icon.png",
+            "backgroundColor": "#0a0604"
+          }
+        }
       ]
     ],
     "experiments": {
@@ -76,7 +89,11 @@
       "bundleIdentifier": "ar.com.goalplanner.app"
     },
     "android": {
-      "package": "ar.com.goalplanner.app"
+      "package": "ar.com.goalplanner.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0a0604"
+      }
     },
     "updates": {
       "enabled": false
@@ -86,6 +103,7 @@
       "eas": {
         "projectId": "884aac38-d1a9-4993-927a-3148e45c28d0"
       }
-    }
+    },
+    "icon": "./assets/icon.png"
   }
 }

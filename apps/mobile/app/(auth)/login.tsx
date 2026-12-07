@@ -5,6 +5,7 @@ import { Text, View } from "react-native";
 import { useTranslations } from "use-intl";
 import { Brand, Button, Field, FormError, Screen, TextLink, Title } from "@/components/ui";
 import { errorKeyOf, validEmail } from "@/lib/auth";
+import { googleAvailable, signInWithGoogle } from "@/lib/google";
 import { supabase } from "@/lib/supabase";
 
 export default function Login() {
@@ -14,6 +15,16 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<ErrorKey | null>(null);
   const [busy, setBusy] = useState(false);
+  const [googleBusy, setGoogleBusy] = useState(false);
+
+  async function google() {
+    setGoogleBusy(true);
+    setError(null);
+    const result = await signInWithGoogle();
+    setGoogleBusy(false);
+    if (result !== "ok" && result !== "cancelled") setError(result);
+    // On success the (auth) layout sees the session and redirects (onboarding if it's a new account).
+  }
 
   async function submit() {
     if (!validEmail(email) || !password) {
@@ -46,9 +57,15 @@ export default function Login() {
         <Button busy={busy} onPress={() => void submit()}>
           {t("loginSubmit")}
         </Button>
-        <TextLink onPress={() => {
-                  router.push("/forgot");
-                }}>{t("forgotLink")}</TextLink>
+        <TextLink onPress={() => { router.push("/forgot"); }}>{t("forgotLink")}</TextLink>
+        {googleAvailable ? (
+          <>
+            <Text className="font-sans text-center text-sm text-faint">{t("or")}</Text>
+            <Button variant="ghost" busy={googleBusy} onPress={() => void google()}>
+              {t("google")}
+            </Button>
+          </>
+        ) : null}
         <Text className="font-sans text-sm text-muted">
           {t.rich("noAccount", {
             link: (chunks) => (

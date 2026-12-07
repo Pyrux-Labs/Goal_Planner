@@ -1,13 +1,21 @@
 # Handoff — Goal Planner v2
 
-_Last updated: 2026-12-05 (Gino's decisions recorded; new prod DB created and migrated by the bot; the rest NOT started: the session was stopped by the usage guard at 93%, and Gino relaunches it by hand)._
+_Last updated: 2026-12-07. The 2026-12-05 plan is done except what needs Gino (list below). The autonomous HANDOFF was removed: nothing left to do without these credentials._
 
-## ⏸ HANDOFF
-- 2026-12-07: PR #51 and #52 merged. **F11 cutover done:** www.goalplanner.com.ar is live (LAUNCH_MODE=live, tag `v2.0`), signed-out smoke green, /login shows Google.
-- Next: (3) mobile screens/theme/fonts, (4) Android Google sign-in, (5) Expo push, (6) EAS Android builds, (7) Play listing assets.
+## Done 2026-12-07 (autonomous session)
+- PRs #51, #52, #53 (docs/config), F11 cutover: www.goalplanner.com.ar live, tag `v2.0`, signed-out smoke green.
+- #54 mobile Calendar / Goals / Stats, light theme (CSS variables from `colors.js`), Manrope + JetBrains Mono; goal/stat logic shared in `@gp/core`.
+- #55 Expo push: server sends to `kind=expo` subscriptions, app turns reminders on in Settings, a tapped reminder opens its day; `eas.json` (preview APK, production AAB).
+- Native Google sign-in on Android, Play listing (`docs/play/listing.md`, screenshots, icon, feature graphic), app icon/splash, privacy policy mentions push.
 
 ## ❓ Gino
-- Play Console account (US$25 one-time): Gino creates and pays it.
+Order matters: 1–3 unblock the APK; after them, relaunch a session to run the EAS builds (or run the commands yourself).
+1. **Expo access for EAS** (the agent was not allowed to create the token): expo.dev → org `pyrux-ar` → Access tokens → Add robot "goal-planner-eas", role Developer → create token → `~/Proyectos/gino-os/bin/bw-login grab expo.dev expo-goalplanner-token '<regex of the token>'` (or simply `cd apps/mobile && pnpm dlx eas-cli login`).
+2. **EAS env** (publishable key is public but kept out of git): `cd apps/mobile && pnpm exec supabase projects api-keys --remote=igdditezfbqijdrvktpp` → `pnpm dlx eas-cli env:create --name EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY --value <sb_publishable_…> --environment preview --environment production --visibility plaintext`.
+3. **FCM for Android push**: Firebase project on GCP `glass-chemist-516823-h7` → Android app `ar.com.goalplanner.app` → download `google-services.json` to `apps/mobile/` (+ `"googleServicesFile": "./google-services.json"` under `android` in app.json) → Firebase service account key (FCM v1) uploaded with `pnpm dlx eas-cli credentials` (Android → Push Notifications). Without it the APK works but reminders don't reach the phone.
+4. **APK**: `cd apps/mobile && pnpm dlx eas-cli build --platform android --profile preview` (first run generates the keystore; say yes). The agent tried a local Gradle build instead but was not allowed to download a JDK/Android SDK.
+5. **Google sign-in on Android**: `pnpm dlx eas-cli credentials` → Android → copy the SHA-1 → GCP `glass-chemist-516823-h7` → Credentials → OAuth client "Android", package `ar.com.goalplanner.app`, that SHA-1 (and later the Play App Signing SHA-1). Until then the Google button in the app returns an error; email login works.
+6. Play Console account (US$25 one-time): Gino creates and pays it, then follows `docs/play/listing.md`.
 - **Reminders cron in prod** (the agent was not allowed to write to the prod DB): run, from the repo root,
   `~/Proyectos/gino-os/bin/bw-login run supabase-goal-planner-db bash -c 'SUPABASE_DB_PASSWORD="$PW" pnpm exec supabase db query --remote --yes -f supabase/prod-cron.local.sql'` and then delete `supabase/prod-cron.local.sql` (gitignored; it holds the CRON_SECRET that is already in Vercel). Until then reminders and "X is done" pushes don't fire.
 - First real sign-up in prod by hand (email code and Google).

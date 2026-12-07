@@ -8,7 +8,8 @@
       "node": "26.14.0",
       "pnpm": "12.21.0",
       "env": {
-        "EXPO_PUBLIC_SUPABASE_URL": "https://igdditezfbqijdrvktpp.supabase.co"
+        "EXPO_PUBLIC_SUPABASE_URL": "https://igdditezfbqijdrvktpp.supabase.co",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "642738555590-sj63qgit8gnf63csrg9u3qeafdagmqsk.apps.googleusercontent.com"
       }
     },
     "preview": {
