@@ -22,6 +22,12 @@ Plan: `~/.claude/plans/que-onda-aca-van-drifting-hoare-of-6e234b3a-8472-45b0-87a
 
 Resume: `git checkout v2/redesign && pnpm install && pnpm db:start && pnpm db:reset && LAUNCH_MODE=live pnpm dev`.
 
+**When Gino says "seguí":** no questions, no review pause (he doesn't need to see it before it's finished). Checkout `v2/redesign`, read the plan file above and this section, and continue from "Next" item 1 through step 12 (PR → merge → prod → DB wipe). Autonomous rules: memories `autonomo-bloqueos-gino`, `feedback-no-parar-por-elegir`, `limpiar-db-tras-plan-grande`. Self-review in Chrome with screenshots replaces Gino's review. Final reply ends with the Impeccable lines (doctor sentence) only if doctor still reports issues.
+
+**Impeccable doctor (2026-12-07):**
+- `product-schema-legacy`: `apps/web/PRODUCT.md` lacks Positioning / Operating Context / Evidence on Hand / Product Principles. Fill them from Gino's confirmed answers (plan file "Decisiones de Gino"), run `impeccable init` only for what is still unknown.
+- `hook-not-installed`: installing it was blocked for the agent (it edits `.claude/settings.local.json`). Gino: `! cd /mnt/hera/Proyectos/Goal_Planner && .claude/skills/impeccable/scripts/impeccable hooks on`.
+
 _Last updated: 2026-12-07. The 2026-12-05 plan is done except what needs Gino (list below). The autonomous HANDOFF was removed: nothing left to do without these credentials._
 
 ## Done 2026-12-07 (autonomous session)
