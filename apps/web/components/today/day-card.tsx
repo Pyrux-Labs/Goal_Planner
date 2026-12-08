@@ -61,6 +61,9 @@ export async function AgendaPanel({ day, heading }: { day: AgendaDay; heading: s
   const t = await getTranslations("today");
   const allDay = day.agenda.filter((a) => a.allDay);
   const timed = day.agenda.filter((a) => !a.allDay);
+  // Habits keep their own count in their panel: here only tasks (events aren't checked off).
+  const tasks = day.agenda.filter((a) => a.kind === "task");
+  const tasksDone = tasks.filter((a) => a.done).length;
 
   return (
     <Panel aria-labelledby="day-heading" className="min-h-80">
@@ -68,7 +71,7 @@ export async function AgendaPanel({ day, heading }: { day: AgendaDay; heading: s
         id="day-heading"
         title={<span className="first-letter:uppercase">{heading}</span>}
         action={
-          day.total > 0 ? <span className="text-sm font-semibold text-muted">{t("progress", { done: day.done, total: day.total })}</span> : null
+          tasks.length > 0 ? <span className="text-sm font-semibold text-muted">{t("progress", { done: tasksDone, total: tasks.length })}</span> : null
         }
       />
 
