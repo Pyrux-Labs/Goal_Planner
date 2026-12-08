@@ -7,12 +7,12 @@ const A11Y_TAGS = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"];
 /** Creates a timed item via the full form on `date` and returns to the calendar week. */
 async function createEvent(page: Page, title: string, date: string, time: string, repeat?: "weekly") {
   await page.goto(`/items/new?kind=event&date=${date}`);
-  await page.getByLabel(/^(título|title)$/i).fill(title);
-  await page.getByLabel(/^(hora|time)$/i).fill(time);
-  await page.getByLabel(/duración|duration/i).fill("60");
-  if (repeat) await page.getByLabel(/^(repetición|repeat)$/i).selectOption(repeat);
+  await page.locator("main:visible").getByLabel(/^(título|title)$/i).fill(title);
+  await page.locator("main:visible").getByLabel(/^(hora|time)$/i).fill(time);
+  await page.locator("main:visible").getByLabel(/duración|duration/i).fill("60");
+  if (repeat) await page.locator("main:visible").getByLabel(/^(repetición|repeat)$/i).selectOption(repeat);
   await page.getByRole("button", { name: /^(guardar|save)$/i }).click();
-  await expect(page.getByRole("article").getByText(title)).toBeVisible();
+  await expect(page.locator("main:visible").getByText(title)).toBeVisible();
 }
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);
@@ -63,8 +63,8 @@ test.describe("calendar", () => {
       await page.waitForLoadState("networkidle");
 
       await page.goto(`/?d=${iso(thu)}`);
-      await expect(page.getByRole("article").getByText("Reunión")).toBeVisible();
-      await expect(page.getByRole("article").getByText("13:30")).toBeVisible();
+      await expect(page.locator("main:visible").getByText("Reunión")).toBeVisible();
+      await expect(page.locator("main:visible").getByText("13:30", { exact: true })).toBeVisible();
 
       await page.goto(`/calendar?view=week&d=${iso(thu)}`);
       const moved = page.locator('[draggable="true"]:visible', { hasText: "Reunión" });
@@ -107,12 +107,18 @@ test.describe("calendar", () => {
       await page.waitForLoadState("networkidle"); // shortcuts listen after hydration
       await page.keyboard.press("t");
       await expect(page).not.toHaveURL(/2030-01-07/);
+      // N: quick add, or the full form for a focused day.
+      await page.keyboard.press("n");
+      await expect(page.getByRole("dialog", { name: /agregar|add/i })).toBeVisible();
+      await page.keyboard.press("Escape");
+      await page.locator("main:visible [data-date]").first().focus();
       await page.keyboard.press("n");
       await expect(page).toHaveURL(/\/items\/new\?date=/);
 
       await page.goto("/?d=2030-01-07");
       await page.waitForLoadState("networkidle");
-      const card = page.getByRole("article");
+      // Swipe across the day's panels (the header above them doesn't move).
+      const card = page.locator("main:visible section").filter({ hasText: /agenda/i }).first();
       const box = await card.boundingBox();
       if (!box) throw new Error("no card");
       await page.mouse.move(box.x + box.width * 0.8, box.y + 40);

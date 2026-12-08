@@ -7,8 +7,8 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
 
 async function createEvent(page: Page, title: string, date: string) {
   await page.goto(`/items/new?kind=event&date=${date}`);
-  await page.getByLabel(/^(título|title)$/i).fill(title);
-  await page.getByLabel(/^(hora|time)$/i).fill("10:00");
+  await page.locator("main:visible").getByLabel(/^(título|title)$/i).fill(title);
+  await page.locator("main:visible").getByLabel(/^(hora|time)$/i).fill("10:00");
   await page.getByRole("button", { name: /^(guardar|save)$/i }).click();
   await expect(page).toHaveURL(new RegExp(`\\?d=${date}$`));
 }
@@ -41,12 +41,12 @@ test.describe("offline", () => {
   test("a check made offline is kept and synced when the network is back", async ({ page, context }) => {
     await signedInUser(page, "off");
     await page.goto("/");
-    const sheet = page.getByRole("button", { name: /agregar|add/i }).first();
+    const sheet = page.getByRole("button", { name: /^(nuevo|new)\b/i }).filter({ visible: true }).first();
     await sheet.click();
     const dialog = page.getByRole("dialog", { name: /agregar|add/i });
     await dialog.getByRole("textbox", { name: /escribí|type what/i }).fill("Regar plantas");
     await dialog.getByRole("button", { name: /crear tarea|create task/i }).click();
-    const box = page.getByRole("article").filter({ visible: true }).getByRole("checkbox", { name: /regar plantas/i });
+    const box = page.locator("main:visible").getByRole("checkbox", { name: /regar plantas/i });
     await expect(box).toBeVisible();
     await controlled(page);
     await page.waitForLoadState("networkidle");
@@ -59,14 +59,14 @@ test.describe("offline", () => {
 
     // Today was cached, so a reload still opens offline.
     await page.reload();
-    await expect(page.getByRole("article").filter({ visible: true })).toBeVisible();
+    await expect(page.locator("main:visible")).toBeVisible();
 
     await context.setOffline(false);
     await page.reload();
     await expect
       .poll(async () => {
         await page.reload();
-        return page.getByRole("article").filter({ visible: true }).getByRole("checkbox", { name: /regar plantas/i }).getAttribute("aria-checked");
+        return page.locator("main:visible").getByRole("checkbox", { name: /regar plantas/i }).getAttribute("aria-checked");
       })
       .toBe("true");
   });
@@ -85,7 +85,7 @@ test.describe("offline", () => {
 
     await context.setOffline(true);
     await page.goto(`/?d=${day}`);
-    await expect(page.getByRole("article").filter({ visible: true })).toBeVisible();
+    await expect(page.locator("main:visible")).toBeVisible();
     await page.goto("/legal/terms");
     await expect(page.getByRole("heading", { level: 1, name: /sin conexión|offline/i })).toBeVisible();
     await context.setOffline(false);
@@ -114,7 +114,7 @@ test.describe("reminders and calendar feed", () => {
     await page.goto("/settings");
     await expect(page.getByRole("heading", { name: /^(recordatorios|reminders)$/i })).toBeVisible();
     await page.getByRole("button", { name: /crear enlace|create link/i }).click();
-    const url = await page.getByLabel(/tu enlace privado|your private link/i).inputValue();
+    const url = await page.locator("main:visible").getByLabel(/tu enlace privado|your private link/i).inputValue();
     expect(url).toMatch(/\/api\/calendar\/[\w-]{43}\.ics$/);
     await expect(page.getByRole("link", { name: /google calendar/i })).toHaveAttribute("href", /calendar\.google\.com.*webcal/);
 

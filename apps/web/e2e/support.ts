@@ -52,11 +52,22 @@ export async function login(page: Page, email: string, password = PASSWORD): Pro
   await page.getByRole("button", { name: /^(entrar|sign in)$/i }).click();
 }
 
+/** The heading of Today (h1 "Hoy" / "Today"), the end of every first run. */
+export const todayHeading = (page: Page) => page.getByRole("heading", { level: 1, name: /^(hoy|today)$/i }).filter({ visible: true });
+
+/** First run the short way: profile, skip the goal and the habits, finish. */
 export async function completeOnboarding(page: Page, username: string): Promise<void> {
-  await expect(page).toHaveURL(/\/onboarding$/);
+  await expect(page).toHaveURL(/\/onboarding\/(welcome|profile)$/);
+  await page.goto("/onboarding/profile");
   await page.getByLabel(/usuario|username/i).fill(username);
-  await page.getByRole("button", { name: /empezar|get started/i }).click();
-  await expect(page.getByRole("heading", { level: 2, name: /^(hoy|today),/i })).toBeVisible();
+  await page.locator("main button[type=submit]").click();
+  await expect(page).toHaveURL(/\/onboarding\/goal$/);
+  await page.getByRole("link", { name: /saltear por ahora|skip for now/i }).click();
+  await expect(page).toHaveURL(/\/onboarding\/habits$/);
+  await page.getByRole("link", { name: /saltear por ahora|skip for now/i }).click();
+  await expect(page).toHaveURL(/\/onboarding\/done$/);
+  await page.getByRole("button", { name: /ir a hoy|go to today/i }).click();
+  await expect(todayHeading(page)).toBeVisible();
 }
 
 /** A fresh, onboarded user signed in on `page`, with its username. */

@@ -10,10 +10,10 @@ test.skip(({ isMobile }) => isMobile, "API flows run once, on desktop");
 
 async function createToken(page: Page, name: string, scope: "read" | "read_write") {
   await page.goto("/settings/connections");
-  await page.getByLabel(/^(nombre|name)$/i).fill(name);
-  await page.getByLabel(/^(acceso|access)$/i).selectOption(scope);
+  await page.locator("main:visible").getByLabel(/^(nombre|name)$/i).fill(name);
+  await page.locator("main:visible").getByLabel(/^(acceso|access)$/i).selectOption(scope);
   await page.getByRole("button", { name: /crear token|create token/i }).click();
-  const value = await page.getByLabel(/creado|created/i).inputValue();
+  const value = await page.locator("main:visible").getByLabel(/creado|created/i).inputValue();
   expect(value).toMatch(/^gp_[\w-]{43}$/);
   return value;
 }

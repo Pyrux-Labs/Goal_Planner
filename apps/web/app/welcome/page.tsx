@@ -55,14 +55,24 @@ export default async function WelcomePage() {
       <StarField intensity="full" />
 
       <header className="relative z-1 mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-5">
-        <Logo size="lg" />
+        <span className="sm:hidden">
+          <Logo size="md" />
+        </span>
+        <span className="hidden sm:block">
+          <Logo size="lg" />
+        </span>
         <nav className="flex items-center gap-2">
-          <ClientMessages namespaces={["shell"]}>
-            <LanguageSwitcher className="hidden sm:inline-flex" />
-          </ClientMessages>
-          <Link href="/login" className={buttonClass({ variant: "ghost", size: "sm" })}>
-            {t("login")}
-          </Link>
+          {/* On phones the language lives in the footer and "I have an account" in the hero. */}
+          <span className="hidden sm:block">
+            <ClientMessages namespaces={["shell"]}>
+              <LanguageSwitcher />
+            </ClientMessages>
+          </span>
+          <span className="hidden sm:block">
+            <Link href="/login" className={buttonClass({ variant: "ghost", size: "sm" })}>
+              {t("login")}
+            </Link>
+          </span>
           <Link href="/signup" className={buttonClass({ variant: "primary", size: "sm" })}>
             {t("signup")}
           </Link>

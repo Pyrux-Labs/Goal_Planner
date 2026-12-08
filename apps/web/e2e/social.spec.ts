@@ -21,11 +21,11 @@ async function secondUser(browser: Browser, tag: string) {
 
 async function dailyHabit(page: Page, title: string, visibility: "friends" | "members" | "private") {
   await page.goto("/items/new?kind=habit");
-  await page.getByLabel(/^(título|title)$/i).fill(title);
-  await page.getByLabel(/^(repetición|repeat)$/i).selectOption("daily");
-  await page.getByLabel(/quién lo ve|who sees it/i).selectOption(visibility);
+  await page.locator("main:visible").getByLabel(/^(título|title)$/i).fill(title);
+  await page.locator("main:visible").getByLabel(/^(repetición|repeat)$/i).selectOption("daily");
+  await page.locator("main:visible").getByLabel(/quién lo ve|who sees it/i).selectOption(visibility);
   await page.getByRole("button", { name: /^(guardar|save)$/i }).click();
-  await expect(page.getByRole("article").getByRole("checkbox", { name: new RegExp(title, "i") })).toBeVisible();
+  await expect(page.locator("main:visible").getByRole("checkbox", { name: new RegExp(title, "i") })).toBeVisible();
 }
 
 const axe = async (page: Page) => {
@@ -54,7 +54,7 @@ test("friends share a habit: ranking, feed, kudos, then a block hides everything
 
   // Beto now has it in Today and checks it off.
   await beto.page.goto("/");
-  const box = beto.page.getByRole("article").getByRole("checkbox", { name: /correr/i });
+  const box = beto.page.locator("main:visible").getByRole("checkbox", { name: /correr/i });
   await box.click();
   await expect(box).toHaveAttribute("aria-checked", "true");
   await beto.page.waitForLoadState("networkidle");
@@ -81,11 +81,11 @@ test("friends share a habit: ranking, feed, kudos, then a block hides everything
   // Blocked: Ana can't find him, his profile is gone, and so is the shared habit.
   // (The (app) loading boundary streams first, so the status stays 200: check the page.)
   await page.goto(`/u/${beto.username}`);
-  await expect(page.getByRole("heading", { level: 1, name: "404" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /no existe|doesn't exist/i })).toBeVisible();
   await page.goto(`/friends?q=${beto.username}`);
   await expect(page.getByText(/no encontramos|nobody with/i).filter({ visible: true })).toBeVisible();
   await beto.page.goto("/");
-  await expect(beto.page.getByRole("article").getByRole("checkbox", { name: /correr/i })).toHaveCount(0);
+  await expect(beto.page.locator("main:visible").getByRole("checkbox", { name: /correr/i })).toHaveCount(0);
 });
 
 test("an invite link adds someone to a shared habit", async ({ page, browser }) => {
@@ -94,7 +94,7 @@ test("an invite link adds someone to a shared habit", async ({ page, browser }) 
   await page.getByRole("link", { name: /(editar|edit) "meditar"/i }).click();
   await page.getByRole("link", { name: /^(personas|people)$/i }).click();
   await page.getByRole("button", { name: /invitar con un link|invite with a link/i }).click();
-  const url = await page.getByLabel(/link listo|link ready/i).inputValue();
+  const url = await page.locator("main:visible").getByLabel(/link listo|link ready/i).inputValue();
   expect(url).toMatch(/\/invite\/[\w-]{24}$/);
 
   const caro = await secondUser(browser, "scaro");
