@@ -1,4 +1,7 @@
 import { getTranslations } from "next-intl/server";
+import { SiteFooter } from "@/components/site-footer";
+import { LogoMark } from "@/components/ui/logo";
+import { StarField } from "@/components/ui/star-field";
 
 const WEEK = ["L", "M", "M", "J", "V", "S", "D"] as const;
 const DONE = [true, true, false, true, true, true, false] as const;
@@ -7,29 +10,26 @@ export async function ComingSoon() {
   const t = await getTranslations("soon");
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center px-6 py-16">
-      <p className="text-sm font-semibold text-gold">{t("title")}</p>
-      <h1 className="mt-3 text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">{t("headline")}</h1>
-      <p className="mt-5 text-base leading-relaxed text-muted">{t("body")}</p>
+    <div className="relative flex min-h-dvh flex-col">
+      <StarField intensity="full" />
+      <main id="main" className="relative z-1 mx-auto flex w-full max-w-2xl grow flex-col justify-center px-6 py-16">
+        <div className="flex items-center gap-3">
+          <LogoMark className="size-10" />
+          <p className="font-display text-lg font-semibold">{t("title")}</p>
+        </div>
+        <h1 className="mt-8 font-display text-hero font-semibold tracking-tight text-balance sm:text-mega">{t("headline")}</h1>
+        <p className="mt-6 max-w-xl text-lg text-muted">{t("body")}</p>
 
-      <div aria-hidden="true" className="mt-12 flex w-fit gap-2 rounded-2xl bg-surface p-3">
-        {WEEK.map((day, i) => (
-          <div key={i} className="flex w-8 flex-col items-center gap-2">
-            <span className="text-[11px] text-faint">{day}</span>
-            <span className={DONE[i] ? "size-6 rounded-md bg-accent" : "size-6 rounded-md border border-ghost"} />
-          </div>
-        ))}
-      </div>
-
-      <footer className="mt-16 text-xs text-faint">
-        {t.rich("madeBy", {
-          pyrux: (chunks) => (
-            <a className="underline decoration-ghost underline-offset-4 hover:text-text" href="https://pyrux.com.ar">
-              {chunks}
-            </a>
-          ),
-        })}
-      </footer>
-    </main>
+        <div aria-hidden="true" className="mt-12 flex w-fit gap-2 rounded-panel border border-line bg-panel/80 p-3">
+          {WEEK.map((day, i) => (
+            <div key={i} className="flex w-8 flex-col items-center gap-2">
+              <span className="text-xs text-faint">{day}</span>
+              <span className={DONE[i] ? "size-6 rounded-md bg-ember" : "size-6 rounded-md border border-ghost"} />
+            </div>
+          ))}
+        </div>
+      </main>
+      <SiteFooter />
+    </div>
   );
 }

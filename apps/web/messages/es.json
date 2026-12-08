@@ -1,13 +1,12 @@
 {
   "meta": {
     "title": "Goal Planner",
-    "description": "Goals, hábitos medibles y eventos en un solo calendario."
+    "description": "Tu objetivo del año, hábito por hábito."
   },
   "soon": {
     "title": "Goal Planner 2.0",
     "headline": "Lo estamos rehaciendo de cero.",
-    "body": "Goals, hábitos medibles y eventos en un solo calendario, con recordatorios y conexión con tu asistente de IA. Volvemos pronto.",
-    "madeBy": "Un proyecto de <pyrux>Pyrux</pyrux>"
+    "body": "Objetivos, hábitos y eventos en un solo calendario, con recordatorios y conexión con tu asistente de IA. Volvemos pronto."
   },
   "shell": {
     "today": "Hoy",
@@ -559,58 +558,58 @@
     "annual_stats": "Estadísticas anuales"
   },
   "landing": {
-    "metaTitle": "Goal Planner: goals, hábitos y eventos en un calendario",
-    "metaDescription": "Planificá goals, hábitos medibles, tareas y eventos en un solo calendario. Recordatorios, estadísticas, amigos y conexión con tu asistente de IA.",
+    "metaTitle": "Goal Planner: tu objetivo del año, hábito por hábito",
+    "metaDescription": "Elegí un objetivo para el año, convertilo en hábitos diarios y mirá cómo tu cielo se enciende. Calendario, recordatorios, amigos y conexión con tu IA.",
     "login": "Entrar",
     "signup": "Crear cuenta",
-    "headline": "Tus goals, tus hábitos y tu semana, en un solo lugar.",
-    "lede": "Escribís \"dentista el jueves a las 10\" y queda agendado. Tildás lo que hiciste y ves cómo vas, día a día y mes a mes.",
+    "headline": "Un objetivo para el año. Un hábito por día.",
+    "lede": "Goal Planner convierte lo que querés lograr en cosas chicas para hacer hoy. Cada día que cumplís se enciende una estrella, y el año se vuelve un cielo que se va llenando.",
     "cta": "Empezar gratis",
     "haveAccount": "Ya tengo cuenta",
-    "free": "Gratis, sin anuncios. Funciona en el celu y en la compu, y se instala como app.",
-    "todayAlt": "La pantalla Hoy: hábitos tildados, el alquiler y un turno del día.",
-    "quickKicker": "Carga rápida",
-    "quickTitle": "Escribilo como lo dirías. Goal Planner entiende el resto.",
-    "quick1": {
-      "in": "Dentista el jueves a las 10",
-      "out": "Evento el jueves, 10:00"
+    "free": "Gratis, sin anuncios. En el celu y en la compu, y se instala como app.",
+    "skyLabel": "Un año de ejemplo: cada punto es un día, los cumplidos brillan.",
+    "todayAlt": "La pantalla Hoy en la compu: agenda del día, hábitos y objetivos con su progreso.",
+    "howKicker": "Cómo funciona",
+    "howTitle": "Del objetivo grande a lo que hacés hoy",
+    "step1": {
+      "title": "Elegís un objetivo",
+      "body": "Correr una 10K, recibirte, ahorrar para un viaje. Le ponés ícono, color y fecha."
     },
-    "quick2": {
-      "in": "Leer 20 minutos todos los días",
-      "out": "Hábito diario de 20 minutos"
+    "step2": {
+      "title": "Lo partís en hábitos",
+      "body": "Dos o tres cosas chicas que podés sostener: salir a correr, leer 20 minutos, anotar gastos."
     },
-    "quick3": {
-      "in": "Gym lunes, miércoles y viernes a las 7",
-      "out": "Hábito lun, mié y vie, 07:00"
+    "step3": {
+      "title": "Cumplís el día",
+      "body": "Tildás lo que hiciste. El objetivo avanza solo y tu racha crece."
     },
-    "habits": {
-      "title": "Hábitos y eventos en el mismo calendario",
-      "body": "En la compu, la semana con los hábitos arriba y los horarios abajo. Arrastrás un evento para moverlo, elegís si cambia solo ese día o toda la serie, y siempre podés deshacer. En el celu, cada día es una carta que pasás con un swipe.",
-      "alt": "Vista semana en escritorio: fila de hábitos y grilla de horarios."
-    },
-    "stats": {
-      "title": "Estadísticas que dicen algo",
-      "body": "Cumplimiento por mes, por día de la semana y por hábito, con rachas actual y mejor. Ves qué días se te complican sin planillas.",
-      "alt": "Estadísticas del mes: cumplimiento, mejor día y rachas por hábito."
-    },
-    "desktop": {
-      "title": "El mes entero, de un vistazo",
-      "body": "Cada día con sus eventos y la marca de los hábitos cumplidos. Todo se maneja también con teclado.",
-      "alt": "Vista mes en escritorio con eventos y hábitos."
-    },
-    "ai": {
-      "title": "Conectalo con tu asistente de IA",
-      "body": "Claude, ChatGPT o lo que uses pueden leer tu agenda y cargar cosas por vos, vía MCP o una API REST. Vos decidís qué permisos tiene y lo desconectás cuando quieras.",
-      "link": "Cómo conectarlo →"
-    },
+    "devicesTitle": "En la compu y en el celu",
+    "devicesBody": "En la compu ves el día entero, los hábitos y los objetivos de un vistazo. En el celu, lo justo para tildar en el colectivo.",
+    "phoneAlt": "La pantalla Hoy en el celular.",
+    "calendarTitle": "Todo tu mes en un calendario",
+    "calendarBody": "Eventos, tareas y la marca de los hábitos cumplidos, día por día. Escribís \"dentista el jueves a las 10\" y queda agendado.",
+    "calendarAlt": "Vista mes del calendario con eventos y hábitos.",
+    "statsTitle": "Tu año, en un cielo",
+    "statsBody": "Estadísticas por mes, por día de la semana y por hábito, con rachas actual y mejor. Ves qué días se te complican sin planillas.",
+    "statsAlt": "Estadísticas: el cielo del año y el cumplimiento por hábito.",
     "friends": {
       "title": "Con amigos, si querés",
       "body": "Compartí un hábito con alguien, mirá cómo van y mandá un aplauso. Todo es privado salvo lo que elijas mostrar."
     },
-    "closing": "Empezá hoy. Mañana ya vas a tener una racha.",
-    "madeBy": "Un proyecto de <pyrux>Pyrux</pyrux>",
-    "privacy": "Privacidad",
-    "terms": "Términos"
+    "ai": {
+      "title": "Tu IA lo maneja",
+      "body": "Claude, ChatGPT o lo que uses pueden leer tu agenda y cargar cosas por vos, vía MCP o API REST. Vos decidís los permisos.",
+      "link": "Cómo conectarlo"
+    },
+    "closing": "Empezá hoy. Mañana ya tenés una racha.",
+    "footer": {
+      "madeBy": "Hecho por <pyrux>Pyrux</pyrux>",
+      "privacy": "Privacidad",
+      "terms": "Términos",
+      "api": "API",
+      "rights": "© {year} Pyrux",
+      "nav": "Enlaces del sitio"
+    }
   },
   "notFound": {
     "title": "Esta página no existe",

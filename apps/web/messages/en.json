@@ -1,13 +1,12 @@
 {
   "meta": {
     "title": "Goal Planner",
-    "description": "Goals, measurable habits and events in one calendar."
+    "description": "Your goal for the year, one habit at a time."
   },
   "soon": {
     "title": "Goal Planner 2.0",
     "headline": "We're rebuilding it from scratch.",
-    "body": "Goals, measurable habits and events in one calendar, with reminders and a connection to your AI assistant. Back soon.",
-    "madeBy": "A <pyrux>Pyrux</pyrux> project"
+    "body": "Goals, habits and events in one calendar, with reminders and your AI assistant. We'll be back soon."
   },
   "shell": {
     "today": "Today",
@@ -559,58 +558,58 @@
     "annual_stats": "Annual stats"
   },
   "landing": {
-    "metaTitle": "Goal Planner: goals, habits and events in one calendar",
-    "metaDescription": "Plan goals, measurable habits, tasks and events in one calendar. Reminders, stats, friends and a connection to your AI assistant.",
+    "metaTitle": "Goal Planner: your goal for the year, one habit at a time",
+    "metaDescription": "Pick a goal for the year, turn it into daily habits and watch your sky light up. Calendar, reminders, friends and your AI assistant.",
     "login": "Sign in",
     "signup": "Sign up",
-    "headline": "Your goals, your habits and your week, in one place.",
-    "lede": "Type \"dentist Thursday at 10\" and it's scheduled. Check off what you did and see how you're doing, day by day and month by month.",
+    "headline": "One goal for the year. One habit a day.",
+    "lede": "Goal Planner turns what you want to achieve into small things to do today. Every day you show up a star lights up, and the year becomes a sky that keeps filling up.",
     "cta": "Start for free",
     "haveAccount": "I have an account",
-    "free": "Free, no ads. Works on your phone and your computer, and installs as an app.",
-    "todayAlt": "The Today screen: checked habits, the rent and an appointment.",
-    "quickKicker": "Quick add",
-    "quickTitle": "Write it the way you'd say it. Goal Planner figures out the rest.",
-    "quick1": {
-      "in": "Dentist Thursday at 10",
-      "out": "Event on Thursday, 10:00"
+    "free": "Free, no ads. Works on your phone and computer, and installs as an app.",
+    "skyLabel": "A sample year: each dot is a day, the ones you completed glow.",
+    "todayAlt": "The Today screen on a computer: the day's agenda, habits and goals with their progress.",
+    "howKicker": "How it works",
+    "howTitle": "From the big goal to what you do today",
+    "step1": {
+      "title": "Pick a goal",
+      "body": "Run a 10K, graduate, save for a trip. Give it an icon, a color and a date."
     },
-    "quick2": {
-      "in": "Read 20 minutes every day",
-      "out": "Daily habit, 20 minutes"
+    "step2": {
+      "title": "Break it into habits",
+      "body": "Two or three small things you can keep up: a morning run, 20 minutes of reading, logging your spending."
     },
-    "quick3": {
-      "in": "Gym Monday, Wednesday and Friday at 7",
-      "out": "Habit Mon, Wed and Fri, 07:00"
+    "step3": {
+      "title": "Show up today",
+      "body": "Check off what you did. The goal moves forward on its own and your streak grows."
     },
-    "habits": {
-      "title": "Habits and events in the same calendar",
-      "body": "On a computer, the week with habits on top and times below. Drag an event to move it, choose whether it changes that day or the whole series, and you can always undo. On a phone, each day is a card you swipe through.",
-      "alt": "Desktop week view: a habits row and a time grid."
-    },
-    "stats": {
-      "title": "Stats that tell you something",
-      "body": "Completion by month, by weekday and by habit, with current and best streaks. See which days get hard without spreadsheets.",
-      "alt": "Monthly stats: completion, best day and streaks per habit."
-    },
-    "desktop": {
-      "title": "The whole month at a glance",
-      "body": "Every day with its events and a mark for the habits you completed. Everything works with the keyboard too.",
-      "alt": "Desktop month view with events and habits."
-    },
-    "ai": {
-      "title": "Connect it to your AI assistant",
-      "body": "Claude, ChatGPT or whatever you use can read your agenda and add things for you, through MCP or a REST API. You choose its permissions and disconnect it whenever you want.",
-      "link": "How to connect it →"
-    },
+    "devicesTitle": "On your computer and your phone",
+    "devicesBody": "On a computer you see the whole day, your habits and goals at a glance. On your phone, just what you need to check things off on the bus.",
+    "phoneAlt": "The Today screen on a phone.",
+    "calendarTitle": "Your whole month in one calendar",
+    "calendarBody": "Events, tasks and a mark for each habit you completed, day by day. Type \"dentist Thursday at 10\" and it's scheduled.",
+    "calendarAlt": "Month view of the calendar with events and habits.",
+    "statsTitle": "Your year, as a sky",
+    "statsBody": "Stats by month, by weekday and by habit, with current and best streaks. See which days are hard for you, no spreadsheets.",
+    "statsAlt": "Stats: the year sky and completion by habit.",
     "friends": {
       "title": "With friends, if you want",
       "body": "Share a habit with someone, see how they're doing and send kudos. Everything is private except what you choose to show."
     },
+    "ai": {
+      "title": "Your AI runs it",
+      "body": "Claude, ChatGPT or whatever you use can read your agenda and add things for you, through MCP or a REST API. You choose the permissions.",
+      "link": "How to connect it"
+    },
     "closing": "Start today. Tomorrow you'll already have a streak.",
-    "madeBy": "A <pyrux>Pyrux</pyrux> project",
-    "privacy": "Privacy",
-    "terms": "Terms"
+    "footer": {
+      "madeBy": "Made by <pyrux>Pyrux</pyrux>",
+      "privacy": "Privacy",
+      "terms": "Terms",
+      "api": "API",
+      "rights": "© {year} Pyrux",
+      "nav": "Site links"
+    }
   },
   "notFound": {
     "title": "This page doesn't exist",

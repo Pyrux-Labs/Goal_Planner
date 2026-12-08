@@ -1,5 +1,5 @@
 const CONTACT = "pyrux@pyrux.com.ar";
-const UPDATED = "2026-12-07";
+const UPDATED = "2026-12-08";
 
 export function PrivacyEs() {
   return (
@@ -15,7 +15,7 @@ export function PrivacyEs() {
       <ul>
         <li>Cuenta: email, contraseña (cifrada, nunca la vemos) o el identificador de Google/Apple si entrás con ellos.</li>
         <li>Perfil: usuario, nombre, foto, zona horaria, idioma y preferencias.</li>
-        <li>Lo que cargás: goals, tareas, hábitos, eventos, registros y valores (por ejemplo, tu peso).</li>
+        <li>Lo que cargás: objetivos, tareas, hábitos, eventos y qué días los cumpliste.</li>
         <li>
           Datos técnicos: registros de errores (Sentry), un historial de cambios para poder deshacer acciones y, si activás los
           recordatorios, el identificador de notificaciones de tu navegador o teléfono.
@@ -68,7 +68,7 @@ export function PrivacyEn() {
       <ul>
         <li>Account: email, password (hashed, we never see it) or your Google/Apple identifier if you sign in with them.</li>
         <li>Profile: username, name, photo, time zone, language and preferences.</li>
-        <li>What you add: goals, tasks, habits, events, entries and values (for example, your weight).</li>
+        <li>What you add: goals, tasks, habits, events and the days you completed them.</li>
         <li>
           Technical data: error logs (Sentry), a change history so actions can be undone and, if you turn reminders on, the
           notification identifier of your browser or phone.

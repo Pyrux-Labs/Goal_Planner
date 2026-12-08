@@ -2,22 +2,10 @@ import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { ClientMessages } from "@/components/client-messages";
 import { LanguageSwitcher } from "@/components/shell/language-switcher";
-import { YearGalaxy, yearDates, type GalaxyDay } from "@/components/stats/year-galaxy";
+import { YearGalaxy } from "@/components/stats/year-galaxy";
 import { Logo } from "@/components/ui/logo";
 import { StarField } from "@/components/ui/star-field";
-
-/** A made-up year that is filling up: steady, with the odd miss (deterministic, so no hydration drift). */
-function sampleYear(year: number, today: string): Map<string, GalaxyDay> {
-  const days = new Map<string, GalaxyDay>();
-  let seed = 7;
-  for (const date of yearDates(year)) {
-    if (date > today) break;
-    seed = (seed * 9301 + 49297) % 233280;
-    const completion = seed / 233280 > 0.18 ? 1 : 0.5;
-    days.set(date, { date, due: 2, completed: completion * 2, completion });
-  }
-  return days;
-}
+import { sampleYear } from "@/lib/sample-year";
 
 /** Sign in / sign up: the form on the left, the year sky on the right (desktop); just the form on a phone. */
 export default async function AuthLayout({ children }: { children: ReactNode }) {
