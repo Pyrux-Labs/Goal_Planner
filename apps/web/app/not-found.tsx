@@ -3,11 +3,13 @@ import Link from "next/link";
 import { buttonClass } from "@/components/ui/button";
 import { Logo } from "@/components/ui/logo";
 import { StarField } from "@/components/ui/star-field";
+import { serverEnv } from "@/lib/env";
 import { getUserId } from "@/lib/supabase/server";
 
 /** A lost page: say so, and offer the way back (Today, or the login when signed out). */
 export default async function NotFound() {
-  const [t, userId] = await Promise.all([getTranslations("notFound"), getUserId()]);
+  // Builds without a database (CI, "soon" mode) prerender this page too: no session then.
+  const [t, userId] = await Promise.all([getTranslations("notFound"), serverEnv.supabaseUrl ? getUserId() : null]);
   return (
     <>
       <StarField intensity="full" />
