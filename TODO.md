@@ -1,6 +1,6 @@
 # Handoff — Goal Planner v2
 
-## F13 redesign (branch `v2/redesign`, PR #60, 2026-12-08)
+## F13 redesign (PR #60, merged to main 2026-12-08)
 Done: design system (`apps/web/DESIGN.md`), shell, screens, measurable habits removed, onboarding in 5 steps, Google Identity Services sign-in + Apple "coming soon", landing + shared footer, e2e `first-run`/`layout`, README/landing screenshots. See PLAN-v2 Estado F13.
 Vercel prod: `NEXT_PUBLIC_GOOGLE_CLIENT_ID` added (2026-12-08); `AUTH_GOOGLE` was already there.
 
@@ -13,6 +13,11 @@ _Last updated: 2026-12-08. The 2026-12-05 plan is done except what needs Gino (l
 - Native Google sign-in on Android, Play listing (`docs/play/listing.md`, screenshots, icon, feature graphic), app icon/splash, privacy policy mentions push.
 
 ## ❓ Gino
+- **🔥 URGENT, prod is half-deployed**: PR #60 is live on www but the prod DB lacks migration `20261208120000_redesign.sql` (`goals.icon`, `profiles.onboarded_at`, no `entries.value`). Signed-out pages work; anything signed in errors. The agent was denied both `supabase db push` and `vercel rollback`. Run:
+  `cd ~/Proyectos/Goal_Planner && ~/Proyectos/gino-os/bin/bw-login run supabase-goal-planner-db bash -c 'SUPABASE_DB_PASSWORD="$PW" pnpm exec supabase db push'`
+  Then sign in once on www to check Today/onboarding. (Alternative if you can't now: `vercel rollback goalplanner-dj6939e0k-gino-ruben-giorgis-projects.vercel.app`, and `vercel promote` the latest after the push.)
+- **Prod DB wipe after F13** (rule: clean DBs after each big plan): SQL ready in `supabase/prod-wipe.local.sql` (gitignored; counts before/after, deletes users + avatars + log tables, keeps `app_config`/cron/vault). Run after the push:
+  `cd ~/Proyectos/Goal_Planner && ~/Proyectos/gino-os/bin/bw-login run supabase-goal-planner-db bash -c 'SUPABASE_DB_PASSWORD="$PW" pnpm exec supabase db query --linked -f supabase/prod-wipe.local.sql'`
 - **Reminders broken in prod (`Invalid API key`, ~1500 errors since 07/12)**: the `SUPABASE_SECRET_KEY` in Vercel Production is not the prod project's secret key. The agent was not allowed to read prod API keys. Fix without printing it:
   `cd ~/Proyectos/Goal_Planner && pnpm exec supabase projects api-keys --project-ref igdditezfbqijdrvktpp -o json | jq -r '[.[] | select(.type=="secret")][0].api_key' | vercel env update SUPABASE_SECRET_KEY production` (or `vercel env rm` + `vercel env add`), then redeploy `main`. Verify: Vercel runtime errors for `/api/jobs/reminders` stop.
 - **Google sign-in, real test in prod**: sign in at www.goalplanner.com.ar with Google once. If GIS says "origin not allowed", add `https://www.goalplanner.com.ar` (and `https://goalplanner.com.ar`) under Authorized JavaScript origins of the web client in GCP `glass-chemist-516823-h7`. Also set the consent screen name "Goal Planner" + logo and request brand verification.
