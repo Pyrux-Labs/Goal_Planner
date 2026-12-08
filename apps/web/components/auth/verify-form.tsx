@@ -28,7 +28,7 @@ export function VerifyForm({ email, next }: { email: string; next: string }) {
           pattern="\d{6}"
           maxLength={6}
           required
-          className="font-mono tracking-[0.4em]"
+          className="tabular text-center text-xl font-bold tracking-widest"
         />
         <SubmitButton>{t("verifySubmit")}</SubmitButton>
       </form>

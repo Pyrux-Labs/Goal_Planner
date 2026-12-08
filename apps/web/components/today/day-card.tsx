@@ -100,19 +100,19 @@ export async function AgendaPanel({ day, heading }: { day: AgendaDay; heading: s
           {timed.map((a, index) => {
             const meta = [duration(a.durationMinutes), a.goal?.title].filter(Boolean);
             return (
-              <li key={a.key} className="grid grid-cols-[3.25rem_1.5rem_minmax(0,1fr)_auto] items-stretch gap-x-3">
+              <li key={a.key} className="grid grid-cols-[2.75rem_0.75rem_minmax(0,1fr)_auto] items-stretch gap-x-2 sm:grid-cols-[3.25rem_1.5rem_minmax(0,1fr)_auto] sm:gap-x-3">
                 <time className="tabular pt-3 text-right text-sm font-bold text-muted">{a.time}</time>
                 {/* The day's thread: a dot per item on a vertical line. */}
                 <span aria-hidden="true" className="relative flex justify-center">
                   <span className={`absolute inset-y-0 w-px bg-line ${index === 0 ? "top-5" : ""} ${index === timed.length - 1 ? "bottom-auto h-5" : ""}`} />
                   <span className={`relative mt-4 size-2.5 rounded-full ${a.done ? "bg-faint" : a.kind === "event" ? "bg-gold" : "bg-accent"}`} />
                 </span>
-                <Link href={editHref(a)} className="group my-1 flex min-w-0 items-start gap-3 rounded-control px-2 py-2.5 transition-colors hover:bg-raised/70">
+                <Link href={editHref(a)} className="group my-1 flex min-w-0 items-start gap-2.5 rounded-control px-1.5 py-2.5 sm:gap-3 sm:px-2 transition-colors hover:bg-raised/70">
                   {a.goal ? <GoalIcon icon={a.goal.icon} color={a.goal.color} size="sm" /> : null}
                   <span className="flex min-w-0 flex-col gap-0.5">
-                    <span className={`truncate text-base font-semibold ${a.done ? "text-faint line-through" : "text-text"}`}>{a.title}</span>
-                    <span className="flex min-w-0 items-center gap-2 text-xs text-faint">
-                      {a.endTime ? <span className="tabular">{`${a.time ?? ""}–${a.endTime}`}</span> : null}
+                    <span className={`line-clamp-2 text-base font-semibold sm:truncate ${a.done ? "text-faint line-through" : "text-text"}`}>{a.title}</span>
+                    <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-faint">
+                      {a.endTime ? <span className="tabular whitespace-nowrap">{`${a.time ?? ""}–${a.endTime}`}</span> : null}
                       {meta.length > 0 ? <span className="truncate">{meta.join(" · ")}</span> : null}
                       {a.location ? (
                         <span className="flex min-w-0 items-center gap-1 truncate">

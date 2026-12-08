@@ -11,11 +11,15 @@ function at(title: string, time: string | null, durationMinutes: number): Agenda
 }
 
 describe("monthWeeks", () => {
-  it("covers December 2026 from Monday 30 Nov in six weeks", () => {
+  it("covers December 2026 from Monday 30 Nov in five weeks, without a week of only January", () => {
     const weeks = monthWeeks(parseDate("2026-12-15"), 1);
-    expect(weeks).toHaveLength(6);
+    expect(weeks).toHaveLength(5);
     expect(weeks[0]?.[0]?.toString()).toBe("2026-11-30");
-    expect(weeks[5]?.[6]?.toString()).toBe("2027-01-10");
+    expect(weeks[4]?.[6]?.toString()).toBe("2027-01-03");
+  });
+
+  it("keeps six weeks when the month needs them", () => {
+    expect(monthWeeks(parseDate("2026-08-10"), 1)).toHaveLength(6);
   });
 
   it("starts on Sunday when the week does", () => {

@@ -4,10 +4,11 @@ import { parseDate, startOfWeek, type AgendaItem, type Temporal } from "@gp/core
 export const SLOTS = 96;
 const MAX_LANES = 4;
 
-/** Six weeks covering the month of `anchor` (neighbour days included). */
+/** The weeks (4 to 6) covering the month of `anchor`, neighbour days included. */
 export function monthWeeks(anchor: Temporal.PlainDate, weekStart: number): Temporal.PlainDate[][] {
   const first = startOfWeek(anchor.with({ day: 1 }), weekStart);
-  return Array.from({ length: 6 }, (_, w) => Array.from({ length: 7 }, (_, d) => first.add({ days: w * 7 + d })));
+  const weeks = Array.from({ length: 6 }, (_, w) => Array.from({ length: 7 }, (_, d) => first.add({ days: w * 7 + d })));
+  return weeks.filter((week) => week.some((day) => day.month === anchor.month));
 }
 
 export interface PlacedItem {

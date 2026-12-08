@@ -16,7 +16,7 @@ export default async function SignupPage() {
 
   return (
     <>
-      <h1 className="mb-6 text-3xl font-semibold tracking-tight">{t("signupTitle")}</h1>
+      <h1 className="mb-6 font-display text-title font-semibold tracking-tight text-balance sm:text-hero">{t("signupTitle")}</h1>
       <SignupForm />
       <OAuthButtons next="/" />
       <p className="mt-6 text-xs leading-relaxed text-faint">

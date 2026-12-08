@@ -128,9 +128,9 @@ export async function resetPassword(_prev: FormState, fd: FormData): Promise<For
 }
 
 export async function signInWithProvider(fd: FormData): Promise<void> {
+  // Google signs in on our own page (components/auth/google-button.tsx); this redirect flow is for Apple.
   const provider = str(fd, "provider");
-  const enabled = (provider === "google" && serverEnv.authGoogle) || (provider === "apple" && serverEnv.authApple);
-  if (!enabled || (provider !== "google" && provider !== "apple")) redirect("/login?error=provider_disabled");
+  if (provider !== "apple" || !serverEnv.authApple) redirect("/login?error=provider_disabled");
 
   const next = safeNext(str(fd, "next"));
   const callback = new URL("/auth/callback", await requestOrigin());

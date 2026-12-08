@@ -59,13 +59,16 @@
     "resetTitle": "Contraseña nueva",
     "resetSubmit": "Guardar y entrar",
     "or": "o",
-    "google": "Seguir con Google",
-    "apple": "Seguir con Apple",
+    "google": "Continuar con Google",
+    "apple": "Continuar con Apple",
+    "comingSoon": "Próximamente",
     "back": "Volver a entrar",
     "expiredTitle": "Tu sesión venció",
     "expiredBody": "Para seguir, volvé a entrar. No se perdió nada.",
     "expiredAction": "Entrar de nuevo",
-    "signOut": "Cerrar sesión"
+    "signOut": "Cerrar sesión",
+    "asideTitle": "Cada día que cumplís, se enciende una estrella",
+    "asideBody": "Un objetivo para el año, hábitos chicos para cada día y un cielo que se va llenando."
   },
   "errors": {
     "invalid_credentials": "El email o la contraseña no coinciden.",

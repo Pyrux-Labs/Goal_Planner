@@ -73,7 +73,7 @@ export function AppFrame({ items, settings, initialCollapsed, account, accountHr
       <aside
         aria-label={tn("main")}
         className={`fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-line bg-surface/90 px-3 py-4 transition-[width] duration-300 ease-out-expo md:flex ${
-          collapsed ? "w-19" : "w-60"
+          collapsed ? "w-19" : "w-64"
         }`}
       >
         <div className={`flex items-center ${collapsed ? "flex-col gap-3" : "justify-between gap-2 pl-1.5"}`}>
@@ -192,7 +192,7 @@ export function AppFrame({ items, settings, initialCollapsed, account, accountHr
         </div>
       </header>
 
-      <div className={`relative z-1 transition-[padding] duration-300 ease-out-expo ${collapsed ? "md:pl-19" : "md:pl-60"}`}>{children}</div>
+      <div className={`relative z-1 transition-[padding] duration-300 ease-out-expo ${collapsed ? "md:pl-19" : "md:pl-64"}`}>{children}</div>
 
       {/* Phone: floating new + tab bar */}
       <button

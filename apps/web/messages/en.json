@@ -61,11 +61,14 @@
     "or": "or",
     "google": "Continue with Google",
     "apple": "Continue with Apple",
+    "comingSoon": "Coming soon",
     "back": "Back to sign in",
     "expiredTitle": "Your session expired",
     "expiredBody": "Sign in again to continue. Nothing was lost.",
     "expiredAction": "Sign in again",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "asideTitle": "Every day you show up, a star lights up",
+    "asideBody": "One goal for the year, small habits for every day and a sky that keeps filling up."
   },
   "errors": {
     "invalid_credentials": "Email or password don't match.",
