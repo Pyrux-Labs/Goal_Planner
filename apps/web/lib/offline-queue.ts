@@ -1,13 +1,11 @@
 import { openDB, type DBSchema } from "idb";
 
 /**
- * Checks and values made without network. One op per occurrence (the last
+ * Checks made without network. One op per occurrence (the last
  * state wins), each with an idempotency key so a replay after a crash can't
  * overwrite a newer change made online.
  */
-type OfflineOp =
-  | { idem: string; itemId: string; occurrence: string; kind: "entry"; done: boolean }
-  | { idem: string; itemId: string; occurrence: string; kind: "value"; value: number | null };
+type OfflineOp = { idem: string; itemId: string; occurrence: string; kind: "entry"; done: boolean };
 
 interface QueueDb extends DBSchema {
   ops: { key: string; value: OfflineOp & { target: string } };
@@ -22,18 +20,21 @@ const db = () =>
 
 export const QUEUE_EVENT = "gp:queue";
 
-type NewOp = OfflineOp extends infer T ? (T extends OfflineOp ? Omit<T, "idem"> : never) : never;
+type NewOp = Omit<OfflineOp, "idem">;
 
 export async function enqueue(op: NewOp): Promise<void> {
   const d = await db();
-  await d.put("ops", { ...op, idem: crypto.randomUUID(), target: `${op.itemId}:${op.occurrence}` } as OfflineOp & { target: string });
+  await d.put("ops", { ...op, idem: crypto.randomUUID(), target: `${op.itemId}:${op.occurrence}` });
   window.dispatchEvent(new Event(QUEUE_EVENT));
 }
 
 /** Sends everything queued; returns how many ops the server took. */
 export async function flush(): Promise<number> {
   const d = await db();
-  const ops = await d.getAll("ops");
+  const stored = await d.getAll("ops");
+  // Queues written before measurable habits were removed may still hold value ops.
+  const ops = stored.filter((op) => op.kind === "entry");
+  for (const op of stored) if (op.kind !== "entry") await d.delete("ops", op.target);
   if (ops.length === 0) return 0;
   const response = await fetch("/api/sync", {
     method: "POST",

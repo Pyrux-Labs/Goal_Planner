@@ -8,7 +8,7 @@ import { resolvePrincipal, resourceMetadataUrl, takeRateLimit, type Principal } 
 
 const INSTRUCTIONS = `Goal Planner is the user's personal planner: goals, tasks, habits (some measured, like weight) and events, with repeating series.
 - Start with get_agenda for "what do I have…" questions; dates are in the user's time zone.
-- Occurrences are identified by item_id + occurrence (the original date). Use them with complete, log_value and move_item.
+- Occurrences are identified by item_id + occurrence (the original date). Use them with complete and move_item.
 - create_item accepts natural language in Spanish or English via \`text\`.
 - Every write returns action_id; offer undo when the user changes their mind.`;
 
@@ -26,7 +26,7 @@ function buildServer(p: Principal) {
         annotations: {
           readOnlyHint: !op.write,
           destructiveHint: op.name.startsWith("delete"),
-          idempotentHint: !op.write || op.name === "complete" || op.name === "log_value",
+          idempotentHint: !op.write || op.name === "complete",
           openWorldHint: false,
         },
       },

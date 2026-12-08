@@ -37,10 +37,6 @@ export interface ItemFormValues {
   notes: string | null;
   goalId: string | null;
   repeat: Repeat;
-  measure: "check" | "value";
-  unit: string | null;
-  dailyTarget: number | null;
-  targetOp: "gte" | "lte";
   visibility: Visibility;
   /** Minutes before; null = none, undefined = leave as is */
   reminder: number | null | undefined;
@@ -102,11 +98,6 @@ export function parseItemForm(fd: FormData): Parsed<ItemFormValues> {
       repeat = { kind: "none" };
   }
 
-  const measure = kind === "habit" && str(fd, "measure") === "value" ? "value" : "check";
-  const targetRaw = str(fd, "daily_target").replace(",", ".");
-  const dailyTarget = measure === "value" && targetRaw !== "" ? Number(targetRaw) : null;
-  if (dailyTarget !== null && !(dailyTarget > 0)) fields.daily_target = "invalid";
-
   const reminderRaw = fd.get("reminder");
   const reminder =
     typeof reminderRaw !== "string" ? undefined : reminderRaw === "" ? null : int(reminderRaw, 60);
@@ -124,10 +115,6 @@ export function parseItemForm(fd: FormData): Parsed<ItemFormValues> {
       notes: orNull(str(fd, "notes")),
       goalId: orNull(str(fd, "goal_id")),
       repeat,
-      measure,
-      unit: measure === "value" ? orNull(str(fd, "unit")) : null,
-      dailyTarget,
-      targetOp: str(fd, "target_op") === "lte" ? "lte" : "gte",
       visibility: asVisibility(str(fd, "visibility")),
       reminder,
     },
@@ -158,10 +145,6 @@ export function createPayload(v: ItemFormValues, tzid: string): Payload {
     location: v.location,
     notes: v.notes,
     goal_id: v.goalId,
-    measure: v.measure,
-    unit: v.unit,
-    daily_target: v.dailyTarget,
-    target_op: v.targetOp,
     visibility: v.visibility,
   };
 }
@@ -225,10 +208,6 @@ export function updatePlan(v: ItemFormValues, old: ItemRow, scope: Scope, occurr
       location: v.location,
       notes: v.notes,
       goal_id: v.goalId,
-      measure: v.measure,
-      unit: v.unit,
-      daily_target: v.dailyTarget,
-      target_op: v.targetOp,
       visibility: v.visibility,
     },
   };

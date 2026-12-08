@@ -2,27 +2,28 @@
 
 import type { ReactNode } from "react";
 import { useFormStatus } from "react-dom";
+import { buttonClass, type ButtonSize } from "./button";
 
 interface SubmitButtonProps {
   children: ReactNode;
-  variant?: "primary" | "danger" | "ghost";
+  variant?: "primary" | "danger" | "ghost" | "secondary";
+  size?: ButtonSize;
+  className?: string;
+  name?: string;
+  value?: string;
 }
 
-const VARIANTS = {
-  primary: "bg-accent text-on-accent hover:bg-accent-strong",
-  danger: "border border-accent text-accent-text hover:bg-accent hover:text-on-accent",
-  ghost: "border border-line text-text hover:bg-raised",
-} as const;
-
 /** Submit button that disables itself while its form action is pending. */
-export function SubmitButton({ children, variant = "primary" }: SubmitButtonProps) {
+export function SubmitButton({ children, variant = "primary", size = "md", className = "", name, value }: SubmitButtonProps) {
   const { pending } = useFormStatus();
   return (
     <button
       type="submit"
       disabled={pending}
       aria-busy={pending || undefined}
-      className={`h-11 rounded-xl px-4 text-sm font-semibold transition-colors disabled:opacity-60 ${VARIANTS[variant]}`}
+      {...(name ? { name } : {})}
+      {...(value ? { value } : {})}
+      className={buttonClass({ variant, size, className })}
     >
       {children}
     </button>

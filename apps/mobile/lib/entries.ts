@@ -13,18 +13,13 @@ const write = (queue: Queue) => AsyncStorage.setItem(KEY, JSON.stringify(queue))
 
 async function send(op: QueueOp): Promise<void> {
   const base = { p_item_id: op.itemId, p_occurrence: op.occurrence };
-  const { error } =
-    op.kind === "entry"
-      ? await supabase.rpc("set_entry", { ...base, p_status: op.done ? "done" : "undone" })
-      : op.value === null
-        ? await supabase.rpc("set_entry", { ...base, p_status: "undone" })
-        : await supabase.rpc("log_value", { ...base, p_value: op.value });
+  const { error } = await supabase.rpc("set_entry", { ...base, p_status: op.done ? "done" : "undone" });
   if (error) throw new Error(error.message);
 }
 
 export type SaveResult = "saved" | "queued" | "failed";
 
-/** Saves a check or value; without network it is queued and replayed by flush(). */
+/** Saves a check; without network it is queued and replayed by flush(). */
 export async function save(op: QueueOp): Promise<SaveResult> {
   try {
     await send(op);

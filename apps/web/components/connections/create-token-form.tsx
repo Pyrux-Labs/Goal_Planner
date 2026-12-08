@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useActionState, useState } from "react";
 import { createToken, type TokenState } from "@/lib/connection-actions";
 
-const field = "h-11 rounded-xl border border-line bg-raised px-3 text-sm";
+const field = "h-11 rounded-control border border-line bg-raised px-3 text-sm";
 
 /** New personal token; the value is shown once, right here. */
 export function CreateTokenForm() {
@@ -30,12 +30,12 @@ export function CreateTokenForm() {
             <option value="read_write">{t("readWrite")}</option>
           </select>
         </div>
-        <button type="submit" disabled={pending} className="h-11 rounded-xl bg-accent px-4 text-sm font-semibold text-on-accent disabled:opacity-60">
+        <button type="submit" disabled={pending} className="h-11 rounded-control bg-ember px-4 text-sm font-semibold text-on-accent shadow-panel transition-[filter] hover:brightness-110 disabled:opacity-60">
           {t("createToken")}
         </button>
       </form>
       {state.status === "created" ? (
-        <div className="flex flex-col gap-2 rounded-xl bg-raised p-3">
+        <div className="flex flex-col gap-2 rounded-control bg-raised p-3">
           <label htmlFor="new-token" className="text-sm font-medium">
             {t("tokenCreated", { name: state.name })}
           </label>
@@ -46,7 +46,7 @@ export function CreateTokenForm() {
             onFocus={(e) => {
               e.currentTarget.select();
             }}
-            className="h-11 rounded-lg border border-line bg-bg px-3 font-mono text-xs"
+            className="h-11 rounded-lg border border-line bg-bg px-3 tabular text-xs"
           />
           <div className="flex items-center gap-3">
             <button

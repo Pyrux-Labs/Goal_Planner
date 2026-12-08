@@ -24,7 +24,7 @@ export function ResetForm({ email }: { email: string }) {
         autoComplete="one-time-code"
         maxLength={6}
         required
-        className="font-mono tracking-[0.4em]"
+        className="tabular text-center text-xl font-bold tracking-widest"
       />
       <Field
         name="password"

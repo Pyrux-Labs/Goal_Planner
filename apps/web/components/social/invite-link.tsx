@@ -23,7 +23,7 @@ export function InviteLink({ itemId }: { itemId?: string }) {
           onFocus={(e) => {
             e.currentTarget.select();
           }}
-          className="h-11 rounded-xl border border-line bg-raised px-3 font-mono text-xs"
+          className="h-11 rounded-control border border-line bg-raised px-3 tabular text-xs"
         />
         <button
           type="button"
@@ -37,7 +37,7 @@ export function InviteLink({ itemId }: { itemId?: string }) {
               setCopied(true);
             });
           }}
-          className="h-11 rounded-xl bg-accent px-4 text-sm font-semibold text-on-accent"
+          className="h-11 rounded-control bg-ember px-4 text-sm font-semibold text-on-accent shadow-panel transition-[filter] hover:brightness-110"
         >
           {copied ? t("copied") : t("shareLink")}
         </button>
@@ -48,7 +48,7 @@ export function InviteLink({ itemId }: { itemId?: string }) {
   return (
     <form action={action}>
       {itemId ? <input type="hidden" name="item_id" value={itemId} /> : null}
-      <button type="submit" disabled={pending} className="h-11 w-full rounded-xl bg-raised px-4 text-sm font-semibold hover:bg-overlay disabled:opacity-60">
+      <button type="submit" disabled={pending} className="h-11 w-full rounded-control bg-raised px-4 text-sm font-semibold hover:bg-overlay disabled:opacity-60">
         {itemId ? t("inviteToItem") : t("inviteFriend")}
       </button>
       {state.status === "error" ? (

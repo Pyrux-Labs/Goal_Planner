@@ -16,7 +16,7 @@ export default async function OfflinePage() {
     <main id="main" className="mx-auto flex min-h-dvh max-w-sm flex-col items-center justify-center gap-3 px-6 text-center">
       <h1 className="text-2xl font-bold">{t("offline")}</h1>
       <p className="text-sm text-muted">{t("offlineBody")}</p>
-      <Link href="/" className="mt-2 flex h-11 items-center rounded-xl bg-accent px-5 text-sm font-semibold text-on-accent">
+      <Link href="/" className="mt-2 flex h-11 items-center rounded-control bg-ember px-5 text-sm font-semibold text-on-accent shadow-panel transition-[filter] hover:brightness-110">
         {t("retry")}
       </Link>
     </main>

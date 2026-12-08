@@ -5,9 +5,9 @@ test.describe("app shell", () => {
   test("signed out, / shows the landing page with no accessibility violations", async ({ page }) => {
     await page.goto("/");
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.getByRole("heading", { level: 1, name: /goals|hábitos|habits/i })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: /objetivo|goal/i })).toBeVisible();
     // Every screenshot loads (they come from next/image).
-    for (const img of await page.getByRole("img").all()) {
+    for (const img of await page.locator("img").all()) {
       await img.scrollIntoViewIfNeeded();
       await expect.poll(() => img.evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
     }

@@ -8,7 +8,7 @@ import { chromium, devices } from "@playwright/test";
 
 const [base = "http://localhost:3311", out = "../../docs/img/demo.gif"] = process.argv.slice(2);
 const dir = mkdtempSync(join(tmpdir(), "gp-demo-"));
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ["--font-render-hinting=none"] });
 const context = await browser.newContext({
   ...devices["Pixel 7"],
   locale: "es-AR",
@@ -20,16 +20,16 @@ const videoStart = Date.now();
 await page.goto(`${base}/login`);
 await page.getByLabel(/^email$/i).fill("gino@dev.local");
 await page.getByLabel(/contraseña/i).fill("password123");
-await page.getByRole("button", { name: /^entrar$/i }).click();
+await page.locator("main button[type=submit]").click();
 await page.waitForURL(`${base}/`);
 await page.waitForTimeout(1200);
 const startedAt = Date.now();
 
-const day = page.getByRole("article");
-await day.getByRole("checkbox", { name: /pagar el alquiler/i }).click();
+const day = page.locator("main:visible");
+await day.getByRole("checkbox", { name: /salir a correr/i }).click();
 await page.waitForTimeout(900);
 
-await page.getByRole("button", { name: /agregar/i }).first().click();
+await page.getByRole("button", { name: /^nuevo/i }).filter({ visible: true }).first().click();
 const sheet = page.getByRole("dialog", { name: /agregar/i });
 await sheet.getByRole("textbox", { name: /escribí/i }).pressSequentially("Cumple de Juli el domingo a las 20", { delay: 55 });
 await page.waitForTimeout(1300);
@@ -38,7 +38,7 @@ await page.waitForTimeout(1500);
 
 await page.getByRole("link", { name: /^calendario$/i }).filter({ visible: true }).click();
 await page.waitForTimeout(1800);
-await page.getByRole("link", { name: /^estadísticas$/i }).filter({ visible: true }).click();
+await page.getByRole("link", { name: /^(estadísticas|stats)$/i }).filter({ visible: true }).click();
 await page.waitForTimeout(1000);
 await page.mouse.wheel(0, 500);
 await page.waitForTimeout(1600);

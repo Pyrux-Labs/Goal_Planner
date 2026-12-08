@@ -25,7 +25,7 @@ export async function MonthView({ weeks, days, month, today, selected, label }: 
     <GridKeys label={label}>
       <div role="row" className="grid grid-cols-7 gap-1.5">
         {header.map((d) => (
-          <span key={d.toString()} role="columnheader" className="px-2 pt-1 text-xs text-muted">
+          <span key={d.toString()} role="columnheader" className="px-2 pb-1 text-xs font-bold text-faint first-letter:uppercase">
             <span aria-hidden="true" className="sm:hidden">
               {format.dateTime(utc(d), { weekday: "narrow", timeZone: "UTC" })}
             </span>
@@ -52,19 +52,19 @@ export async function MonthView({ weeks, days, month, today, selected, label }: 
                   tabIndex={key === selected ? 0 : -1}
                   aria-label={`${full}, ${t("dayItems", { count: items.length + habits.length })}`}
                   aria-current={isToday ? "date" : undefined}
-                  className={`flex h-16 flex-col gap-1 overflow-hidden rounded-xl px-1.5 py-1.5 sm:h-32 sm:px-2.5 sm:py-2 ${
+                  className={`flex h-16 flex-col gap-1 overflow-hidden rounded-control border px-1.5 py-1.5 transition-colors sm:h-32 sm:px-2.5 sm:py-2 ${
                     isToday
-                      ? "bg-raised ring-[1.5px] ring-accent ring-inset"
+                      ? "border-accent/70 bg-raised"
                       : inMonth
-                        ? "bg-surface hover:bg-raised"
-                        : "ring-1 ring-line ring-inset hover:bg-surface"
+                        ? "border-line bg-surface/80 hover:bg-raised"
+                        : "border-transparent hover:bg-surface"
                   }`}
                 >
                   <span className="flex items-center justify-between gap-1">
                     <span
-                      className={`text-[13px] font-semibold ${
+                      className={`tabular text-sm font-bold ${
                         isToday
-                          ? "flex h-6 min-w-6 items-center justify-center rounded-[7px] bg-accent px-1 font-bold text-on-accent"
+                          ? "flex h-6 min-w-6 items-center justify-center rounded-full bg-ember px-1.5 text-on-accent"
                           : inMonth
                             ? "text-text"
                             : "text-faint"
@@ -77,7 +77,7 @@ export async function MonthView({ weeks, days, month, today, selected, label }: 
                         {habits.slice(0, 3).map((h) => (
                           <span
                             key={h.key}
-                            className={`size-[7px] rounded-[2px] ${h.done ? "bg-accent" : "border border-ghost"}`}
+                            className={`size-1.5 rounded-full ${h.done ? "bg-accent" : "bg-ghost"}`}
                           />
                         ))}
                       </span>
@@ -93,7 +93,7 @@ export async function MonthView({ weeks, days, month, today, selected, label }: 
                     {items.slice(0, 3).map((a) => (
                       <span key={a.key} className="flex min-w-0 items-center gap-1.5 text-xs">
                         <span className={`size-1.5 shrink-0 rounded-full ${goalBg(a.goal?.color)}`} />
-                        {a.time ? <span className="font-mono text-[11px] text-faint">{a.time}</span> : null}
+                        {a.time ? <span className="tabular text-[11px] font-semibold text-faint">{a.time}</span> : null}
                         <span className={`truncate ${a.done ? "text-muted line-through" : "text-text"}`}>{a.title}</span>
                       </span>
                     ))}

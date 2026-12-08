@@ -1,11 +1,14 @@
 import { parseDate, startOfWeek, todayIn, type Temporal } from "@gp/core";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getFormatter, getLocale, getTranslations } from "next-intl/server";
-import { DayCard } from "@/components/today/day-card";
-import { QuickAdd } from "@/components/today/quick-add";
+import { getFormatter, getTranslations } from "next-intl/server";
+import { Suspense } from "react";
+import { GoalsPanel } from "@/components/goals/goal-progress-list";
+import { AgendaPanel, HabitsPanel } from "@/components/today/day-card";
 import { SwipeDay } from "@/components/today/swipe-day";
 import { WeekStrip } from "@/components/today/week-strip";
+import { buttonClass } from "@/components/ui/button";
+import { PageHeader, PageShell } from "@/components/ui/page";
 import { getAgenda } from "@/lib/agenda";
 import { getViewer } from "@/lib/profile";
 
@@ -33,33 +36,47 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
   const day = days.find((x) => x.date === selected.toString()) ?? { date: selected.toString(), habits: [], agenda: [], done: 0, total: 0 };
 
   const format = await getFormatter();
-  const locale = await getLocale();
+  const t = await getTranslations("today");
   const js = new Date(Date.UTC(selected.year, selected.month - 1, selected.day));
-  const month = format.dateTime(js, {
+  const isToday = selected.equals(today);
+  const weekday = format.dateTime(js, { weekday: "long", timeZone: "UTC" });
+  const date = format.dateTime(js, {
+    day: "numeric",
     month: "long",
     ...(selected.year === today.year ? {} : { year: "numeric" }),
     timeZone: "UTC",
   });
-  const heading = format.dateTime(js, { weekday: "long", day: "numeric", timeZone: "UTC" });
-  const t = await getTranslations("today");
+  const heading = isToday ? t("todayPrefix") : weekday;
 
   return (
-    <main id="main" className="mx-auto flex w-full max-w-xl flex-col gap-3 px-3 pt-2 pb-40 sm:pb-28">
-      <div className="flex items-center justify-between px-1">
-        <h1 className="text-[28px] font-bold tracking-tight first-letter:uppercase">{month}</h1>
-        {selected.equals(today) ? null : (
-          <Link href="/" className="flex h-11 items-center rounded-xl px-3 text-sm font-semibold text-accent-text hover:bg-raised">
-            {t("backToday")}
-          </Link>
-        )}
-      </div>
+    <PageShell>
+      <PageHeader
+        title={<span className="first-letter:uppercase">{heading}</span>}
+        subtitle={<span className="first-letter:uppercase">{isToday ? `${weekday}, ${date}` : date}</span>}
+        actions={
+          isToday ? null : (
+            <Link href="/" className={buttonClass({ variant: "secondary", size: "sm" })}>
+              {t("backToday")}
+            </Link>
+          )
+        }
+      />
       <WeekStrip days={days} selected={selected.toString()} today={today.toString()} />
       <SwipeDay prev={selected.subtract({ days: 1 }).toString()} next={selected.add({ days: 1 }).toString()}>
-        <DayCard day={day} heading={selected.equals(today) ? `${t("todayPrefix")}, ${heading}` : heading} />
+        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_23rem] xl:gap-6">
+          <div className="order-2 lg:order-1">
+            <AgendaPanel day={day} heading={t("agenda")} />
+          </div>
+          <div className="order-1 flex flex-col gap-5 lg:order-2 xl:gap-6">
+            <HabitsPanel day={day} />
+            <div className="hidden lg:block">
+              <Suspense fallback={<div className="h-64 animate-pulse rounded-panel bg-surface motion-reduce:animate-none" />}>
+                <GoalsPanel userId={id} timeZone={profile.timezone} />
+              </Suspense>
+            </div>
+          </div>
+        </div>
       </SwipeDay>
-      <div className="fixed inset-x-0 bottom-[76px] z-10 mx-auto w-full max-w-xl px-4 sm:bottom-4">
-        <QuickAdd key={selected.toString()} date={selected.toString()} locale={locale === "en" ? "en" : "es"} />
-      </div>
-    </main>
+    </PageShell>
   );
 }

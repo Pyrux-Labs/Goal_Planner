@@ -18,7 +18,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
 
   return (
     <>
-      <h1 className="mb-6 text-3xl font-semibold tracking-tight">{t("loginTitle")}</h1>
+      <h1 className="mb-6 font-display text-title font-semibold tracking-tight text-balance sm:text-hero">{t("loginTitle")}</h1>
       <LoginForm next={next} initialError={asErrorKey(params.error)} />
       <OAuthButtons next={next} />
       <div className="mt-8 flex flex-col gap-3 text-sm text-muted">

@@ -18,6 +18,8 @@ const serverSchema = z.object({
   // OAuth providers stay off until their credentials exist (see docs/PLAN-v2.md).
   AUTH_GOOGLE: flag,
   AUTH_APPLE: flag,
+  // Web OAuth client id for Google Identity Services (public; sign-in stays on our domain).
+  NEXT_PUBLIC_GOOGLE_CLIENT_ID: z.string().endsWith(".apps.googleusercontent.com").optional(),
   // Server-only key for jobs and token-authenticated routes (reminders, .ics feed).
   SUPABASE_SECRET_KEY: z.string().min(20).optional(),
   // Web push: reminders stay off until both VAPID keys exist.
@@ -47,6 +49,7 @@ const parsed = serverSchema.parse({
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || undefined,
   AUTH_GOOGLE: process.env.AUTH_GOOGLE || undefined,
   AUTH_APPLE: process.env.AUTH_APPLE || undefined,
+  NEXT_PUBLIC_GOOGLE_CLIENT_ID: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || undefined,
   SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY || undefined,
   NEXT_PUBLIC_VAPID_PUBLIC_KEY: process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || undefined,
   VAPID_PRIVATE_KEY: process.env.VAPID_PRIVATE_KEY || undefined,
@@ -78,7 +81,8 @@ export const serverEnv = {
   sentryDsn: parsed.SENTRY_DSN,
   supabaseUrl: parsed.NEXT_PUBLIC_SUPABASE_URL ?? "",
   supabaseKey: parsed.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "",
-  authGoogle: parsed.AUTH_GOOGLE,
+  /** Google sign-in needs the flag and the web client id. */
+  googleClientId: parsed.AUTH_GOOGLE ? (parsed.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? null) : null,
   authApple: parsed.AUTH_APPLE,
   supabaseSecretKey: parsed.SUPABASE_SECRET_KEY,
   vapid:

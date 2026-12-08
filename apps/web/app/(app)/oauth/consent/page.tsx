@@ -46,7 +46,7 @@ export default async function ConsentPage({ searchParams }: PageProps<"/oauth/co
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-1.5 text-sm font-medium">{t("access")}</legend>
           {(["read", "read_write"] as const).map((access) => (
-            <label key={access} className="flex cursor-pointer gap-3 rounded-xl border border-line bg-raised p-3 has-checked:border-accent">
+            <label key={access} className="flex cursor-pointer gap-3 rounded-control border border-line bg-raised p-3 has-checked:border-accent">
               <input type="radio" name="access" value={access} defaultChecked={access === "read"} className="mt-1 accent-accent" />
               <span>
                 <span className="block text-sm font-semibold">{access === "read" ? t("read") : t("readWrite")}</span>
@@ -56,10 +56,10 @@ export default async function ConsentPage({ searchParams }: PageProps<"/oauth/co
           ))}
         </fieldset>
         <div className="flex gap-2">
-          <button type="submit" name="decision" value="deny" className="h-11 flex-1 rounded-xl border border-line text-sm font-semibold hover:bg-raised">
+          <button type="submit" name="decision" value="deny" className="h-11 flex-1 rounded-control border border-line text-sm font-semibold hover:bg-raised">
             {t("deny")}
           </button>
-          <button type="submit" name="decision" value="approve" className="h-11 flex-1 rounded-xl bg-accent text-sm font-semibold text-on-accent">
+          <button type="submit" name="decision" value="approve" className="h-11 flex-1 rounded-control bg-ember text-sm font-semibold text-on-accent shadow-panel transition-[filter] hover:brightness-110">
             {t("approve")}
           </button>
         </div>

@@ -60,7 +60,7 @@ export const OPERATIONS = [
     name: "get_agenda",
     title: "Get agenda",
     description:
-      "Occurrences of tasks, habits and events per day in a date range (expanded from repeating series), with done state, values and goals. Use the returned item_id + occurrence to complete, log or move.",
+      "Occurrences of tasks, habits and events per day in a date range (expanded from repeating series), with done state and goals. Use the returned item_id + occurrence to complete or move.",
     write: false,
     input: agendaInput,
     run: async (p, { from, to }) => {
@@ -71,7 +71,7 @@ export const OPERATIONS = [
         items: raw.items as ItemRow[],
         exceptions: raw.exceptions as ItemExceptionRow[],
         entries: raw.entries as EntryRow[],
-        goals: raw.goals as Pick<GoalRow, "id" | "title" | "color">[],
+        goals: raw.goals as Pick<GoalRow, "id" | "title" | "color" | "icon">[],
         from: Temporal.PlainDate.from(from),
         to: Temporal.PlainDate.from(to),
         timeZone: p.timeZone,
@@ -94,10 +94,7 @@ export const OPERATIONS = [
             recurring: a.recurring,
             done: a.done,
             status: a.status,
-            value: a.value,
-            unit: a.unit,
-            daily_target: a.dailyTarget,
-            goal: a.goal ? { id: a.goal.id, title: a.goal.title } : null,
+            goal: a.goal ? { id: a.goal.id, title: a.goal.title, icon: a.goal.icon } : null,
           })),
         })),
       };
@@ -114,7 +111,7 @@ export const OPERATIONS = [
   op({
     name: "list_goals",
     title: "List goals",
-    description: "All the user's goals with their dates, targets and metric habit.",
+    description: "All the user's goals with their dates, icon and color.",
     write: false,
     input: z.object({}),
     run: (p) => call(p, "list_goals", {}),
@@ -219,14 +216,6 @@ export const OPERATIONS = [
     run: (p, input, key) => call(p, "set_entry", input, key),
   }),
   op({
-    name: "log_value",
-    title: "Log value",
-    description: "Log the value of a measurable habit for one day (e.g. weight 84.5). Meeting the daily target marks it done.",
-    write: true,
-    input: z.object({ item_id: id, occurrence: date, value: z.number().min(-1e9).max(1e9), note: z.string().max(1000).optional() }),
-    run: (p, input, key) => call(p, "log_value", input, key),
-  }),
-  op({
     name: "delete_item",
     title: "Delete item",
     description: 'Delete an item, or for repeating series only one occurrence ("this") or it and the following ones.',
@@ -237,7 +226,7 @@ export const OPERATIONS = [
   op({
     name: "create_goal",
     title: "Create goal",
-    description: "Create a goal with dates, optionally tracking a measurable habit (metric_item_id) toward target_value.",
+    description: "Create a goal with dates. Optional icon (a lucide name from the curated list) and color; link items to it with goal_id. Progress is the completion of its items.",
     write: true,
     input: z.object({ goal: schemas.goalCreate }),
     run: (p, input, key) => call(p, "create_goal", input, key),

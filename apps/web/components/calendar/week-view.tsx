@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useOptimistic, useRef, useState, useTransition, type DragEvent, type KeyboardEvent } from "react";
 import { EntryCheck } from "@/components/today/entry-check";
+import { DIALOG, DIALOG_PANEL } from "@/components/ui/dialog";
 import { Toast } from "@/components/ui/toast";
 import type { AgendaDay, AgendaItem } from "@gp/core";
 import { layoutDay, SLOTS } from "@/lib/calendar-layout";
@@ -132,7 +133,7 @@ export function WeekView({ days, headers, today, nowMinutes }: WeekViewProps) {
   }
 
   return (
-    <div className="flex min-h-0 flex-col rounded-[22px] bg-surface">
+    <div className="flex min-h-0 flex-col overflow-hidden rounded-panel border border-line bg-surface/90">
       <p className="sr-only">{t("moveHint")}</p>
       {/* Day headers */}
       <div className="grid grid-cols-[3.5rem_repeat(7,minmax(0,1fr))] border-b border-line">
@@ -147,10 +148,10 @@ export function WeekView({ days, headers, today, nowMinutes }: WeekViewProps) {
             // Phones stack the weekday over the number; wider screens put them side by side.
             className="flex h-14 min-w-0 flex-col items-center justify-center gap-0.5 border-l border-line px-1 hover:bg-raised sm:flex-row sm:justify-start sm:gap-2 sm:px-3"
           >
-            <span className="max-w-full truncate text-[11px] text-muted sm:text-xs">{h.weekday}</span>
+            <span className="max-w-full truncate text-[11px] font-bold text-faint first-letter:uppercase sm:text-xs">{h.weekday}</span>
             <span
-              className={`text-sm font-semibold sm:text-[15px] ${
-                h.date === today ? "flex h-6 min-w-6 items-center justify-center rounded-lg bg-accent font-bold text-on-accent sm:h-7 sm:min-w-7" : ""
+              className={`tabular font-display text-sm font-semibold sm:text-base ${
+                h.date === today ? "flex h-6 min-w-6 items-center justify-center rounded-full bg-ember px-1 text-on-accent sm:h-7 sm:min-w-7" : ""
               }`}
             >
               {h.day}
@@ -161,7 +162,7 @@ export function WeekView({ days, headers, today, nowMinutes }: WeekViewProps) {
 
       {/* Habits and all-day row */}
       <div className="grid grid-cols-[3.5rem_repeat(7,minmax(0,1fr))] border-b border-line">
-        <span className="px-2 pt-3 text-[11px] text-faint">{t("habits")}</span>
+        <span className="px-2 pt-3 text-[11px] font-semibold text-faint">{t("habits")}</span>
         {shown.map((d) => (
           <div key={d.date} className="flex min-h-11 min-w-0 flex-col justify-center gap-1 border-l border-line px-2 py-1.5">
             {d.habits.length > 0 ? (
@@ -170,7 +171,7 @@ export function WeekView({ days, headers, today, nowMinutes }: WeekViewProps) {
                   <span
                     key={h.key}
                     title={h.title}
-                    className={`size-3.5 rounded-[4px] ${h.done ? "bg-accent" : "border-[1.5px] border-ghost"}`}
+                    className={`size-3.5 rounded-sm ${h.done ? "bg-accent" : "border-2 border-ghost"}`}
                   >
                     <span className="sr-only">{`${h.title}: ${h.done ? "✓" : "—"}`}</span>
                   </span>
@@ -183,7 +184,7 @@ export function WeekView({ days, headers, today, nowMinutes }: WeekViewProps) {
                 <Link
                   key={a.key}
                   href={`/items/${a.itemId}?occ=${a.occurrence}` as Route}
-                  className="truncate rounded-md bg-raised px-1.5 py-0.5 text-[11px] font-semibold"
+                  className="truncate rounded-md border border-line bg-raised px-1.5 py-0.5 text-[11px] font-semibold"
                 >
                   {a.title}
                 </Link>
@@ -209,7 +210,7 @@ export function WeekView({ days, headers, today, nowMinutes }: WeekViewProps) {
         <div className="grid grid-cols-[3.5rem_repeat(7,minmax(0,1fr))]">
           <div aria-label={t("hours")} className="grid grid-rows-[repeat(96,12px)]">
             {Array.from({ length: 24 }, (_, h) => (
-              <span key={h} className={`row-span-4 pr-2 text-right font-mono text-[11px] text-faint ${h === 0 ? "invisible" : "-translate-y-2"}`}>
+              <span key={h} className={`tabular row-span-4 pr-2 text-right text-[11px] font-semibold text-faint ${h === 0 ? "invisible" : "-translate-y-2"}`}>
                 {`${pad(h)}:00`}
               </span>
             ))}
@@ -227,7 +228,7 @@ export function WeekView({ days, headers, today, nowMinutes }: WeekViewProps) {
                   onDrop(e, d.date);
                 }}
                 className={`relative grid grid-cols-12 grid-rows-[repeat(96,12px)] border-l border-line bg-[repeating-linear-gradient(to_bottom,var(--color-line)_0,var(--color-line)_1px,transparent_1px,transparent_48px)] ${
-                  isToday ? "bg-accent/[0.03]" : ""
+                  isToday ? "bg-accent/5" : ""
                 }`}
               >
                 {placed.map(({ item, row, span, lane, lanes }) => (
@@ -244,9 +245,9 @@ export function WeekView({ days, headers, today, nowMinutes }: WeekViewProps) {
                     onKeyDown={(e) => {
                       onBlockKey(e, item, d.date);
                     }}
-                    className={`relative z-[1] m-0.5 flex min-w-0 cursor-grab flex-col gap-0.5 overflow-hidden rounded-lg px-2 py-1 active:cursor-grabbing ${colStart(lane, lanes)} ${COL_SPAN[lanes] ?? "col-span-12"} row-start-${String(row)} row-span-${String(span)} ${item.done ? "opacity-70" : ""}`}
+                    className={`relative z-1 m-0.5 flex min-w-0 cursor-grab flex-col gap-0.5 overflow-hidden rounded-lg px-2 py-1 active:cursor-grabbing ${colStart(lane, lanes)} ${COL_SPAN[lanes] ?? "col-span-12"} row-start-${String(row)} row-span-${String(span)} ${item.done ? "opacity-70" : ""}`}
                   >
-                    <span aria-hidden="true" className={`absolute inset-0 -z-[1] opacity-20 ${goalBg(item.goal?.color)}`} />
+                    <span aria-hidden="true" className={`absolute inset-0 -z-1 opacity-20 ${goalBg(item.goal?.color)}`} />
                     <span className="flex min-w-0 items-center gap-1.5">
                       {item.kind === "task" ? (
                         <span className="scale-75">
@@ -261,7 +262,7 @@ export function WeekView({ days, headers, today, nowMinutes }: WeekViewProps) {
                         {item.title}
                       </Link>
                     </span>
-                    <span className="font-mono text-[11px] text-muted">
+                    <span className="tabular text-[11px] font-semibold text-muted">
                       {item.time}
                       {item.endTime ? `–${item.endTime}` : ""}
                     </span>
@@ -286,9 +287,10 @@ export function WeekView({ days, headers, today, nowMinutes }: WeekViewProps) {
         onClose={() => {
           setPending(null);
         }}
-        className="m-auto w-[min(92vw,22rem)] rounded-2xl bg-surface p-5 text-text backdrop:bg-bg/70"
+        className={`${DIALOG} sm:max-w-sm`}
       >
-        <h2 id="move-scope-title" className="mb-4 text-lg font-semibold">
+        <div className={DIALOG_PANEL}>
+        <h2 id="move-scope-title" className="font-display text-lg font-semibold">
           {t("moveScope")}
         </h2>
         <div className="flex flex-col gap-2">
@@ -300,7 +302,7 @@ export function WeekView({ days, headers, today, nowMinutes }: WeekViewProps) {
                 if (pending) commit(pending, scope);
                 dialogRef.current?.close();
               }}
-              className="h-11 rounded-xl bg-raised px-3 text-left text-sm font-semibold hover:bg-overlay"
+              className="h-12 rounded-control border border-line bg-raised px-4 text-left text-sm font-semibold transition-colors hover:border-ghost hover:bg-overlay"
             >
               {ti(`scope_${scope}`)}
             </button>
@@ -308,10 +310,11 @@ export function WeekView({ days, headers, today, nowMinutes }: WeekViewProps) {
           <button
             type="button"
             onClick={() => dialogRef.current?.close()}
-            className="h-11 rounded-xl px-3 text-sm text-muted hover:text-text"
+            className="h-11 rounded-control px-3 text-sm font-semibold text-muted hover:text-text"
           >
             {t("cancel")}
           </button>
+        </div>
         </div>
       </dialog>
       <Toast

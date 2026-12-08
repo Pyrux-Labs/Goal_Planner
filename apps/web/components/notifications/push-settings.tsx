@@ -46,7 +46,7 @@ function keyBytes(base64url: string): Uint8Array<ArrayBuffer> {
   return out;
 }
 
-const button = "flex h-11 items-center justify-center rounded-xl px-4 text-sm font-semibold disabled:opacity-60";
+const button = "flex h-11 items-center justify-center rounded-control px-4 text-sm font-semibold disabled:opacity-60";
 
 /**
  * Two-step permission: our own explanation and button first, the browser
@@ -105,7 +105,7 @@ export function PushSettings({ publicKey }: { publicKey: string | null }) {
     <div className="flex flex-col gap-3" aria-busy={pending}>
       <p className="text-sm text-muted">{t("body")}</p>
       {current === "ios-install" ? (
-        <p className="rounded-xl bg-raised p-3 text-sm">{t("iosInstall")}</p>
+        <p className="rounded-control bg-raised p-3 text-sm">{t("iosInstall")}</p>
       ) : current === "unsupported" ? (
         <p className="text-sm text-muted">{t("unsupported")}</p>
       ) : current === "denied" ? (
@@ -126,7 +126,7 @@ export function PushSettings({ publicKey }: { publicKey: string | null }) {
           onClick={() => {
             enable(publicKey);
           }}
-          className={`${button} bg-accent text-on-accent hover:brightness-110`}
+          className={`${button} bg-ember text-on-accent shadow-panel transition-[filter] hover:brightness-110`}
         >
           {t("enable")}
         </button>

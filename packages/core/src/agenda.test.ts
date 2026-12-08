@@ -12,10 +12,6 @@ function item(partial: Partial<AgendaItemRow> & Pick<AgendaItemRow, "id" | "titl
     tzid: BA,
     duration_minutes: 0,
     rrule: null,
-    measure: "check",
-    unit: null,
-    daily_target: null,
-    target_op: "gte",
     ...partial,
   };
 }
@@ -25,7 +21,7 @@ const range = { from: parseDate("2026-12-07"), to: parseDate("2026-12-13") };
 describe("buildAgenda", () => {
   const items = [
     item({ id: "gym", title: "Gym", kind: "habit", dtstart: "2026-11-02T00:00:00", all_day: true, rrule: "FREQ=WEEKLY;BYDAY=MO,WE,FR" }),
-    item({ id: "peso", title: "Peso", kind: "habit", dtstart: "2026-11-01T00:00:00", all_day: true, rrule: "FREQ=DAILY", measure: "value", unit: "kg", daily_target: 85, target_op: "lte" }),
+    item({ id: "peso", title: "Peso", kind: "habit", dtstart: "2026-11-01T00:00:00", all_day: true, rrule: "FREQ=DAILY" }),
     item({ id: "dentist", title: "Dentista", kind: "event", dtstart: "2026-12-09T10:00:00", all_day: false, duration_minutes: 60, goal_id: "g1" }),
     item({ id: "trip", title: "Viaje", kind: "event", dtstart: "2026-12-11T00:00:00", all_day: true, duration_minutes: 3 * 1440 }),
     item({ id: "call", title: "Llamar", kind: "task", dtstart: "2026-12-09T08:00:00", all_day: false, duration_minutes: 30 }),
@@ -36,11 +32,11 @@ describe("buildAgenda", () => {
       { item_id: "gym", occurrence_date: "2026-12-11", cancelled: true, dtstart: null, duration_minutes: null, title: null, notes: null, location: null },
     ],
     entries: [
-      { item_id: "gym", occurrence_date: "2026-12-09", status: "done", value: null },
-      { item_id: "peso", occurrence_date: "2026-12-09", status: "done", value: 86 },
-      { item_id: "peso", occurrence_date: "2026-12-10", status: "done", value: 84.5 },
+      { item_id: "gym", occurrence_date: "2026-12-09", status: "done" },
+      { item_id: "peso", occurrence_date: "2026-12-09", status: "undone" },
+      { item_id: "peso", occurrence_date: "2026-12-10", status: "done" },
     ],
-    goals: [{ id: "g1", title: "Salud", color: "#9db49a" }],
+    goals: [{ id: "g1", title: "Salud", color: "sage", icon: "heart-pulse" }],
     ...range,
     timeZone: BA,
   });
@@ -64,11 +60,11 @@ describe("buildAgenda", () => {
       ["Dentista", "10:00"],
     ]);
     expect(wed.agenda[1]?.endTime).toBe("11:00");
-    expect(wed.agenda[1]?.goal?.title).toBe("Salud");
+    expect(wed.agenda[1]?.goal).toMatchObject({ title: "Salud", icon: "heart-pulse" });
   });
 
-  it("counts tasks and habits, judging value habits by their target", () => {
-    expect(day("2026-12-09")).toMatchObject({ done: 1, total: 3 }); // gym ✓, peso 86 > 85 ✗, call ✗
+  it("counts tasks and habits by their entry status", () => {
+    expect(day("2026-12-09")).toMatchObject({ done: 1, total: 3 }); // gym ✓, peso undone ✗, call ✗
     expect(day("2026-12-10").habits.find((h) => h.itemId === "peso")?.done).toBe(true);
   });
 

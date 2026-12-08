@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
-import { Field } from "@/components/ui/field";
+import { CONTROL, Field } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { updateProfile } from "@/lib/account-actions";
@@ -17,7 +17,7 @@ interface ProfileFormProps {
   timeZones: readonly string[];
 }
 
-const selectClass = "h-11 rounded-xl border border-line bg-raised px-3 text-base text-text";
+const selectClass = CONTROL;
 
 export function ProfileForm({ mode, username, displayName, timezone, weekStart, timeZones }: ProfileFormProps) {
   const t = useTranslations("onboarding");
@@ -60,7 +60,7 @@ export function ProfileForm({ mode, username, displayName, timezone, weekStart, 
         <legend className="mb-1.5 text-sm font-medium">{t("weekStart")}</legend>
         <div className="flex gap-2">
           {([1, 7] as const).map((day) => (
-            <label key={day} className="flex h-11 flex-1 items-center gap-2 rounded-xl border border-line bg-raised px-3 has-checked:border-accent">
+            <label key={day} className="flex h-11 flex-1 items-center gap-2 rounded-control border border-line bg-raised px-3 has-checked:border-accent">
               <input type="radio" name="week_start" value={day} defaultChecked={weekStart === day} className="accent-accent" />
               {day === 1 ? t("monday") : t("sunday")}
             </label>

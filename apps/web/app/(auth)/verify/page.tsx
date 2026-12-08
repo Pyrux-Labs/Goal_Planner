@@ -18,7 +18,7 @@ export default async function VerifyPage({ searchParams }: PageProps<"/verify">)
 
   return (
     <>
-      <h1 className="mb-3 text-3xl font-semibold tracking-tight">{t("verifyTitle")}</h1>
+      <h1 className="mb-3 font-display text-title font-semibold tracking-tight text-balance sm:text-hero">{t("verifyTitle")}</h1>
       <p className="mb-6 text-muted">{t("verifyBody", { email })}</p>
       <VerifyForm email={email} next={next} />
     </>

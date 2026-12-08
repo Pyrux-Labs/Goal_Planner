@@ -18,7 +18,7 @@ export function ThemeSwitch() {
         {(["dark", "light"] as const).map((value) => (
           <label
             key={value}
-            className="flex h-11 flex-1 cursor-pointer items-center gap-2 rounded-xl border border-line bg-raised px-3 has-checked:border-accent"
+            className="flex h-11 flex-1 cursor-pointer items-center gap-2 rounded-control border border-line bg-raised px-3 has-checked:border-accent"
           >
             <input
               type="radio"

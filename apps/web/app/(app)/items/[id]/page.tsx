@@ -3,7 +3,10 @@ import type { Metadata, Route } from "next";
 import { getTranslations } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
+import { Users } from "lucide-react";
 import { DeleteItemForm, ItemForm } from "@/components/items/item-form";
+import { buttonClass } from "@/components/ui/button";
+import { PageHeader, PageShell } from "@/components/ui/page";
 import { isIsoDate, itemFormContext, pickString } from "@/lib/item-page";
 import { getViewer } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
@@ -42,13 +45,16 @@ export default async function EditItemPage({ params, searchParams }: PageProps<"
   const kind = item.kind === "habit" || item.kind === "event" ? item.kind : "task";
 
   return (
-    <main id="main" className="mx-auto flex w-full max-w-xl flex-col gap-4 px-4 pt-4 pb-28">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-[28px] font-bold tracking-tight">{t("edit")}</h1>
-        <Link href={`/items/${id}/people` as Route} className="flex h-11 items-center rounded-xl bg-raised px-4 text-sm font-semibold hover:bg-overlay">
-          {t("people")}
-        </Link>
-      </div>
+    <PageShell width="medium">
+      <PageHeader
+        title={t("edit")}
+        actions={
+          <Link href={`/items/${id}/people` as Route} className={buttonClass({ variant: "secondary" })}>
+            <Users className="size-4.5" strokeWidth={1.9} />
+            {t("people")}
+          </Link>
+        }
+      />
       <ItemForm
         initial={{
           id,
@@ -62,10 +68,6 @@ export default async function EditItemPage({ params, searchParams }: PageProps<"
           notes: exception?.notes ?? item.notes ?? "",
           goalId: item.goal_id ?? "",
           repeat: fromRrule(item.rrule),
-          measure: item.measure === "value" ? "value" : "check",
-          unit: item.unit ?? "",
-          dailyTarget: item.daily_target === null ? "" : String(item.daily_target),
-          targetOp: item.target_op === "lte" ? "lte" : "gte",
           visibility: item.visibility === "friends" || item.visibility === "members" ? item.visibility : "private",
           reminder: reminders?.[0] ? String(reminders[0].offset_minutes) : "",
         }}
@@ -75,6 +77,6 @@ export default async function EditItemPage({ params, searchParams }: PageProps<"
         cancelHref={`/?d=${date}` as Route}
       />
       <DeleteItemForm id={id} occurrence={occurrence} recurring={occurrence !== null} back={date} />
-    </main>
+    </PageShell>
   );
 }

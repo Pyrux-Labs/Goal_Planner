@@ -1,7 +1,8 @@
+import { parseDate, type AgendaDay } from "@gp/core";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { parseDate, type AgendaDay } from "@gp/core";
 
 interface WeekStripProps {
   days: readonly AgendaDay[];
@@ -10,23 +11,9 @@ interface WeekStripProps {
 }
 
 const dayHref = (date: string): Route => `/?d=${date}` as Route;
+const arrow = "grid size-10 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-raised hover:text-text";
 
-function Dots({ day }: { day: AgendaDay }) {
-  const filled = day.total === 0 ? 0 : Math.round((day.done / day.total) * 3);
-  return (
-    <span aria-hidden="true" className="flex gap-0.5">
-      {[0, 1, 2].map((i) => (
-        <span
-          key={i}
-          className={`size-[5px] rounded-[1.5px] ${i < filled ? "bg-accent" : day.total > 0 ? "bg-ghost" : "bg-ghost opacity-40"}`}
-        />
-      ))}
-    </span>
-  );
-}
-
-const arrow = "flex size-11 shrink-0 items-center justify-center rounded-xl text-muted hover:bg-raised hover:text-text";
-
+/** The week as seven days, each with how much of it got done. */
 export async function WeekStrip({ days, selected, today }: WeekStripProps) {
   const t = await getTranslations("today");
   const format = await getFormatter();
@@ -35,18 +22,17 @@ export async function WeekStrip({ days, selected, today }: WeekStripProps) {
   const next = parseDate(first).add({ days: 7 }).toString();
 
   return (
-    <nav aria-label={t("week")} className="flex items-center gap-1">
+    <nav aria-label={t("week")} className="flex items-center gap-1 sm:gap-2">
       <Link prefetch href={dayHref(prev)} aria-label={t("prevWeek")} className={arrow}>
-        <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
-          <path d="M12.5 4L6.5 10l6 6" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" />
-        </svg>
+        <ChevronLeft className="size-5" strokeWidth={1.75} />
       </Link>
-      <ol className="grid min-w-0 grow grid-cols-7">
+      <ol className="grid min-w-0 grow grid-cols-7 gap-1 sm:gap-2">
         {days.map((day) => {
           const date = parseDate(day.date);
           const js = new Date(Date.UTC(date.year, date.month - 1, date.day));
           const isSelected = day.date === selected;
           const isToday = day.date === today;
+          const ratio = day.total === 0 ? 0 : day.done / day.total;
           const full = format.dateTime(js, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
           return (
             <li key={day.date}>
@@ -54,22 +40,29 @@ export async function WeekStrip({ days, selected, today }: WeekStripProps) {
                 href={dayHref(day.date)}
                 aria-current={isSelected ? "date" : undefined}
                 aria-label={`${isToday ? `${t("todayPrefix")}, ` : ""}${t("dayLabel", { date: full, done: day.done, total: day.total })}`}
-                className={`flex h-[68px] flex-col items-center justify-center gap-1 rounded-[14px] ${isSelected ? "bg-raised" : "hover:bg-raised/60"}`}
+                className={`flex h-20 flex-col items-center justify-center gap-1.5 rounded-panel border transition-colors ${
+                  isSelected ? "border-accent/60 bg-raised" : "border-transparent hover:bg-raised/70"
+                }`}
               >
-                <span className={`text-[11px] font-medium uppercase ${isSelected || isToday ? "text-accent-text" : "text-faint"}`}>
-                  {format.dateTime(js, { weekday: "narrow", timeZone: "UTC" })}
+                <span className={`text-xs font-bold ${isToday ? "text-accent-text" : "text-faint"}`}>
+                  <span className="sm:hidden">{format.dateTime(js, { weekday: "narrow", timeZone: "UTC" })}</span>
+                  <span className="hidden first-letter:uppercase sm:inline">{format.dateTime(js, { weekday: "short", timeZone: "UTC" })}</span>
                 </span>
-                <span className={`text-[17px] ${isSelected ? "font-bold" : "font-semibold"}`}>{date.day}</span>
-                <Dots day={day} />
+                <span className={`tabular font-display text-lg font-semibold ${isToday && !isSelected ? "text-accent-text" : ""}`}>{date.day}</span>
+                <span aria-hidden="true" className="h-1 w-7 overflow-hidden rounded-full bg-overlay">
+                  <progress
+                    max={1}
+                    value={ratio}
+                    className="block h-full w-full appearance-none bg-transparent [&::-moz-progress-bar]:bg-accent [&::-webkit-progress-bar]:bg-transparent [&::-webkit-progress-value]:bg-accent"
+                  />
+                </span>
               </Link>
             </li>
           );
         })}
       </ol>
       <Link prefetch href={dayHref(next)} aria-label={t("nextWeek")} className={arrow}>
-        <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
-          <path d="M7.5 4l6 6-6 6" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" />
-        </svg>
+        <ChevronRight className="size-5" strokeWidth={1.75} />
       </Link>
     </nav>
   );

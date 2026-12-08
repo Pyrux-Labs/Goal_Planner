@@ -1,10 +1,8 @@
-import { meetsTarget, type AgendaDay, type AgendaItem } from "@gp/core";
+import type { AgendaDay, AgendaItem } from "@gp/core";
 import type { QueueOp } from "./queue-core";
 
 function applyOne(item: AgendaItem, op: QueueOp): AgendaItem {
-  if (op.kind === "entry") return { ...item, status: op.done ? "done" : "undone", done: op.done };
-  const done = op.value !== null && (item.dailyTarget === null || meetsTarget(op.value, item.dailyTarget, item.targetOp));
-  return { ...item, value: op.value, status: op.value === null ? "undone" : item.status, done };
+  return { ...item, status: op.done ? "done" : "undone", done: op.done };
 }
 
 /** The day as the user sees it with local changes on top (optimistic or still queued). */

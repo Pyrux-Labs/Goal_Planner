@@ -1,32 +1,34 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { signedInUser } from "./support";
+import { signedInUser, todayHeading } from "./support";
 
 const A11Y_TAGS = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"];
 
 async function quickAdd(page: Page, text: string) {
-  await page.getByRole("button", { name: /agregar|add/i }).first().click();
+  await page.getByRole("button", { name: /^(nuevo|new)\b/i }).filter({ visible: true }).first().click();
   const sheet = page.getByRole("dialog", { name: /agregar|add/i });
   await sheet.getByRole("textbox", { name: /escribí|type what/i }).fill(text);
   return sheet;
 }
 
-const dayCard = (page: Page) => page.getByRole("article");
+/** The visible screen (Next keeps the previous route mounted but hidden). */
+const dayCard = (page: Page) => page.locator("main:visible");
 
 test.describe("quick add", () => {
   test("parses, previews and creates an event on the right day", async ({ page, locale }) => {
     await signedInUser(page, "qa");
     const es = locale?.startsWith("es") ?? true;
     const sheet = await quickAdd(page, es ? "Dentista pasado mañana a las 10" : "Dentista the day after tomorrow at 10am");
-    await expect(sheet.getByRole("combobox", { name: /tipo|type/i })).toHaveValue("event");
-    await expect(sheet.getByRole("textbox", { name: /^(título|title)$/i })).toHaveValue("Dentista");
+    await expect(sheet.getByRole("radio", { name: /^(evento|event)$/i })).toBeChecked();
+    // One title field: the parsed title is shown, not asked again.
+    await expect(sheet.getByText("Dentista", { exact: true })).toBeVisible();
     await expect(sheet.getByLabel(/^(hora|time)$/i)).toHaveValue("10:00");
     await sheet.getByRole("button", { name: /crear evento|create event/i }).click();
 
     await expect(sheet).toBeHidden();
     await expect(page).toHaveURL(/\?d=\d{4}-\d{2}-\d{2}$/);
     await expect(dayCard(page).getByText("Dentista")).toBeVisible();
-    await expect(dayCard(page).getByText("10:00")).toBeVisible();
+    await expect(dayCard(page).getByText("10:00", { exact: true })).toBeVisible();
 
     const results = await new AxeBuilder({ page }).withTags(A11Y_TAGS).analyze();
     expect(results.violations).toEqual([]);
@@ -35,7 +37,7 @@ test.describe("quick add", () => {
   test("a habit from a phrase repeats on its weekdays", async ({ page, locale }) => {
     await signedInUser(page, "qh");
     const sheet = await quickAdd(page, locale?.startsWith("es") ?? true ? "gym lun mie vie 19hs" : "gym mon wed fri 7pm");
-    await expect(sheet.getByRole("combobox", { name: /tipo|type/i })).toHaveValue("habit");
+    await expect(sheet.getByRole("radio", { name: /^(hábito|habit)$/i })).toBeChecked();
     await sheet.getByRole("button", { name: /crear hábito|create habit/i }).click();
     await expect(sheet).toBeHidden();
     // It lands on its first day (the next Mon/Wed/Fri) and a week later it is there again.
@@ -76,17 +78,17 @@ test.describe("items", () => {
     const axe = await new AxeBuilder({ page }).withTags(A11Y_TAGS).analyze();
     expect(axe.violations).toEqual([]);
 
-    await page.getByLabel(/^(título|title)$/i).fill("Recital");
-    await page.getByLabel(/^(hora|time)$/i).fill("21:00");
-    await page.getByLabel(/duración|duration/i).fill("180");
-    await page.getByLabel(/^(lugar|location)$/i).fill("Anfiteatro");
+    await page.locator("main:visible").getByLabel(/^(título|title)$/i).fill("Recital");
+    await page.locator("main:visible").getByLabel(/^(hora|time)$/i).fill("21:00");
+    await page.locator("main:visible").getByLabel(/duración|duration/i).fill("180");
+    await page.locator("main:visible").getByLabel(/^(lugar|location)$/i).fill("Anfiteatro");
     await page.getByRole("button", { name: /^(guardar|save)$/i }).click();
 
     await expect(dayCard(page).getByText("Recital")).toBeVisible();
-    await expect(dayCard(page).getByText(/Anfiteatro · 3 h/)).toBeVisible();
+    await expect(dayCard(page).getByRole("link", { name: /recital.*3 h.*anfiteatro/i })).toBeVisible();
 
     await dayCard(page).getByRole("link", { name: /recital/i }).click();
-    await page.getByLabel(/^(título|title)$/i).fill("Recital Fito");
+    await page.locator("main:visible").getByLabel(/^(título|title)$/i).fill("Recital Fito");
     await page.getByRole("button", { name: /^(guardar|save)$/i }).click();
     await expect(dayCard(page).getByText("Recital Fito")).toBeVisible();
 
@@ -98,9 +100,9 @@ test.describe("items", () => {
   test("a weekly task: delete only one occurrence, then edit this and following", async ({ page }) => {
     await signedInUser(page, "rec");
     await page.goto("/items/new");
-    await page.getByLabel(/^(título|title)$/i).fill("Inyección");
-    await page.getByLabel(/^(repetición|repeat)$/i).selectOption("weekly");
-    await page.getByLabel(/cantidad de veces|number of times/i).fill("4");
+    await page.locator("main:visible").getByLabel(/^(título|title)$/i).fill("Inyección");
+    await page.locator("main:visible").getByLabel(/^(repetición|repeat)$/i).selectOption("weekly");
+    await page.locator("main:visible").getByLabel(/cantidad de veces|number of times/i).fill("4");
     await page.getByRole("button", { name: /^(guardar|save)$/i }).click();
     await expect(dayCard(page).getByText("Inyección")).toBeVisible();
 
@@ -116,7 +118,7 @@ test.describe("items", () => {
     await page.getByRole("link", { name: /semana siguiente|next week/i }).click();
     await page.getByRole("navigation", { name: /semana|week/i }).getByRole("link", { name: /, 0 (de|of) 1/ }).click();
     await dayCard(page).getByRole("link", { name: /inyección/i }).click();
-    await page.getByLabel(/^(título|title)$/i).fill("Inyección B12");
+    await page.locator("main:visible").getByLabel(/^(título|title)$/i).fill("Inyección B12");
     await page.getByRole("radio", { name: /este y los siguientes|this and following/i }).first().check();
     await page.getByRole("button", { name: /^(guardar|save)$/i }).click();
     await expect(dayCard(page).getByText("Inyección B12")).toBeVisible();
@@ -127,38 +129,28 @@ test.describe("items", () => {
     await expect(dayCard(page).getByText("Inyección", { exact: true })).toBeVisible({ timeout: 15_000 });
   });
 
-  test("a measurable habit and a goal that tracks it", async ({ page }) => {
-    await signedInUser(page, "val");
+  test("a goal with a suggested icon, a habit tied to it, progress when it's done", async ({ page }) => {
+    await signedInUser(page, "goal");
+    await page.goto("/goals/new");
+    await page.locator("main:visible").getByLabel(/^(nombre|name)$/i).fill("Correr una maratón");
+    // The icon follows the title: running → footprints.
+    await expect(page.getByRole("radio", { name: "footprints" })).toBeChecked();
+    await page.locator("main button[type=submit]").click();
+    await expect(page.getByRole("heading", { name: "Correr una maratón" }).filter({ visible: true })).toBeVisible();
+
     await page.goto("/items/new?kind=habit");
-    await page.getByLabel(/^(título|title)$/i).fill("Peso");
-    await page.getByLabel(/cómo se mide|how it's measured/i).selectOption("value");
-    await page.getByLabel(/objetivo diario|daily target/i).selectOption("lte");
-    await page.getByLabel(/^(valor|value)$/i).fill("85");
-    await page.getByLabel(/^(unidad|unit)$/i).fill("kg");
-    await page.getByLabel(/^(repetición|repeat)$/i).selectOption("daily");
+    await page.locator("main:visible").getByLabel(/^(título|title)$/i).fill("Salir a correr");
+    await page.locator("main:visible").getByLabel(/^(repetición|repeat)$/i).selectOption("daily");
+    await page.getByRole("radio", { name: "Correr una maratón" }).check({ force: true });
     await page.getByRole("button", { name: /^(guardar|save)$/i }).click();
 
-    await dayCard(page).getByRole("button", { name: /valor de "peso"|value for "peso"/i }).click();
-    await dayCard(page).getByRole("textbox", { name: /peso/i }).fill("84,5");
-    await dayCard(page).getByRole("button", { name: /^(guardar|save)$/i }).click();
-    await expect(dayCard(page).getByText(/84[,.]5 kg/)).toBeVisible();
-    await expect(dayCard(page).getByText(/1 de 1 hechos|1 of 1 done/)).toBeVisible();
-
-    await page.getByRole("link", { name: /^goals$/i }).first().click();
-    await expect(page.getByText(/todavía no tenés goals|no goals yet/i)).toBeVisible();
-    await page.getByRole("link", { name: /nuevo goal|new goal/i }).click();
-    await page.getByLabel(/^(nombre|name)$/i).fill("Bajar a 80 kg");
-    await page.getByLabel(/hábito medible|measurable habit/i).selectOption({ label: "Peso (kg)" });
-    await page.getByLabel(/^(meta|target)$/i).fill("80");
-    await page.getByRole("button", { name: /^(guardar|save)$/i }).click();
-
-    await expect(page.getByText("Bajar a 80 kg")).toBeVisible();
-    await expect(page.getByText(/ahora 84[,.]5 kg|now 84[,.]5 kg/i)).toBeVisible();
+    await expect(todayHeading(page)).toBeVisible();
+    const habit = page.getByRole("checkbox", { name: /salir a correr/i }).filter({ visible: true });
+    await habit.check();
+    await expect(habit).toBeChecked();
+    await page.reload();
+    await expect(page.getByText(/100\s?%/).filter({ visible: true }).first()).toBeVisible();
     const axe = await new AxeBuilder({ page }).withTags(A11Y_TAGS).analyze();
     expect(axe.violations).toEqual([]);
-
-    await page.getByRole("link", { name: /bajar a 80 kg/i }).click();
-    await page.getByRole("button", { name: /borrar goal|delete goal/i }).click();
-    await expect(page.getByText(/todavía no tenés goals|no goals yet/i)).toBeVisible();
   });
 });

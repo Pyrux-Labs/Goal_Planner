@@ -43,8 +43,8 @@ select throws_ok(
   '23514', null, 'malformed rrule is rejected'
 );
 select throws_ok(
-  $$ select public.create_item('{"kind": "task", "title": "x", "dtstart": "2026-01-01", "measure": "value"}') $$,
-  '23514', null, 'value measure only for habits'
+  $$ select public.create_item('{"kind": "habit", "title": "x", "dtstart": "2026-01-01", "measure": "value"}') $$,
+  '22023', 'invalid_field', 'measurable habits are gone: measure is rejected'
 );
 
 -- ------------------------------------------------- entries are idempotent
@@ -64,14 +64,8 @@ select throws_ok(
   '22023', 'occurrence_out_of_range', 'cannot complete before the series starts'
 );
 
-select public.create_item('{"kind": "habit", "title": "Peso", "dtstart": "2026-01-01", "rrule": "FREQ=DAILY", "measure": "value", "unit": "kg", "daily_target": 85, "target_op": "lte"}');
-select public.log_value((select id from public.items where title = 'Peso'), '2026-01-10', 91.4);
-select public.log_value((select id from public.items where title = 'Peso'), '2026-01-10', 91.2);
-select results_eq(
-  $$ select status, value from public.entries e join public.items i on i.id = e.item_id where i.title = 'Peso' $$,
-  $$ values ('done'::text, 91.2::numeric) $$,
-  'log_value overwrites the value of the same occurrence'
-);
+select public.create_item('{"kind": "habit", "title": "Peso", "dtstart": "2026-01-01", "rrule": "FREQ=DAILY"}');
+select hasnt_function('public', 'log_value', 'log_value is gone with measurable habits');
 
 -- --------------------------------------------------------- scoped deletes
 select public.delete_item((select id from public.items where title = 'Gym'), 'this', '2026-01-07');

@@ -13,6 +13,7 @@ Goal Planner — personal planner (goals, tasks, measurable habits, events) with
 
 - pnpm only (no npm/yarn). Node ≥ 22 (Vercel runs Node 26).
 - TypeScript strict + `noUncheckedIndexedAccess`. Never `any`, `as any`, `@ts-ignore`.
+- Design system: `apps/web/DESIGN.md` (tokens, type, radii, layout, anti-generic rules); product context `apps/web/PRODUCT.md`. ESLint blocks arbitrary radii, hex in `className` and `max-w-xl` in app pages; CI runs `impeccable detect`.
 - Tailwind for everything. Semantic tokens (`bg-surface`, `text-muted`, `text-accent-text`…) live in `apps/web/app/globals.css`; raw hex values only there. Dark is default, light via `data-theme="light"` (next-themes).
 - Animations with `motion` (Framer Motion); never `useEffect` for animation or data fetching.
 - `"use client"` only with real interactivity. Mobile first.

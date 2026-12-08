@@ -177,7 +177,7 @@ function Row({ item, onChange }: { item: AgendaItem; onChange: (op: QueueOp) => 
   const time = item.allDay ? (item.kind === "habit" ? null : t("allDay")) : item.time;
   return (
     <View className="min-h-14 flex-row items-center gap-3 rounded-2xl bg-surface px-4 py-3">
-      {item.kind === "event" ? null : item.measure === "value" ? null : (
+      {item.kind === "event" ? null : (
         <Pressable
           role="checkbox"
           aria-checked={item.done}
@@ -192,38 +192,7 @@ function Row({ item, onChange }: { item: AgendaItem; onChange: (op: QueueOp) => 
       <View className="flex-1">
         <Text className={`font-sans text-base ${item.done ? "text-muted line-through" : "text-text"}`}>{item.title}</Text>
         {time ? <Text className="font-sans text-sm text-faint">{time}</Text> : null}
-        {item.dailyTarget !== null ? (
-          <Text className="font-sans text-sm text-faint">{t("target", { op: t(item.targetOp), value: `${String(item.dailyTarget)}${item.unit ? ` ${item.unit}` : ""}` })}</Text>
-        ) : null}
       </View>
-      {item.kind !== "event" && item.measure === "value" ? <ValueEntry item={item} onChange={onChange} /> : null}
-    </View>
-  );
-}
-
-function ValueEntry({ item, onChange }: { item: AgendaItem; onChange: (op: QueueOp) => void }) {
-  const t = useTranslations("today");
-  const [text, setText] = useState(item.value === null ? "" : String(item.value));
-  function commit() {
-    const trimmed = text.trim().replace(",", ".");
-    const value = trimmed === "" ? null : Number(trimmed);
-    if (value !== null && !Number.isFinite(value)) return;
-    if (value === item.value) return;
-    onChange({ itemId: item.itemId, occurrence: item.occurrence, kind: "value", value });
-  }
-  return (
-    <View className="flex-row items-center gap-1.5">
-      <TextInput
-        accessibilityLabel={t("logValue", { title: item.title })}
-        value={text}
-        onChangeText={setText}
-        onEndEditing={commit}
-        onSubmitEditing={commit}
-        keyboardType="decimal-pad"
-        returnKeyType="done"
-        className={`font-sans min-h-11 w-20 rounded-xl border bg-raised px-2 text-right text-base text-text ${item.done ? "border-accent" : "border-line"}`}
-      />
-      {item.unit ? <Text className="font-sans text-sm text-muted">{item.unit}</Text> : null}
     </View>
   );
 }

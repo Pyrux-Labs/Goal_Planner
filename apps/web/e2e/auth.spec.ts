@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { PASSWORD, completeOnboarding, createUser, login, readCode, uniqueEmail } from "./support";
+import { PASSWORD, completeOnboarding, createUser, login, readCode, todayHeading, uniqueEmail } from "./support";
 
 const A11Y_TAGS = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"];
 
@@ -72,7 +72,7 @@ test.describe("account lifecycle", () => {
     expect((await page.request.get("/api/export")).status()).toBe(401);
 
     await login(page, email);
-    await expect(page.getByRole("heading", { level: 2, name: /^(hoy|today),/i })).toBeVisible();
+    await expect(todayHeading(page)).toBeVisible();
 
     await page.goto("/settings");
     await page.getByLabel(/escribí tu email|type your email/i).fill("wrong@e2e.local");
@@ -108,6 +108,6 @@ test.describe("account lifecycle", () => {
     await page.getByLabel(/código|code/i).fill(await readCode(email));
     await page.getByLabel(/contraseña nueva|new password/i).fill("brandnew2027");
     await page.getByRole("button", { name: /guardar y entrar|save and sign in/i }).click();
-    await expect(page).toHaveURL(/\/onboarding$/);
+    await expect(page).toHaveURL(/\/onboarding\/(welcome|profile)$/);
   });
 });

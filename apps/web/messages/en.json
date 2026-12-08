@@ -1,13 +1,12 @@
 {
   "meta": {
     "title": "Goal Planner",
-    "description": "Goals, measurable habits and events in one calendar."
+    "description": "Your goal for the year, one habit at a time."
   },
   "soon": {
     "title": "Goal Planner 2.0",
     "headline": "We're rebuilding it from scratch.",
-    "body": "Goals, measurable habits and events in one calendar, with reminders and a connection to your AI assistant. Back soon.",
-    "madeBy": "A <pyrux>Pyrux</pyrux> project"
+    "body": "Goals, habits and events in one calendar, with reminders and your AI assistant. We'll be back soon."
   },
   "shell": {
     "today": "Today",
@@ -16,7 +15,12 @@
     "offline": "Offline",
     "syncing": "Syncing…",
     "offlineBody": "This screen wasn't saved on the device yet. Your agenda for the next 14 days works offline.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "new": "New",
+    "expand": "Expand menu",
+    "collapse": "Collapse menu",
+    "theme": "Theme",
+    "language": "Language"
   },
   "nav": {
     "today": "Today",
@@ -25,7 +29,8 @@
     "goals": "Goals",
     "calendar": "Calendar",
     "stats": "Stats",
-    "friends": "Friends"
+    "friends": "Friends",
+    "profile": "Your profile"
   },
   "auth": {
     "email": "Email",
@@ -55,11 +60,14 @@
     "or": "or",
     "google": "Continue with Google",
     "apple": "Continue with Apple",
+    "comingSoon": "Coming soon",
     "back": "Back to sign in",
     "expiredTitle": "Your session expired",
     "expiredBody": "Sign in again to continue. Nothing was lost.",
     "expiredAction": "Sign in again",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "asideTitle": "Every day you show up, a star lights up",
+    "asideBody": "One goal for the year, small habits for every day and a sky that keeps filling up."
   },
   "errors": {
     "invalid_credentials": "Email or password don't match.",
@@ -81,8 +89,8 @@
     "nothing_left": "No repetitions left from that date."
   },
   "onboarding": {
-    "title": "Let's set up your profile",
-    "body": "Two things and you're in. You can change them later in Settings.",
+    "title": "Set up your profile",
+    "body": "This is how friends find you. Time zone and language are already detected.",
     "username": "Username",
     "usernameHint": "How friends find you. Lowercase, numbers and _.",
     "displayName": "Name",
@@ -90,7 +98,54 @@
     "weekStart": "Week starts on",
     "monday": "Monday",
     "sunday": "Sunday",
-    "submit": "Get started"
+    "submit": "Continue",
+    "metaTitle": "Welcome",
+    "stepOf": "Step {step} of {total}",
+    "slides": "How it works",
+    "slide_goal_title": "Start with what you want to achieve this year",
+    "slide_goal_body": "A goal is the big one: run a 10K, graduate, save for a trip. Give it an icon, a color and a date.",
+    "slide_habits_title": "Break it into everyday habits",
+    "slide_habits_body": "Big things come from small ones. Every habit you check pushes your goal's bar forward.",
+    "slide_day_title": "Your day, in order and in sight",
+    "slide_day_body": "Today brings habits, tasks and events together. Streaks show how many days in a row you kept it up.",
+    "demoGoal": "Run my first 10K",
+    "demoHabit1": "Go for a run",
+    "demoHabit2": "Stretch 10 minutes",
+    "demoHabit3": "Sleep 8 hours",
+    "demoStreak": "5 days in a row",
+    "next": "Next",
+    "start": "Get started",
+    "skip": "Skip for now",
+    "goalTitle": "What do you want to achieve in {year}?",
+    "goalBody": "One goal to start. It runs until December 31st and you can add more later.",
+    "goalLabel": "Your goal",
+    "goalPlaceholder": "Type your goal",
+    "example1": "Run my first 10K",
+    "example2": "Read 12 books",
+    "example3": "Save for a trip",
+    "goalSubmit": "Create goal",
+    "habitsTitle": "Pick up to 3 habits",
+    "habitsTitleGoal": "What will you do every day to get there?",
+    "habitsBody": "Start small. Three you keep beat ten you drop.",
+    "ideas": "Ideas",
+    "habitLabel": "Habit {n}",
+    "habitPlaceholder": "E.g. Read 20 minutes",
+    "removeHabit": "Remove this habit",
+    "addHabit": "Add another",
+    "habitsNote": "They repeat every day. You can change the days and time later.",
+    "habitsSubmit": "{count, plural, =0 {Continue} one {Create 1 habit} other {Create # habits}}",
+    "doneTitle": "Your year starts today",
+    "doneBody": "{goals, plural, =0 {No goals yet} one {1 goal} other {# goals}} and {habits, plural, =0 {no habits} one {1 habit} other {# habits}}. Every day you complete lights up a dot in your sky.",
+    "doneSubmit": "Go to Today",
+    "ideas_health": "Walk 30 minutes|Drink 2 liters of water|Sleep 8 hours|Stretch 10 minutes",
+    "ideas_learning": "Read 20 minutes|Study 1 hour|Review vocabulary|Write a summary",
+    "ideas_career": "Plan the day|One focused hour|Learn something new|Clear the inbox",
+    "ideas_money": "Log expenses|Skip takeout|Check the budget|Set savings aside",
+    "ideas_creative": "Draw 15 minutes|Practice the instrument|Write one page|Take a photo",
+    "ideas_people": "Call someone I love|Dinner without screens|Send a kind message|Walk the dog",
+    "ideas_home": "Tidy up 10 minutes|Cook at home|Water the plants|Make the bed",
+    "ideas_travel": "Put money aside for the trip|Practice the language|Research the destination|Walk 10,000 steps",
+    "ideas_general": "Read 20 minutes|Meditate 10 minutes|Go for a walk|Plan the day"
   },
   "settings": {
     "title": "Settings",
@@ -136,7 +191,7 @@
     "agenda": "Agenda",
     "allDay": "All day",
     "emptyTitle": "Free day",
-    "emptyBody": "Nothing for this day. Add something below: \"gym mon wed fri 7pm\".",
+    "emptyBody": "Nothing scheduled. Type what you need to do, like \"dentist thursday 10am\", and it lands in place.",
     "prevWeek": "Previous week",
     "nextWeek": "Next week",
     "backToday": "Go to today",
@@ -147,27 +202,24 @@
     "loading": "Loading…",
     "markDone": "Mark \"{title}\" as done",
     "markUndone": "Unmark \"{title}\"",
-    "logValue": "Value for \"{title}\"",
     "save": "Save",
     "saveFailed": "Couldn't save. Try again.",
     "undo": "Undo",
     "undone": "Undone",
     "edit": "Edit \"{title}\"",
-    "target": "target {op} {value}",
-    "gte": "≥",
-    "lte": "≤",
     "dayLabel": "{date}, {done} of {total} done",
     "todayPrefix": "Today",
     "swipeHint": "Swipe to change day",
-    "savedOffline": "Saved offline. It syncs when you're back online."
+    "savedOffline": "Saved offline. It syncs when you're back online.",
+    "noHabits": "No habits for this day. Habits repeat on their own: try \"read 20 min every day\".",
+    "addSomething": "Add something"
   },
   "quickAdd": {
     "open": "Add",
-    "placeholder": "Dentist on thursday at 10am",
+    "placeholder": "What do you want to add?",
     "hint": "Type what you want to add",
     "sheet": "Add",
     "kind": "Type",
-    "title": "Title",
     "when": "When",
     "repeat": "Repeats",
     "none": "Doesn't repeat",
@@ -176,7 +228,10 @@
     "create_task": "Create task",
     "create_habit": "Create habit",
     "create_event": "Create event",
-    "allDay": "all day"
+    "allDay": "all day",
+    "examples": "Try \"gym mon wed fri 7pm\" or \"dentist thursday 10am\"",
+    "titlePending": "Type above and it takes shape here",
+    "titleRequired": "Say what it is: type a title."
   },
   "items": {
     "new": "New",
@@ -212,13 +267,6 @@
     "countHint": "Empty = forever. E.g. 9 injections.",
     "rrule": "Rule",
     "rruleHint": "RFC 5545 format, e.g. FREQ=MONTHLY;BYDAY=1MO",
-    "measure": "How it's measured",
-    "measure_check": "Done / not done",
-    "measure_value": "With a value (kg, minutes, glasses)",
-    "unit": "Unit",
-    "target": "Daily target",
-    "target_gte": "At least",
-    "target_lte": "At most",
     "reminder": "Reminder",
     "reminder_none": "No reminder",
     "reminder_0": "At the time",
@@ -238,42 +286,59 @@
     "details": "Details",
     "schedule": "When",
     "recurringNote": "It repeats. Choose below which ones the change applies to.",
-    "targetValue": "Value",
     "visibility": "Who sees it",
     "visibility_private": "Only me",
     "visibility_friends": "My friends",
     "visibility_members": "Only people sharing it",
-    "people": "People"
+    "people": "People",
+    "titlePlaceholder": "What is it?"
   },
   "goals": {
     "title": "Goals",
     "new": "New goal",
     "edit": "Edit goal",
-    "emptyTitle": "No goals yet",
-    "emptyBody": "A goal groups tasks and habits (\"Get down to 85 kg\", \"Pass English\") and shows your progress.",
+    "emptyTitle": "Your year starts with a goal",
+    "emptyBody": "A goal groups habits and tasks (\"Run my first 10K\", \"Fluent English\") and shows how far you've come.",
     "name": "Name",
     "description": "Description",
     "start": "Starts",
     "end": "Ends",
     "color": "Color",
-    "metric": "Measurable habit",
-    "noMetric": "No numeric target",
-    "target": "Target",
-    "direction": "Direction",
-    "decrease": "Get down to",
-    "increase": "Get up to",
     "progress": "{percent}% done",
     "completion": "{done} of {expected} done",
-    "metricNow": "Now {current} {unit} · target {target}",
-    "noData": "No entries yet",
     "daysLeft": "{count, plural, =0 {Ends today} one {1 day left} other {# days left}}",
     "ended": "Ended",
     "save": "Save",
     "delete": "Delete goal",
     "deleteItems": "Also delete its tasks and habits",
     "items": "Tasks and habits",
-    "noItems": "No linked items. Pick this goal when creating a task or habit.",
-    "metricHint": "Only habits with a value (e.g. Weight in kg)."
+    "noItems": "No habits or tasks yet. Pick this goal when you create them.",
+    "seeAll": "See all",
+    "emptyShort": "No goals for this year yet.",
+    "subtitle": "What you want to achieve this year, and how far you are.",
+    "newSubtitle": "Name it, pick an icon and a deadline. Habits and tasks fill it up.",
+    "endedTitle": "Finished",
+    "icon": "Icon",
+    "useSuggested": "Use the suggested one",
+    "namePlaceholder": "Run my first 10K",
+    "descriptionPlaceholder": "Why you want it, how you'll know you made it",
+    "preview": "Preview",
+    "previewHint": "How it looks in Today and the calendar",
+    "color_accent": "Coral",
+    "color_gold": "Gold",
+    "color_sage": "Green",
+    "color_sky": "Sky",
+    "color_rose": "Rose",
+    "color_violet": "Violet",
+    "iconGroup_health": "Health and body",
+    "iconGroup_learning": "Learning",
+    "iconGroup_career": "Work",
+    "iconGroup_money": "Money",
+    "iconGroup_creative": "Creativity",
+    "iconGroup_people": "People",
+    "iconGroup_home": "Home",
+    "iconGroup_travel": "Travel",
+    "iconGroup_general": "General"
   },
   "calendar": {
     "title": "Calendar",
@@ -311,18 +376,15 @@
     "streak": "Streak",
     "best": "Best",
     "days": "{count, plural, one {# time} other {# times}}",
-    "values": "Values",
-    "chartLabel": "{title}: from {first} to {last}{target}",
-    "chartTarget": ", target {target}",
-    "target": "target {value}",
-    "year": "Your year",
-    "yearLabel": "Daily completion over the last 12 months: {completed} of {due} done",
-    "trend": "By month",
-    "lockedTitle": "Full year",
-    "less": "Less",
-    "more": "More",
+    "yearLabel": "Your year in dots: {completed} of {due} done",
+    "lockedTitle": "Your whole year",
     "done": "Done",
-    "name": "Name"
+    "name": "Name",
+    "yearTitle": "Your {year} sky",
+    "yearBody": "Every dot is a day, from January at the center to December at the edge. Days you got everything done shine.",
+    "fullDays": "Full days",
+    "yearCompletion": "Year completion",
+    "bestStreak": "Best streak"
   },
   "reminders": {
     "at": "At {time}",
@@ -472,7 +534,8 @@
     "notifyBody": "A nudge when someone in the group is done (at most one a day, never in your quiet hours).",
     "on": "On",
     "off": "Off",
-    "leave": "Leave this habit"
+    "leave": "Leave this habit",
+    "subtitle": "What your friends are up to and what they share with you."
   },
   "socialPush": {
     "title": "{name} is done",
@@ -495,57 +558,64 @@
     "annual_stats": "Annual stats"
   },
   "landing": {
-    "metaTitle": "Goal Planner: goals, habits and events in one calendar",
-    "metaDescription": "Plan goals, measurable habits, tasks and events in one calendar. Reminders, stats, friends and a connection to your AI assistant.",
+    "metaTitle": "Goal Planner: your goal for the year, one habit at a time",
+    "metaDescription": "Pick a goal for the year, turn it into daily habits and watch your sky light up. Calendar, reminders, friends and your AI assistant.",
     "login": "Sign in",
     "signup": "Sign up",
-    "headline": "Your goals, your habits and your week, in one place.",
-    "lede": "Type \"dentist Thursday at 10\" and it's scheduled. Check off what you did and see how you're doing, day by day and month by month.",
+    "headline": "One goal for the year. One habit a day.",
+    "lede": "Goal Planner turns what you want to achieve into small things to do today. Every day you show up a star lights up, and the year becomes a sky that keeps filling up.",
     "cta": "Start for free",
     "haveAccount": "I have an account",
-    "free": "Free, no ads. Works on your phone and your computer, and installs as an app.",
-    "todayAlt": "The Today screen: checked habits, the rent and an appointment.",
-    "quickKicker": "Quick add",
-    "quickTitle": "Write it the way you'd say it. Goal Planner figures out the rest.",
-    "quick1": {
-      "in": "Dentist Thursday at 10",
-      "out": "Event on Thursday, 10:00"
+    "free": "Free, no ads. Works on your phone and computer, and installs as an app.",
+    "skyLabel": "A sample year: each dot is a day, the ones you completed glow.",
+    "todayAlt": "The Today screen on a computer: the day's agenda, habits and goals with their progress.",
+    "howKicker": "How it works",
+    "howTitle": "From the big goal to what you do today",
+    "step1": {
+      "title": "Pick a goal",
+      "body": "Run a 10K, graduate, save for a trip. Give it an icon, a color and a date."
     },
-    "quick2": {
-      "in": "Read 20 minutes every day",
-      "out": "Daily habit, 20 minutes"
+    "step2": {
+      "title": "Break it into habits",
+      "body": "Two or three small things you can keep up: a morning run, 20 minutes of reading, logging your spending."
     },
-    "quick3": {
-      "in": "Gym Monday, Wednesday and Friday at 7",
-      "out": "Habit Mon, Wed and Fri, 07:00"
+    "step3": {
+      "title": "Show up today",
+      "body": "Check off what you did. The goal moves forward on its own and your streak grows."
     },
-    "habits": {
-      "title": "Habits and events in the same calendar",
-      "body": "On a computer, the week with habits on top and times below. Drag an event to move it, choose whether it changes that day or the whole series, and you can always undo. On a phone, each day is a card you swipe through.",
-      "alt": "Desktop week view: a habits row and a time grid."
-    },
-    "stats": {
-      "title": "Stats that tell you something",
-      "body": "Completion by month, by weekday and by habit, with current and best streaks. See which days get hard without spreadsheets.",
-      "alt": "Monthly stats: completion, best day and streaks per habit."
-    },
-    "desktop": {
-      "title": "The whole month at a glance",
-      "body": "Every day with its events and a mark for the habits you completed. Everything works with the keyboard too.",
-      "alt": "Desktop month view with events and habits."
-    },
-    "ai": {
-      "title": "Connect it to your AI assistant",
-      "body": "Claude, ChatGPT or whatever you use can read your agenda and add things for you, through MCP or a REST API. You choose its permissions and disconnect it whenever you want.",
-      "link": "How to connect it →"
-    },
+    "devicesTitle": "On your computer and your phone",
+    "devicesBody": "On a computer you see the whole day, your habits and goals at a glance. On your phone, just what you need to check things off on the bus.",
+    "phoneAlt": "The Today screen on a phone.",
+    "calendarTitle": "Your whole month in one calendar",
+    "calendarBody": "Events, tasks and a mark for each habit you completed, day by day. Type \"dentist Thursday at 10\" and it's scheduled.",
+    "calendarAlt": "Month view of the calendar with events and habits.",
+    "statsTitle": "Your year, as a sky",
+    "statsBody": "Stats by month, by weekday and by habit, with current and best streaks. See which days are hard for you, no spreadsheets.",
+    "statsAlt": "Stats: the year sky and completion by habit.",
     "friends": {
       "title": "With friends, if you want",
       "body": "Share a habit with someone, see how they're doing and send kudos. Everything is private except what you choose to show."
     },
+    "ai": {
+      "title": "Your AI runs it",
+      "body": "Claude, ChatGPT or whatever you use can read your agenda and add things for you, through MCP or a REST API. You choose the permissions.",
+      "link": "How to connect it"
+    },
     "closing": "Start today. Tomorrow you'll already have a streak.",
-    "madeBy": "A <pyrux>Pyrux</pyrux> project",
-    "privacy": "Privacy",
-    "terms": "Terms"
+    "footer": {
+      "madeBy": "Made by <pyrux>Pyrux</pyrux>",
+      "privacy": "Privacy",
+      "terms": "Terms",
+      "api": "API",
+      "rights": "© {year} Pyrux",
+      "nav": "Site links"
+    }
+  },
+  "notFound": {
+    "title": "This page doesn't exist",
+    "body": "The link may be wrong or the page was deleted. Your data is where you left it.",
+    "today": "Go to Today",
+    "home": "Go home",
+    "login": "Log in"
   }
 }

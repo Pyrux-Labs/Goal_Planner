@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
+import { CONTROL } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { updateProfile } from "@/lib/account-actions";
@@ -14,7 +15,7 @@ interface PreferencesFormProps {
   defaultVisibility: string;
 }
 
-const control = "h-11 rounded-xl border border-line bg-raised px-3 text-base text-text";
+const control = CONTROL;
 
 export function PreferencesForm({ locale, quietStart, quietEnd, defaultVisibility }: PreferencesFormProps) {
   const t = useTranslations("settings");

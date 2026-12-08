@@ -13,7 +13,6 @@ export interface StatOccurrence {
   /** Local date the occurrence belongs to. */
   date: string;
   done: boolean;
-  value: number | null;
 }
 
 export interface Rate {
@@ -28,8 +27,6 @@ export interface ItemStats extends Rate {
   title: string;
   kind: StatOccurrence["kind"];
   streak: StreakStats;
-  /** Logged values in the period, oldest first. */
-  values: { date: string; value: number }[];
 }
 
 export interface PeriodStats extends Rate {
@@ -108,10 +105,6 @@ export function periodStats({ occurrences, from, to, today }: PeriodInput): Peri
         done: new Set(list.filter((o) => o.done).map((o) => o.date)),
         today: Temporal.PlainDate.compare(to, today) < 0 ? to : today,
       }),
-      values: period
-        .filter((o): o is StatOccurrence & { value: number } => o.value !== null)
-        .map((o) => ({ date: o.date, value: o.value }))
-        .sort((a, b) => a.date.localeCompare(b.date)),
     });
   }
   items.sort((a, b) => b.completion - a.completion || b.due - a.due || a.title.localeCompare(b.title));

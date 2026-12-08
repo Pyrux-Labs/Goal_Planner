@@ -1,13 +1,12 @@
 {
   "meta": {
     "title": "Goal Planner",
-    "description": "Goals, hábitos medibles y eventos en un solo calendario."
+    "description": "Tu objetivo del año, hábito por hábito."
   },
   "soon": {
     "title": "Goal Planner 2.0",
     "headline": "Lo estamos rehaciendo de cero.",
-    "body": "Goals, hábitos medibles y eventos en un solo calendario, con recordatorios y conexión con tu asistente de IA. Volvemos pronto.",
-    "madeBy": "Un proyecto de <pyrux>Pyrux</pyrux>"
+    "body": "Objetivos, hábitos y eventos en un solo calendario, con recordatorios y conexión con tu asistente de IA. Volvemos pronto."
   },
   "shell": {
     "today": "Hoy",
@@ -16,16 +15,22 @@
     "offline": "Sin conexión",
     "syncing": "Sincronizando…",
     "offlineBody": "Esta pantalla todavía no estaba guardada en el dispositivo. Tu agenda de los próximos 14 días sí funciona sin red.",
-    "retry": "Reintentar"
+    "retry": "Reintentar",
+    "new": "Nuevo",
+    "expand": "Expandir menú",
+    "collapse": "Achicar menú",
+    "theme": "Tema",
+    "language": "Idioma"
   },
   "nav": {
     "today": "Hoy",
     "settings": "Ajustes",
     "main": "Principal",
-    "goals": "Goals",
+    "goals": "Objetivos",
     "calendar": "Calendario",
     "stats": "Estadísticas",
-    "friends": "Amigos"
+    "friends": "Amigos",
+    "profile": "Tu perfil"
   },
   "auth": {
     "email": "Email",
@@ -53,13 +58,16 @@
     "resetTitle": "Contraseña nueva",
     "resetSubmit": "Guardar y entrar",
     "or": "o",
-    "google": "Seguir con Google",
-    "apple": "Seguir con Apple",
+    "google": "Continuar con Google",
+    "apple": "Continuar con Apple",
+    "comingSoon": "Próximamente",
     "back": "Volver a entrar",
     "expiredTitle": "Tu sesión venció",
     "expiredBody": "Para seguir, volvé a entrar. No se perdió nada.",
     "expiredAction": "Entrar de nuevo",
-    "signOut": "Cerrar sesión"
+    "signOut": "Cerrar sesión",
+    "asideTitle": "Cada día que cumplís, se enciende una estrella",
+    "asideBody": "Un objetivo para el año, hábitos chicos para cada día y un cielo que se va llenando."
   },
   "errors": {
     "invalid_credentials": "El email o la contraseña no coinciden.",
@@ -82,7 +90,7 @@
   },
   "onboarding": {
     "title": "Armemos tu perfil",
-    "body": "Dos datos y arrancás. Lo podés cambiar después en Ajustes.",
+    "body": "Así te encuentran tus amigos. Zona horaria e idioma ya vienen detectados.",
     "username": "Usuario",
     "usernameHint": "Así te encuentran tus amigos. Minúsculas, números y _.",
     "displayName": "Nombre",
@@ -90,7 +98,54 @@
     "weekStart": "La semana empieza el",
     "monday": "Lunes",
     "sunday": "Domingo",
-    "submit": "Empezar"
+    "submit": "Seguir",
+    "metaTitle": "Bienvenida",
+    "stepOf": "Paso {step} de {total}",
+    "slides": "Cómo funciona",
+    "slide_goal_title": "Empezá por lo que querés lograr este año",
+    "slide_goal_body": "Un objetivo es la meta grande: correr una 10K, recibirte, ahorrar para un viaje. Le ponés ícono, color y fecha.",
+    "slide_habits_title": "Bajalo a hábitos de todos los días",
+    "slide_habits_body": "Lo grande se logra con lo chico. Cada hábito que tildás empuja la barra de tu objetivo.",
+    "slide_day_title": "Tu día, ordenado y a la vista",
+    "slide_day_body": "Hoy junta hábitos, tareas y eventos. Las rachas te muestran cuántos días seguidos lo sostuviste.",
+    "demoGoal": "Correr mi primera 10K",
+    "demoHabit1": "Salir a correr",
+    "demoHabit2": "Estirar 10 minutos",
+    "demoHabit3": "Dormir 8 horas",
+    "demoStreak": "5 días seguidos",
+    "next": "Siguiente",
+    "start": "Arrancar",
+    "skip": "Saltear por ahora",
+    "goalTitle": "¿Qué querés lograr en {year}?",
+    "goalBody": "Un solo objetivo para empezar. Dura hasta el 31 de diciembre y después podés sumar más.",
+    "goalLabel": "Tu objetivo",
+    "goalPlaceholder": "Escribí tu objetivo",
+    "example1": "Correr mi primera 10K",
+    "example2": "Leer 12 libros",
+    "example3": "Ahorrar para viajar",
+    "goalSubmit": "Crear objetivo",
+    "habitsTitle": "Elegí hasta 3 hábitos",
+    "habitsTitleGoal": "¿Qué vas a hacer todos los días para lograrlo?",
+    "habitsBody": "Empezá con pocos. Mejor tres que sostenés que diez que abandonás.",
+    "ideas": "Ideas",
+    "habitLabel": "Hábito {n}",
+    "habitPlaceholder": "Ej.: Leer 20 minutos",
+    "removeHabit": "Sacar este hábito",
+    "addHabit": "Agregar otro",
+    "habitsNote": "Se repiten todos los días. Después podés cambiar los días y la hora.",
+    "habitsSubmit": "{count, plural, =0 {Seguir} one {Crear 1 hábito} other {Crear # hábitos}}",
+    "doneTitle": "Tu año empieza hoy",
+    "doneBody": "{goals, plural, =0 {Sin objetivos todavía} one {1 objetivo} other {# objetivos}} y {habits, plural, =0 {ningún hábito} one {1 hábito} other {# hábitos}}. Cada día que cumplas se enciende un punto de tu cielo.",
+    "doneSubmit": "Ir a Hoy",
+    "ideas_health": "Salir a caminar 30 minutos|Tomar 2 litros de agua|Dormir 8 horas|Estirar 10 minutos",
+    "ideas_learning": "Leer 20 minutos|Estudiar 1 hora|Repasar vocabulario|Escribir un resumen",
+    "ideas_career": "Planificar el día|Una hora sin distracciones|Aprender algo nuevo|Ordenar la bandeja",
+    "ideas_money": "Anotar los gastos|No comprar delivery|Revisar el presupuesto|Separar el ahorro",
+    "ideas_creative": "Dibujar 15 minutos|Practicar el instrumento|Escribir una página|Sacar una foto",
+    "ideas_people": "Llamar a alguien que quiero|Cenar sin pantallas|Mandar un mensaje lindo|Pasear al perro",
+    "ideas_home": "Ordenar 10 minutos|Cocinar en casa|Regar las plantas|Tender la cama",
+    "ideas_travel": "Separar plata para el viaje|Practicar el idioma|Investigar el destino|Caminar 10.000 pasos",
+    "ideas_general": "Leer 20 minutos|Meditar 10 minutos|Salir a caminar|Planificar el día"
   },
   "settings": {
     "title": "Ajustes",
@@ -136,7 +191,7 @@
     "agenda": "Agenda",
     "allDay": "Todo el día",
     "emptyTitle": "Día libre",
-    "emptyBody": "No hay nada para este día. Agregá algo abajo: \"gym lun mie vie 19hs\".",
+    "emptyBody": "Nada agendado. Escribí lo que tengas que hacer, como \"dentista jueves 10\", y se acomoda solo.",
     "prevWeek": "Semana anterior",
     "nextWeek": "Semana siguiente",
     "backToday": "Ir a hoy",
@@ -147,27 +202,24 @@
     "loading": "Cargando…",
     "markDone": "Marcar \"{title}\" como hecho",
     "markUndone": "Desmarcar \"{title}\"",
-    "logValue": "Valor de \"{title}\"",
     "save": "Guardar",
     "saveFailed": "No se pudo guardar. Probá de nuevo.",
     "undo": "Deshacer",
     "undone": "Deshecho",
     "edit": "Editar \"{title}\"",
-    "target": "meta {op} {value}",
-    "gte": "≥",
-    "lte": "≤",
     "dayLabel": "{date}, {done} de {total} hechos",
     "todayPrefix": "Hoy",
     "swipeHint": "Deslizá para cambiar de día",
-    "savedOffline": "Guardado sin conexión. Se sincroniza cuando vuelva la red."
+    "savedOffline": "Guardado sin conexión. Se sincroniza cuando vuelva la red.",
+    "noHabits": "Ningún hábito para este día. Los hábitos se repiten solos: probá \"leer 20 min todos los días\".",
+    "addSomething": "Agregar algo"
   },
   "quickAdd": {
     "open": "Agregar",
-    "placeholder": "Dentista el jueves a las 10",
+    "placeholder": "¿Qué querés agregar?",
     "hint": "Escribí lo que querés agregar",
     "sheet": "Agregar",
     "kind": "Tipo",
-    "title": "Título",
     "when": "Cuándo",
     "repeat": "Repite",
     "none": "No se repite",
@@ -176,7 +228,10 @@
     "create_task": "Crear tarea",
     "create_habit": "Crear hábito",
     "create_event": "Crear evento",
-    "allDay": "todo el día"
+    "allDay": "todo el día",
+    "examples": "Probá \"gym lun mié vie 19hs\" o \"dentista jueves 10\"",
+    "titlePending": "Escribí arriba y lo armo acá",
+    "titleRequired": "Falta qué es: escribí un título."
   },
   "items": {
     "new": "Nuevo",
@@ -193,8 +248,8 @@
     "location": "Lugar",
     "openMap": "Ver en el mapa",
     "notes": "Notas",
-    "goal": "Goal",
-    "noGoal": "Sin goal",
+    "goal": "Objetivo",
+    "noGoal": "Sin objetivo",
     "repeat": "Repetición",
     "repeat_none": "No se repite",
     "repeat_daily": "Diaria",
@@ -212,13 +267,6 @@
     "countHint": "Vacío = sin fin. Ej.: 9 inyecciones.",
     "rrule": "Regla",
     "rruleHint": "Formato RFC 5545, ej. FREQ=MONTHLY;BYDAY=1MO",
-    "measure": "Cómo se mide",
-    "measure_check": "Hecho / no hecho",
-    "measure_value": "Con un valor (kg, minutos, vasos)",
-    "unit": "Unidad",
-    "target": "Objetivo diario",
-    "target_gte": "Al menos",
-    "target_lte": "Como máximo",
     "reminder": "Recordatorio",
     "reminder_none": "Sin recordatorio",
     "reminder_0": "A la hora",
@@ -238,42 +286,59 @@
     "details": "Detalles",
     "schedule": "Cuándo",
     "recurringNote": "Se repite. Elegí abajo a cuáles aplica el cambio.",
-    "targetValue": "Valor",
     "visibility": "Quién lo ve",
     "visibility_private": "Solo yo",
     "visibility_friends": "Mis amigos",
     "visibility_members": "Solo los que lo comparten",
-    "people": "Personas"
+    "people": "Personas",
+    "titlePlaceholder": "¿Qué es?"
   },
   "goals": {
-    "title": "Goals",
-    "new": "Nuevo goal",
-    "edit": "Editar goal",
-    "emptyTitle": "Todavía no tenés goals",
-    "emptyBody": "Un goal agrupa tareas y hábitos (\"Bajar a 85 kg\", \"Aprobar inglés\") y te muestra el avance.",
+    "title": "Objetivos",
+    "new": "Nuevo objetivo",
+    "edit": "Editar objetivo",
+    "emptyTitle": "Tu año empieza con un objetivo",
+    "emptyBody": "Un objetivo agrupa hábitos y tareas (\"Correr mi primera 10K\", \"Inglés fluido\") y te muestra cuánto avanzaste.",
     "name": "Nombre",
     "description": "Descripción",
     "start": "Empieza",
     "end": "Termina",
     "color": "Color",
-    "metric": "Hábito medible",
-    "noMetric": "Sin meta numérica",
-    "target": "Meta",
-    "direction": "Dirección",
-    "decrease": "Bajar a",
-    "increase": "Subir a",
     "progress": "{percent}% hecho",
     "completion": "{done} de {expected} hechos",
-    "metricNow": "Ahora {current} {unit} · meta {target}",
-    "noData": "Sin registros todavía",
     "daysLeft": "{count, plural, =0 {Termina hoy} one {Queda 1 día} other {Quedan # días}}",
     "ended": "Terminó",
     "save": "Guardar",
-    "delete": "Borrar goal",
+    "delete": "Borrar objetivo",
     "deleteItems": "Borrar también sus tareas y hábitos",
     "items": "Tareas y hábitos",
-    "noItems": "Ningún ítem vinculado. Elegí este goal al crear una tarea o hábito.",
-    "metricHint": "Solo hábitos con valor (ej. Peso en kg)."
+    "noItems": "Todavía no tiene hábitos ni tareas. Elegí este objetivo al crearlos.",
+    "seeAll": "Ver todos",
+    "emptyShort": "Todavía no tenés objetivos para este año.",
+    "subtitle": "Lo que querés lograr este año, y cuánto falta.",
+    "newSubtitle": "Ponele nombre, elegí un ícono y un plazo. Los hábitos y tareas lo van llenando.",
+    "endedTitle": "Terminados",
+    "icon": "Ícono",
+    "useSuggested": "Usar el sugerido",
+    "namePlaceholder": "Correr mi primera 10K",
+    "descriptionPlaceholder": "Para qué lo querés, cómo vas a saber que lo lograste",
+    "preview": "Vista previa",
+    "previewHint": "Así se ve en Hoy y en el calendario",
+    "color_accent": "Coral",
+    "color_gold": "Dorado",
+    "color_sage": "Verde",
+    "color_sky": "Celeste",
+    "color_rose": "Rosa",
+    "color_violet": "Violeta",
+    "iconGroup_health": "Salud y cuerpo",
+    "iconGroup_learning": "Estudio",
+    "iconGroup_career": "Trabajo",
+    "iconGroup_money": "Plata",
+    "iconGroup_creative": "Creatividad",
+    "iconGroup_people": "Personas",
+    "iconGroup_home": "Casa",
+    "iconGroup_travel": "Viajes",
+    "iconGroup_general": "General"
   },
   "calendar": {
     "title": "Calendario",
@@ -311,18 +376,15 @@
     "streak": "Racha",
     "best": "Mejor",
     "days": "{count, plural, one {# vez} other {# veces}}",
-    "values": "Valores",
-    "chartLabel": "{title}: de {first} a {last}{target}",
-    "chartTarget": ", meta {target}",
-    "target": "meta {value}",
-    "year": "Tu año",
-    "yearLabel": "Cumplimiento diario de los últimos 12 meses: {completed} de {due} hechos",
-    "trend": "Por mes",
-    "lockedTitle": "Año completo",
-    "less": "Menos",
-    "more": "Más",
+    "yearLabel": "Tu año en puntos: {completed} de {due} cumplidos",
+    "lockedTitle": "Tu año completo",
     "done": "Hechos",
-    "name": "Nombre"
+    "name": "Nombre",
+    "yearTitle": "Tu cielo de {year}",
+    "yearBody": "Cada punto es un día, de enero en el centro a diciembre en el borde. Los días que cumpliste todo brillan.",
+    "fullDays": "Días completos",
+    "yearCompletion": "Cumplimiento del año",
+    "bestStreak": "Mejor racha"
   },
   "reminders": {
     "at": "A las {time}",
@@ -472,7 +534,8 @@
     "notifyBody": "Un aviso cuando alguien del grupo cumple (máximo uno por día, nunca en tu horario de descanso).",
     "on": "Activados",
     "off": "Apagados",
-    "leave": "Salir de este hábito"
+    "leave": "Salir de este hábito",
+    "subtitle": "Lo que están haciendo tus amigos y lo que comparten con vos."
   },
   "socialPush": {
     "title": "{name} ya cumplió",
@@ -495,57 +558,64 @@
     "annual_stats": "Estadísticas anuales"
   },
   "landing": {
-    "metaTitle": "Goal Planner: goals, hábitos y eventos en un calendario",
-    "metaDescription": "Planificá goals, hábitos medibles, tareas y eventos en un solo calendario. Recordatorios, estadísticas, amigos y conexión con tu asistente de IA.",
+    "metaTitle": "Goal Planner: tu objetivo del año, hábito por hábito",
+    "metaDescription": "Elegí un objetivo para el año, convertilo en hábitos diarios y mirá cómo tu cielo se enciende. Calendario, recordatorios, amigos y conexión con tu IA.",
     "login": "Entrar",
     "signup": "Crear cuenta",
-    "headline": "Tus goals, tus hábitos y tu semana, en un solo lugar.",
-    "lede": "Escribís \"dentista el jueves a las 10\" y queda agendado. Tildás lo que hiciste y ves cómo vas, día a día y mes a mes.",
+    "headline": "Un objetivo para el año. Un hábito por día.",
+    "lede": "Goal Planner convierte lo que querés lograr en cosas chicas para hacer hoy. Cada día que cumplís se enciende una estrella, y el año se vuelve un cielo que se va llenando.",
     "cta": "Empezar gratis",
     "haveAccount": "Ya tengo cuenta",
-    "free": "Gratis, sin anuncios. Funciona en el celu y en la compu, y se instala como app.",
-    "todayAlt": "La pantalla Hoy: hábitos tildados, el alquiler y un turno del día.",
-    "quickKicker": "Carga rápida",
-    "quickTitle": "Escribilo como lo dirías. Goal Planner entiende el resto.",
-    "quick1": {
-      "in": "Dentista el jueves a las 10",
-      "out": "Evento el jueves, 10:00"
+    "free": "Gratis, sin anuncios. En el celu y en la compu, y se instala como app.",
+    "skyLabel": "Un año de ejemplo: cada punto es un día, los cumplidos brillan.",
+    "todayAlt": "La pantalla Hoy en la compu: agenda del día, hábitos y objetivos con su progreso.",
+    "howKicker": "Cómo funciona",
+    "howTitle": "Del objetivo grande a lo que hacés hoy",
+    "step1": {
+      "title": "Elegís un objetivo",
+      "body": "Correr una 10K, recibirte, ahorrar para un viaje. Le ponés ícono, color y fecha."
     },
-    "quick2": {
-      "in": "Leer 20 minutos todos los días",
-      "out": "Hábito diario de 20 minutos"
+    "step2": {
+      "title": "Lo partís en hábitos",
+      "body": "Dos o tres cosas chicas que podés sostener: salir a correr, leer 20 minutos, anotar gastos."
     },
-    "quick3": {
-      "in": "Gym lunes, miércoles y viernes a las 7",
-      "out": "Hábito lun, mié y vie, 07:00"
+    "step3": {
+      "title": "Cumplís el día",
+      "body": "Tildás lo que hiciste. El objetivo avanza solo y tu racha crece."
     },
-    "habits": {
-      "title": "Hábitos y eventos en el mismo calendario",
-      "body": "En la compu, la semana con los hábitos arriba y los horarios abajo. Arrastrás un evento para moverlo, elegís si cambia solo ese día o toda la serie, y siempre podés deshacer. En el celu, cada día es una carta que pasás con un swipe.",
-      "alt": "Vista semana en escritorio: fila de hábitos y grilla de horarios."
-    },
-    "stats": {
-      "title": "Estadísticas que dicen algo",
-      "body": "Cumplimiento por mes, por día de la semana y por hábito, con rachas actual y mejor. Ves qué días se te complican sin planillas.",
-      "alt": "Estadísticas del mes: cumplimiento, mejor día y rachas por hábito."
-    },
-    "desktop": {
-      "title": "El mes entero, de un vistazo",
-      "body": "Cada día con sus eventos y la marca de los hábitos cumplidos. Todo se maneja también con teclado.",
-      "alt": "Vista mes en escritorio con eventos y hábitos."
-    },
-    "ai": {
-      "title": "Conectalo con tu asistente de IA",
-      "body": "Claude, ChatGPT o lo que uses pueden leer tu agenda y cargar cosas por vos, vía MCP o una API REST. Vos decidís qué permisos tiene y lo desconectás cuando quieras.",
-      "link": "Cómo conectarlo →"
-    },
+    "devicesTitle": "En la compu y en el celu",
+    "devicesBody": "En la compu ves el día entero, los hábitos y los objetivos de un vistazo. En el celu, lo justo para tildar en el colectivo.",
+    "phoneAlt": "La pantalla Hoy en el celular.",
+    "calendarTitle": "Todo tu mes en un calendario",
+    "calendarBody": "Eventos, tareas y la marca de los hábitos cumplidos, día por día. Escribís \"dentista el jueves a las 10\" y queda agendado.",
+    "calendarAlt": "Vista mes del calendario con eventos y hábitos.",
+    "statsTitle": "Tu año, en un cielo",
+    "statsBody": "Estadísticas por mes, por día de la semana y por hábito, con rachas actual y mejor. Ves qué días se te complican sin planillas.",
+    "statsAlt": "Estadísticas: el cielo del año y el cumplimiento por hábito.",
     "friends": {
       "title": "Con amigos, si querés",
       "body": "Compartí un hábito con alguien, mirá cómo van y mandá un aplauso. Todo es privado salvo lo que elijas mostrar."
     },
-    "closing": "Empezá hoy. Mañana ya vas a tener una racha.",
-    "madeBy": "Un proyecto de <pyrux>Pyrux</pyrux>",
-    "privacy": "Privacidad",
-    "terms": "Términos"
+    "ai": {
+      "title": "Tu IA lo maneja",
+      "body": "Claude, ChatGPT o lo que uses pueden leer tu agenda y cargar cosas por vos, vía MCP o API REST. Vos decidís los permisos.",
+      "link": "Cómo conectarlo"
+    },
+    "closing": "Empezá hoy. Mañana ya tenés una racha.",
+    "footer": {
+      "madeBy": "Hecho por <pyrux>Pyrux</pyrux>",
+      "privacy": "Privacidad",
+      "terms": "Términos",
+      "api": "API",
+      "rights": "© {year} Pyrux",
+      "nav": "Enlaces del sitio"
+    }
+  },
+  "notFound": {
+    "title": "Esta página no existe",
+    "body": "Puede que el link esté mal o que lo hayan borrado. Tus datos siguen donde estaban.",
+    "today": "Ir a Hoy",
+    "home": "Ir al inicio",
+    "login": "Ingresar"
   }
 }

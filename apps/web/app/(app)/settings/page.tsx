@@ -1,7 +1,6 @@
 import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
-import type { ReactNode } from "react";
 import { signOut } from "@/app/(auth)/actions";
 import { AvatarUploader } from "@/components/account/avatar-uploader";
 import { DeleteAccountForm } from "@/components/account/delete-account-form";
@@ -14,24 +13,15 @@ import { serverEnv } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/profile";
 import { timeZoneOptions } from "@/lib/time-zones";
+import { PageHeader, PageShell } from "@/components/ui/page";
+import { PanelSection } from "@/components/ui/panel";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("settings");
   return { title: t("title") };
 }
 
-function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
-  return (
-    <section aria-labelledby={id} className="rounded-2xl bg-surface p-5">
-      <h2 id={id} className="mb-4 text-lg font-semibold">
-        {title}
-      </h2>
-      <div className="flex flex-col gap-5">{children}</div>
-    </section>
-  );
-}
-
-const linkButton = "flex h-11 items-center justify-center rounded-xl border border-line px-4 text-sm font-semibold hover:bg-raised";
+const linkButton = "flex h-11 items-center justify-center rounded-control border border-line px-4 text-sm font-semibold hover:bg-raised";
 
 export default async function SettingsPage() {
   const { id, email, profile } = await getViewer();
@@ -52,10 +42,11 @@ export default async function SettingsPage() {
   const initials = (profile.display_name ?? profile.username ?? email).slice(0, 2).toUpperCase();
 
   return (
-    <main id="main" className="mx-auto flex max-w-xl flex-col gap-5 px-4 py-6">
-      <h1 className="text-3xl font-bold tracking-tight">{t("title")}</h1>
+<PageShell width="wide">
+      <PageHeader title={t("title")} />
+      <div className="grid items-start gap-5 lg:grid-cols-2">
 
-      <Section id="settings-profile" title={t("profile")}>
+      <PanelSection id="settings-profile" title={t("profile")}>
         <AvatarUploader
           userId={id}
           avatarUrl={avatarUrl}
@@ -71,9 +62,9 @@ export default async function SettingsPage() {
           weekStart={profile.week_start}
           timeZones={timeZoneOptions(profile.timezone)}
         />
-      </Section>
+      </PanelSection>
 
-      <Section id="settings-preferences" title={t("preferences")}>
+      <PanelSection id="settings-preferences" title={t("preferences")}>
         <ThemeSwitch />
         <PreferencesForm
           locale={profile.locale}
@@ -81,28 +72,28 @@ export default async function SettingsPage() {
           quietEnd={profile.quiet_end}
           defaultVisibility={profile.default_visibility}
         />
-      </Section>
+      </PanelSection>
 
-      <Section id="settings-reminders" title={tn("title")}>
+      <PanelSection id="settings-reminders" title={tn("title")}>
         <PushSettings publicKey={serverEnv.vapid?.publicKey ?? null} />
-      </Section>
+      </PanelSection>
 
-      <Section id="settings-feed" title={tn("feedTitle")}>
+      <PanelSection id="settings-feed" title={tn("feedTitle")}>
         <CalendarFeed active={hasFeed} />
-      </Section>
+      </PanelSection>
 
-      <Section id="settings-connections" title={t("connections")}>
+      <PanelSection id="settings-connections" title={t("connections")}>
         <p className="text-sm text-muted">{t("connectionsBody")}</p>
         <Link href={"/settings/connections" as Route} className={linkButton}>
           {t("connections")}
         </Link>
-      </Section>
+      </PanelSection>
 
-      <Section id="settings-purchases" title={tp("title")}>
+      <PanelSection id="settings-purchases" title={tp("title")}>
         {(purchases ?? []).length === 0 ? <p className="text-sm text-muted">{tp("none")}</p> : null}
         <ul className="flex flex-col gap-2">
           {(purchases ?? []).map((p) => (
-            <li key={p.id} className="flex items-center justify-between gap-3 rounded-xl bg-raised px-3 py-2 text-sm">
+            <li key={p.id} className="flex items-center justify-between gap-3 rounded-control bg-raised px-3 py-2 text-sm">
               <span>
                 <span className="block font-medium">{p.product === "annual_stats" ? tp("annual_stats") : p.product}</span>
                 <span className="text-xs text-faint">
@@ -117,9 +108,9 @@ export default async function SettingsPage() {
           ))}
         </ul>
         <p className="text-xs text-faint">{tp("restore")}</p>
-      </Section>
+      </PanelSection>
 
-      <Section id="settings-data" title={t("data")}>
+      <PanelSection id="settings-data" title={t("data")}>
         <div className="flex flex-col gap-3 sm:flex-row">
           <a href="/api/export?format=json" download className={linkButton}>
             {t("exportJson")}
@@ -128,9 +119,9 @@ export default async function SettingsPage() {
             {t("exportIcs")}
           </a>
         </div>
-      </Section>
+      </PanelSection>
 
-      <Section id="settings-account" title={t("account")}>
+      <PanelSection id="settings-account" title={t("account")}>
         <p className="text-sm text-muted">{t("signedInAs", { email })}</p>
         <form action={signOut}>
           <button type="submit" className={`${linkButton} w-full`}>
@@ -142,7 +133,8 @@ export default async function SettingsPage() {
           <p className="mb-4 mt-1 text-sm text-muted">{t("deleteBody")}</p>
           <DeleteAccountForm />
         </div>
-      </Section>
-    </main>
+      </PanelSection>
+      </div>
+    </PageShell>
   );
 }

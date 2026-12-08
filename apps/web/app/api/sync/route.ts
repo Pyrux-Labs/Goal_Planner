@@ -8,10 +8,7 @@ const base = { idem: z.uuid(), itemId: z.uuid(), occurrence: z.iso.date() };
 const body = z.object({
   ops: z
     .array(
-      z.discriminatedUnion("kind", [
-        z.object({ ...base, kind: z.literal("entry"), done: z.boolean() }),
-        z.object({ ...base, kind: z.literal("value"), value: z.number().min(-1e9).max(1e9).nullable() }),
-      ]),
+      z.object({ ...base, kind: z.literal("entry"), done: z.boolean() }),
     )
     .max(200),
 });
@@ -38,12 +35,11 @@ export async function POST(request: Request) {
         continue;
       }
     }
-    const { error } =
-      op.kind === "entry"
-        ? await supabase.rpc("set_entry", { p_item_id: op.itemId, p_occurrence: op.occurrence, p_status: op.done ? "done" : "undone" })
-        : op.value === null
-          ? await supabase.rpc("set_entry", { p_item_id: op.itemId, p_occurrence: op.occurrence, p_status: "undone" })
-          : await supabase.rpc("log_value", { p_item_id: op.itemId, p_occurrence: op.occurrence, p_value: op.value });
+    const { error } = await supabase.rpc("set_entry", {
+      p_item_id: op.itemId,
+      p_occurrence: op.occurrence,
+      p_status: op.done ? "done" : "undone",
+    });
     if (error && !PERMANENT.has(error.code)) break; // transient: keep this and the rest for later
     applied.push(op.idem);
     if (admin) {

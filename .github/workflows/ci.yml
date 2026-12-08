@@ -36,6 +36,9 @@ jobs:
         env:
           LAUNCH_MODE: live
       - run: pnpm knip
+      # Design anti-patterns (apps/web/DESIGN.md). The launcher fetches a checksum-verified engine.
+      - name: Impeccable detect
+        run: .claude/skills/impeccable/scripts/impeccable detect --github apps/web/app apps/web/components
 
   database:
     name: Migrations and pgTAP (RLS)

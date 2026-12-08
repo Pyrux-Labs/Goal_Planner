@@ -4,55 +4,78 @@
 @source inline("row-start-{1..97} row-span-{1..96} col-start-{1..12} col-span-{3,4,6,12}");
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
 
 /*
- * Pyrux palette. Raw brand values live here once; components use the
- * semantic tokens below (bg-surface, text-muted…) so both themes switch
- * from a single place.
+ * Goal Planner design tokens (apps/web/DESIGN.md). Raw values live here once;
+ * components use the semantic utilities (bg-surface, text-muted, rounded-panel…)
+ * so both themes switch from a single place.
+ *
+ * World: the Pyrux night sky. Warm near-black ground, a field of stars, an
+ * orange nebula, and the v1 "ember" gradient as the one bright material.
  */
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
   --gp-bg: #0a0604;
   --gp-surface: #120d0a;
-  --gp-raised: #1a130f;
+  --gp-raised: #1c140f;
   --gp-overlay: #2a1f18;
+  --gp-panel: rgb(18 13 10 / 0.78);
   --gp-text: #fef7f0;
   --gp-muted: #c9b5a0;
   --gp-faint: #a8927e;
-  --gp-line: rgb(254 247 240 / 0.07);
+  --gp-line: rgb(254 247 240 / 0.08);
   --gp-ghost: rgb(254 247 240 / 0.22);
   --gp-accent: #ff7b3d;
   --gp-accent-strong: #e8641f;
-  --gp-accent-text: #ff7b3d;
-  --gp-on-accent: #0a0604;
+  --gp-accent-text: #ff8f5c;
+  --gp-accent-soft: rgb(255 123 61 / 0.14);
+  --gp-on-accent: #170802;
+  --gp-ember-1: #d94e06;
+  --gp-ember-2: #ff5500;
+  --gp-ember-3: #ff8548;
   --gp-gold: #d4a574;
   --gp-sage: #9db49a;
   --gp-sky: #8fb7d0;
   --gp-rose: #e3a0a8;
   --gp-violet: #b5a3d9;
+  --gp-danger: #ff6b6b;
+  --gp-star: rgb(255 255 255 / 0.75);
+  --gp-star-warm: rgb(255 123 61 / 0.7);
+  --gp-nebula: rgb(249 115 22 / 0.13);
+  --gp-shadow: 0 18px 40px -20px rgb(0 0 0 / 0.75), 0 2px 6px -2px rgb(0 0 0 / 0.5);
+  --gp-shadow-pop: 0 28px 60px -24px rgb(0 0 0 / 0.85), 0 4px 12px -4px rgb(0 0 0 / 0.6);
 }
 
 [data-theme="light"] {
   color-scheme: light;
-  --gp-bg: #fbf5ee;
+  --gp-bg: #fffbf7;
   --gp-surface: #ffffff;
-  --gp-raised: #f3e9dd;
-  --gp-overlay: #eadccd;
-  --gp-text: #1a130f;
+  --gp-raised: #fdf1e6;
+  --gp-overlay: #f4e2d1;
+  --gp-panel: rgb(255 255 255 / 0.84);
+  --gp-text: #1f140d;
   --gp-muted: #6b5646;
   --gp-faint: #7a6453;
-  --gp-line: rgb(26 19 15 / 0.08);
-  --gp-ghost: rgb(26 19 15 / 0.2);
+  --gp-line: rgb(31 20 13 / 0.09);
+  --gp-ghost: rgb(31 20 13 / 0.22);
   --gp-accent: #ff7b3d;
   --gp-accent-strong: #e8641f;
   --gp-accent-text: #a84510;
-  --gp-on-accent: #1a130f;
+  --gp-accent-soft: rgb(232 100 31 / 0.11);
+  --gp-on-accent: #1f0b02;
   --gp-gold: #8a5a24;
-  --gp-sage: #5f7f5c;
-  --gp-sky: #4f7d9b;
+  --gp-sage: #4f7a4b;
+  --gp-sky: #3f7395;
   --gp-rose: #a8505c;
   --gp-violet: #6d5a9e;
+  --gp-danger: #c0392b;
+  --gp-star: rgb(232 100 31 / 0.45);
+  --gp-star-warm: rgb(10 102 194 / 0.35);
+  --gp-nebula: rgb(255 123 61 / 0.16);
+  --gp-shadow: 0 18px 40px -22px rgb(84 44 15 / 0.35), 0 2px 6px -2px rgb(84 44 15 / 0.12);
+  --gp-shadow-pop: 0 28px 60px -24px rgb(84 44 15 / 0.45), 0 4px 12px -4px rgb(84 44 15 / 0.16);
 }
 
 @theme inline {
@@ -60,6 +83,7 @@
   --color-surface: var(--gp-surface);
   --color-raised: var(--gp-raised);
   --color-overlay: var(--gp-overlay);
+  --color-panel: var(--gp-panel);
   --color-text: var(--gp-text);
   --color-muted: var(--gp-muted);
   --color-faint: var(--gp-faint);
@@ -68,25 +92,121 @@
   --color-accent: var(--gp-accent);
   --color-accent-strong: var(--gp-accent-strong);
   --color-accent-text: var(--gp-accent-text);
+  --color-accent-soft: var(--gp-accent-soft);
   --color-on-accent: var(--gp-on-accent);
+  --color-ember: var(--gp-ember-2);
   --color-gold: var(--gp-gold);
   --color-sage: var(--gp-sage);
   --color-sky: var(--gp-sky);
   --color-rose: var(--gp-rose);
   --color-violet: var(--gp-violet);
+  --color-danger: var(--gp-danger);
   --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --font-display: var(--font-unbounded), var(--font-manrope), ui-sans-serif, sans-serif;
+  /* Radii by hierarchy: controls < panels < sheets. */
+  --radius-control: 10px;
+  --radius-panel: 18px;
+  --radius-sheet: 28px;
+  --shadow-panel: var(--gp-shadow);
+  --shadow-pop: var(--gp-shadow-pop);
+  /* Type scale 12 · 14 · 16 · 20 · 28 · 40 · 64 (display sizes in Unbounded). */
+  --text-title: 1.75rem;
+  --text-title--line-height: 1.15;
+  --text-hero: 2.5rem;
+  --text-hero--line-height: 1.08;
+  --text-mega: 4rem;
+  --text-mega--line-height: 1.02;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* The one bright material: logo mark, primary action, progress fill. Never on text. */
+@utility bg-ember {
+  background-image: linear-gradient(135deg, var(--gp-ember-1) 0%, var(--gp-ember-2) 45%, var(--gp-ember-3) 100%);
+}
+
+/* Night sky (from pyrux.com.ar): stars + nebula, fixed behind everything. */
+@utility sky-stars {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    radial-gradient(2px 2px at 20px 30px, var(--gp-star), transparent),
+    radial-gradient(2px 2px at 40px 70px, var(--gp-star), transparent),
+    radial-gradient(1px 1px at 90px 40px, var(--gp-star), transparent),
+    radial-gradient(2px 2px at 130px 80px, var(--gp-star), transparent),
+    radial-gradient(1px 1px at 160px 120px, var(--gp-star), transparent),
+    radial-gradient(2px 2px at 200px 60px, var(--gp-star-warm), transparent),
+    radial-gradient(1px 1px at 250px 150px, var(--gp-star), transparent),
+    radial-gradient(2px 2px at 300px 40px, var(--gp-star-warm), transparent);
+  background-size: 350px 200px;
+  opacity: 0.55;
+  animation: gp-twinkle 5s ease-in-out infinite alternate;
+}
+
+@utility sky-nebula {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 20% 15%, var(--gp-nebula), transparent 55%),
+    radial-gradient(ellipse 60% 60% at 85% 30%, var(--gp-nebula), transparent 55%),
+    radial-gradient(ellipse 90% 70% at 50% 100%, var(--gp-nebula), transparent 55%);
+}
+
+@keyframes gp-twinkle {
+  from {
+    opacity: 0.4;
+  }
+  to {
+    opacity: 0.7;
+  }
 }
 
 @layer base {
+  html {
+    scrollbar-color: var(--gp-overlay) transparent;
+  }
+
   body {
     background-color: var(--gp-bg);
     color: var(--gp-text);
+    caret-color: var(--gp-accent);
+    font-feature-settings: "ss01";
+  }
+
+  /* No one-word last lines in body copy. */
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--gp-accent);
+    color: var(--gp-on-accent);
   }
 
   :focus-visible {
     outline: 2px solid var(--gp-accent);
     outline-offset: 2px;
+  }
+
+  input,
+  textarea,
+  select {
+    accent-color: var(--gp-accent);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--gp-faint);
+  }
+
+  /* Numbers in data line up. */
+  time,
+  data,
+  .tabular {
+    font-variant-numeric: tabular-nums;
   }
 
   @media (prefers-reduced-motion: reduce) {

@@ -1,29 +1,20 @@
 import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
-import type { ReactNode } from "react";
 import { CreateTokenForm } from "@/components/connections/create-token-form";
 import { revokeToken, undoConnectionAction, updateConnection } from "@/lib/connection-actions";
 import { getViewer } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
+import { ChevronLeft } from "lucide-react";
+import { PageHeader, PageShell } from "@/components/ui/page";
+import { PanelSection } from "@/components/ui/panel";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("connections");
   return { title: t("title") };
 }
 
-const small = "h-9 rounded-lg px-3 text-sm font-semibold";
-
-function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
-  return (
-    <section aria-labelledby={id} className="flex flex-col gap-4 rounded-2xl bg-surface p-5">
-      <h2 id={id} className="text-lg font-semibold">
-        {title}
-      </h2>
-      {children}
-    </section>
-  );
-}
+const small = "h-9 rounded-control px-3 text-sm font-semibold";
 
 async function History({ actorId }: { actorId: string }) {
   const t = await getTranslations("connections");
@@ -69,25 +60,28 @@ export default async function ConnectionsPage() {
   const activeTokens = (tokens ?? []).filter((x) => !x.revoked_at);
 
   return (
-    <main id="main" className="mx-auto flex max-w-xl flex-col gap-5 px-4 py-6 pb-28">
-      <div className="flex flex-col gap-1">
-        <Link href={"/settings" as Route} className="text-sm text-muted hover:text-text">
-          {t("back")}
-        </Link>
-        <h1 className="text-3xl font-bold tracking-tight">{t("title")}</h1>
-        <p className="text-sm text-muted">
-          {t("intro")}{" "}
-          <Link href={"/docs/connect" as Route} className="font-semibold text-accent-text underline-offset-2 hover:underline">
-            {t("howTo")}
-          </Link>
-        </p>
-      </div>
+    <PageShell width="medium">
+      <Link href={"/settings" as Route} className="-mb-3 flex w-fit items-center gap-1 text-sm font-semibold text-muted hover:text-text">
+        <ChevronLeft className="size-4" strokeWidth={2} />
+        {t("back")}
+      </Link>
+      <PageHeader
+        title={t("title")}
+        subtitle={
+          <>
+            {t("intro")}{" "}
+            <Link href={"/docs/connect" as Route} className="font-semibold text-accent-text underline-offset-2 hover:underline">
+              {t("howTo")}
+            </Link>
+          </>
+        }
+      />
 
-      <Section id="ai-clients" title={t("aiTitle")}>
+      <PanelSection id="ai-clients" title={t("aiTitle")}>
         {(clients ?? []).length === 0 ? <p className="text-sm text-muted">{t("noClients")}</p> : null}
         <ul className="flex flex-col gap-4">
           {(clients ?? []).map((c) => (
-            <li key={c.client_id} className="flex flex-col gap-3 rounded-xl border border-line p-4">
+            <li key={c.client_id} className="flex flex-col gap-3 rounded-control border border-line p-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="truncate font-semibold">{c.client_name ?? c.client_id}</p>
@@ -123,19 +117,19 @@ export default async function ConnectionsPage() {
             </li>
           ))}
         </ul>
-      </Section>
+      </PanelSection>
 
-      <Section id="tokens" title={t("tokensTitle")}>
+      <PanelSection id="tokens" title={t("tokensTitle")}>
         <p className="text-sm text-muted">{t("tokensIntro")}</p>
         <CreateTokenForm />
         <ul className="flex flex-col gap-4">
           {activeTokens.map((x) => (
-            <li key={x.id} className="flex flex-col gap-3 rounded-xl border border-line p-4">
+            <li key={x.id} className="flex flex-col gap-3 rounded-control border border-line p-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="truncate font-semibold">{x.name}</p>
                   <p className="text-xs text-faint">
-                    <span className="font-mono">{`${x.prefix}…`}</span>
+                    <span className="tabular">{`${x.prefix}…`}</span>
                     {` · ${x.scopes.includes("read_write") ? t("readWrite") : t("read")} · ${t("lastUsed", { when: when(x.last_used_at) })}`}
                   </p>
                 </div>
@@ -155,7 +149,7 @@ export default async function ConnectionsPage() {
             </li>
           ))}
         </ul>
-      </Section>
-    </main>
+      </PanelSection>
+    </PageShell>
   );
 }

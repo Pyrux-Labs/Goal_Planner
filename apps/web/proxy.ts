@@ -12,10 +12,12 @@ function buildCsp(nonce: string, isDev: boolean, isHttps: boolean, supabaseOrigi
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""}`,
     // next/font and Tailwind emit inline <style>; nonce-only styles break hydration of style attrs.
-    "style-src 'self' 'unsafe-inline'",
+    "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",
+    // Google Identity Services (sign-in button): its iframe and token requests.
+    "frame-src https://accounts.google.com/gsi/",
     `img-src 'self' blob: data:${supabase}`,
     "font-src 'self'",
-    `connect-src 'self'${supabase} https://*.supabase.co wss://*.supabase.co https://*.ingest.sentry.io https://*.ingest.us.sentry.io`,
+    `connect-src 'self'${supabase} https://*.supabase.co wss://*.supabase.co https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://accounts.google.com/gsi/`,
     "worker-src 'self'",
     "manifest-src 'self'",
     "object-src 'none'",

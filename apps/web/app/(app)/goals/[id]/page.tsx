@@ -1,9 +1,14 @@
 import type { Metadata, Route } from "next";
 import Link from "next/link";
+import { Plus } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { EmberBar } from "@/components/goals/ember-bar";
 import { DeleteGoalForm, GoalForm } from "@/components/goals/goal-form";
-import { goalBar } from "@/lib/goal-colors";
+import { buttonClass } from "@/components/ui/button";
+import { GoalIcon } from "@/components/ui/goal-icon";
+import { PageShell } from "@/components/ui/page";
+import { Panel, PanelHeader } from "@/components/ui/panel";
 import { goalSummaries } from "@/lib/goals";
 import { getViewer } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
@@ -25,41 +30,60 @@ export default async function GoalPage({ params }: PageProps<"/goals/[id]">) {
     getTranslations("items"),
   ]);
   if (!summary) notFound();
-  const { goal, progress } = summary;
+  const { goal, progress, daysLeft, ended } = summary;
   const supabase = await createClient();
-  const [{ data: metrics }, { data: items }] = await Promise.all([
-    supabase.from("items").select("id, title, unit").eq("measure", "value").is("deleted_at", null).limit(200),
-    supabase.from("items").select("id, title, kind").eq("goal_id", id).is("deleted_at", null).order("title").limit(200),
-  ]);
+  const { data: items } = await supabase
+    .from("items")
+    .select("id, title, kind")
+    .eq("goal_id", id)
+    .is("deleted_at", null)
+    .order("title")
+    .limit(200);
   const percent = Math.round(progress.ratio * 100);
 
   return (
-    <main id="main" className="mx-auto flex w-full max-w-xl flex-col gap-4 px-4 pt-4 pb-28">
-      <h1 className="text-[28px] font-bold tracking-tight">{goal.title}</h1>
-      <div className="flex flex-col gap-2">
-        <progress aria-label={goal.title} max={100} value={percent} className={goalBar(goal.color)} />
-        <p className="font-mono text-xs text-muted">{t("progress", { percent })}</p>
-      </div>
-
-      <section aria-labelledby="goal-items" className="flex flex-col gap-2 rounded-2xl bg-surface p-5">
-        <div className="flex items-center justify-between">
-          <h2 id="goal-items" className="text-lg font-semibold">
-            {t("items")}
-          </h2>
-          <Link
-            href={`/items/new?goal=${id}&kind=habit` as Route}
-            className="flex h-11 items-center rounded-xl px-3 text-sm font-semibold text-accent-text hover:bg-raised"
-          >
-            + {ti("new")}
-          </Link>
+    <PageShell width="medium">
+      <header className="flex flex-col gap-5 sm:flex-row sm:items-center">
+        <GoalIcon icon={goal.icon} color={goal.color} size="lg" tone="solid" />
+        <div className="flex min-w-0 grow flex-col gap-1">
+          <h1 className="font-display text-title font-semibold tracking-tight text-balance md:text-hero">{goal.title}</h1>
+          <p className="text-muted">{ended ? t("ended") : t("daysLeft", { count: daysLeft })}</p>
         </div>
+      </header>
+
+      <Panel className="flex flex-col gap-3">
+        <div className="flex items-baseline justify-between gap-3">
+          <span className="tabular font-display text-4xl font-semibold">{progress.kind === "empty" ? "—" : `${String(percent)}%`}</span>
+          <span className="text-sm text-muted">
+            {progress.kind === "empty" ? t("noItems") : t("completion", { done: progress.done, expected: progress.expected })}
+          </span>
+        </div>
+        <EmberBar value={progress.ratio} label={goal.title} size="lg" />
+      </Panel>
+
+      <Panel aria-labelledby="goal-items">
+        <PanelHeader
+          id="goal-items"
+          title={t("items")}
+          action={
+            <Link href={`/items/new?goal=${id}&kind=habit` as Route} className={buttonClass({ variant: "ghost", size: "sm" })}>
+              <Plus className="size-4" strokeWidth={2.25} />
+              {ti("new")}
+            </Link>
+          }
+        />
         {items && items.length > 0 ? (
-          <ul className="flex flex-col">
+          <ul className="-mx-2 flex flex-col">
             {items.map((item) => (
               <li key={item.id}>
-                <Link href={`/items/${item.id}` as Route} className="flex min-h-11 items-center justify-between gap-3 border-b border-line">
+                <Link
+                  href={`/items/${item.id}` as Route}
+                  className="flex min-h-12 items-center justify-between gap-3 rounded-control px-2 transition-colors hover:bg-raised/60"
+                >
                   <span className="truncate font-semibold">{item.title}</span>
-                  <span className="text-xs text-faint">{ti(item.kind === "habit" || item.kind === "event" ? item.kind : "task")}</span>
+                  <span className="shrink-0 rounded-full bg-raised px-2.5 py-0.5 text-xs font-semibold text-muted">
+                    {ti(item.kind === "habit" || item.kind === "event" ? item.kind : "task")}
+                  </span>
                 </Link>
               </li>
             ))}
@@ -67,24 +91,21 @@ export default async function GoalPage({ params }: PageProps<"/goals/[id]">) {
         ) : (
           <p className="text-sm text-muted">{t("noItems")}</p>
         )}
-      </section>
+      </Panel>
 
-      <h2 className="mt-2 text-lg font-semibold">{t("edit")}</h2>
+      <h2 className="mt-4 font-display text-xl font-semibold">{t("edit")}</h2>
       <GoalForm
         initial={{
           id,
           title: goal.title,
           description: goal.description ?? "",
           color: goal.color ?? "accent",
+          icon: goal.icon,
           startDate: goal.start_date,
           endDate: goal.end_date,
-          metricItemId: goal.metric_item_id ?? "",
-          targetValue: goal.target_value === null ? "" : String(goal.target_value),
-          direction: goal.direction === "increase" ? "increase" : "decrease",
         }}
-        metrics={metrics ?? []}
       />
       <DeleteGoalForm id={id} />
-    </main>
+    </PageShell>
   );
 }

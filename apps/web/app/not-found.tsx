@@ -1,12 +1,33 @@
+import { getTranslations } from "next-intl/server";
 import Link from "next/link";
+import { buttonClass } from "@/components/ui/button";
+import { Logo } from "@/components/ui/logo";
+import { StarField } from "@/components/ui/star-field";
+import { serverEnv } from "@/lib/env";
+import { getUserId } from "@/lib/supabase/server";
 
-export default function NotFound() {
+/** A lost page: say so, and offer the way back (Today, or the login when signed out). */
+export default async function NotFound() {
+  // Builds without a database (CI, "soon" mode) prerender this page too: no session then.
+  const [t, userId] = await Promise.all([getTranslations("notFound"), serverEnv.supabaseUrl ? getUserId() : null]);
   return (
-    <main className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center gap-4 px-6">
-      <h1 className="text-3xl font-bold tracking-tight">404</h1>
-      <Link href="/" className="text-accent-text underline underline-offset-4">
-        Goal Planner
-      </Link>
-    </main>
+    <>
+      <StarField intensity="full" />
+      <main id="main" className="relative z-1 mx-auto flex min-h-dvh max-w-lg flex-col justify-center gap-6 px-6">
+        <Logo size="md" />
+        <h1 className="font-display text-hero font-semibold tracking-tight">{t("title")}</h1>
+        <p className="text-lg text-muted">{t("body")}</p>
+        <div className="flex flex-wrap gap-3">
+          <Link href="/" className={buttonClass({ variant: "primary", size: "lg" })}>
+            {userId ? t("today") : t("home")}
+          </Link>
+          {userId ? null : (
+            <Link href="/login" className={buttonClass({ variant: "secondary", size: "lg" })}>
+              {t("login")}
+            </Link>
+          )}
+        </div>
+      </main>
+    </>
   );
 }

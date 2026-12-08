@@ -1,14 +1,5 @@
 import { Temporal } from "./dates";
 
-export type TargetOp = "gte" | "lte";
-
-/** Whether a measured value meets the daily target (no target = any value counts). */
-export function meetsTarget(value: number | null, target: number | null, op: TargetOp): boolean {
-  if (value === null) return false;
-  if (target === null) return true;
-  return op === "gte" ? value >= target : value <= target;
-}
-
 export interface StreakInput {
   /** Expected occurrence dates (any order, duplicates ignored). */
   expected: readonly Temporal.PlainDate[];

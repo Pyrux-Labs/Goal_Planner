@@ -27,7 +27,7 @@ export async function getAgenda(
 
   const [items, goals] = await Promise.all([
     readAll((a, b) => supabase.rpc("items_in_range", { p_from: wideFrom, p_to: wideTo }).range(a, b)),
-    readAll((a, b) => supabase.from("goals").select("id, title, color").is("deleted_at", null).range(a, b)),
+    readAll((a, b) => supabase.from("goals").select("id, title, color, icon").is("deleted_at", null).range(a, b)),
   ]);
   const ids = items.map((i) => i.id);
 
@@ -48,7 +48,7 @@ export async function getAgenda(
         readAll((a, b) =>
           supabase
             .from("entries")
-            .select("item_id, occurrence_date, status, value")
+            .select("item_id, occurrence_date, status")
             .eq("user_id", userId)
             .in("item_id", part)
             .gte("occurrence_date", wideFrom)

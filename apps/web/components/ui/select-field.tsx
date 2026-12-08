@@ -1,4 +1,5 @@
 import type { ReactNode, SelectHTMLAttributes } from "react";
+import { CONTROL } from "./field";
 
 interface SelectFieldProps extends SelectHTMLAttributes<HTMLSelectElement> {
   name: string;
@@ -13,16 +14,10 @@ export function SelectField({ name, label, hint, id, children, className, ...sel
   const hintId = hint ? `${selectId}-hint` : undefined;
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={selectId} className="text-sm font-medium text-text">
+      <label htmlFor={selectId} className="text-sm font-semibold text-text">
         {label}
       </label>
-      <select
-        id={selectId}
-        name={name}
-        aria-describedby={hintId}
-        className={`h-11 rounded-xl border border-line bg-raised px-3 text-base text-text ${className ?? ""}`}
-        {...select}
-      >
+      <select id={selectId} name={name} aria-describedby={hintId} className={`${CONTROL} ${className ?? ""}`} {...select}>
         {children}
       </select>
       {hint ? (

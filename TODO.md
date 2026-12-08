@@ -1,6 +1,10 @@
 # Handoff — Goal Planner v2
 
-_Last updated: 2026-12-07. The 2026-12-05 plan is done except what needs Gino (list below). The autonomous HANDOFF was removed: nothing left to do without these credentials._
+## F13 redesign (branch `v2/redesign`, PR #60, 2026-12-08)
+Done: design system (`apps/web/DESIGN.md`), shell, screens, measurable habits removed, onboarding in 5 steps, Google Identity Services sign-in + Apple "coming soon", landing + shared footer, e2e `first-run`/`layout`, README/landing screenshots. See PLAN-v2 Estado F13.
+Vercel prod: `NEXT_PUBLIC_GOOGLE_CLIENT_ID` added (2026-12-08); `AUTH_GOOGLE` was already there.
+
+_Last updated: 2026-12-08. The 2026-12-05 plan is done except what needs Gino (list below)._
 
 ## Done 2026-12-07 (autonomous session)
 - PRs #51, #52, #53 (docs/config), F11 cutover: www.goalplanner.com.ar live, tag `v2.0`, signed-out smoke green.
@@ -9,6 +13,10 @@ _Last updated: 2026-12-07. The 2026-12-05 plan is done except what needs Gino (l
 - Native Google sign-in on Android, Play listing (`docs/play/listing.md`, screenshots, icon, feature graphic), app icon/splash, privacy policy mentions push.
 
 ## ❓ Gino
+- **Reminders broken in prod (`Invalid API key`, ~1500 errors since 07/12)**: the `SUPABASE_SECRET_KEY` in Vercel Production is not the prod project's secret key. The agent was not allowed to read prod API keys. Fix without printing it:
+  `cd ~/Proyectos/Goal_Planner && pnpm exec supabase projects api-keys --project-ref igdditezfbqijdrvktpp -o json | jq -r '[.[] | select(.type=="secret")][0].api_key' | vercel env update SUPABASE_SECRET_KEY production` (or `vercel env rm` + `vercel env add`), then redeploy `main`. Verify: Vercel runtime errors for `/api/jobs/reminders` stop.
+- **Google sign-in, real test in prod**: sign in at www.goalplanner.com.ar with Google once. If GIS says "origin not allowed", add `https://www.goalplanner.com.ar` (and `https://goalplanner.com.ar`) under Authorized JavaScript origins of the web client in GCP `glass-chemist-516823-h7`. Also set the consent screen name "Goal Planner" + logo and request brand verification.
+- **Impeccable hook** (blocked for the agent, edits `.claude/settings.local.json`): `! cd /mnt/hera/Proyectos/Goal_Planner && .claude/skills/impeccable/scripts/impeccable hooks on`.
 Order matters: 1–3 unblock the APK; after them, relaunch a session to run the EAS builds (or run the commands yourself).
 1. **Expo access for EAS** (the agent was not allowed to create the token): expo.dev → org `pyrux-ar` → Access tokens → Add robot "goal-planner-eas", role Developer → create token → `~/Proyectos/gino-os/bin/bw-login grab expo.dev expo-goalplanner-token '<regex of the token>'` (or simply `cd apps/mobile && pnpm dlx eas-cli login`).
 2. **EAS env** (publishable key is public but kept out of git): `cd apps/mobile && pnpm exec supabase projects api-keys --remote=igdditezfbqijdrvktpp` → `pnpm dlx eas-cli env:create --name EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY --value <sb_publishable_…> --environment preview --environment production --visibility plaintext`.

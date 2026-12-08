@@ -15,7 +15,7 @@ export default async function ResetPage({ searchParams }: PageProps<"/reset">) {
   const t = await getTranslations("auth");
   return (
     <>
-      <h1 className="mb-3 text-3xl font-semibold tracking-tight">{t("resetTitle")}</h1>
+      <h1 className="mb-3 font-display text-title font-semibold tracking-tight text-balance sm:text-hero">{t("resetTitle")}</h1>
       <p className="mb-6 text-muted">{t("verifyBody", { email })}</p>
       <ResetForm email={email} />
     </>

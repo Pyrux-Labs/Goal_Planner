@@ -1,7 +1,12 @@
 import type { Metadata, Route } from "next";
 import Link from "next/link";
-import { getFormatter, getTranslations } from "next-intl/server";
-import { goalBar, goalBg } from "@/lib/goal-colors";
+import { Plus } from "lucide-react";
+import { getTranslations } from "next-intl/server";
+import { EmberBar } from "@/components/goals/ember-bar";
+import { buttonClass } from "@/components/ui/button";
+import { GoalIcon } from "@/components/ui/goal-icon";
+import { PageHeader, PageShell } from "@/components/ui/page";
+import { Panel } from "@/components/ui/panel";
 import { goalSummaries } from "@/lib/goals";
 import { getViewer } from "@/lib/profile";
 
@@ -12,67 +17,81 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function GoalsPage() {
   const { id, profile } = await getViewer();
-  const [summaries, t, format] = await Promise.all([
-    goalSummaries(id, profile.timezone),
-    getTranslations("goals"),
-    getFormatter(),
-  ]);
+  const [summaries, t] = await Promise.all([goalSummaries(id, profile.timezone), getTranslations("goals")]);
+  const active = summaries.filter((s) => !s.ended);
+  const ended = summaries.filter((s) => s.ended);
+  const newLink = (
+    <Link href={"/goals/new" as Route} className={buttonClass({ variant: "primary" })}>
+      <Plus className="size-4.5" strokeWidth={2.25} />
+      {t("new")}
+    </Link>
+  );
 
   return (
-    <main id="main" className="mx-auto flex w-full max-w-xl flex-col gap-4 px-4 pt-4 pb-28">
-      <div className="flex items-center justify-between">
-        <h1 className="text-[28px] font-bold tracking-tight">{t("title")}</h1>
-        <Link
-          href={"/goals/new" as Route}
-          className="flex h-11 items-center rounded-xl bg-accent px-4 text-sm font-semibold text-on-accent hover:bg-accent-strong"
-        >
-          {t("new")}
-        </Link>
-      </div>
+    <PageShell>
+      <PageHeader title={t("title")} subtitle={t("subtitle")} actions={newLink} />
 
       {summaries.length === 0 ? (
-        <div className="flex flex-col gap-2 rounded-[22px] bg-surface p-6">
-          <p className="font-semibold">{t("emptyTitle")}</p>
-          <p className="text-sm text-muted">{t("emptyBody")}</p>
-        </div>
-      ) : (
-        <ul className="flex flex-col gap-3">
-          {summaries.map(({ goal, progress, unit, daysLeft, ended }) => {
+        <Panel className="flex flex-col items-start gap-3 py-10">
+          <GoalIcon icon="target" color="accent" size="lg" />
+          <h2 className="font-display text-xl font-semibold">{t("emptyTitle")}</h2>
+          <p className="max-w-md text-muted">{t("emptyBody")}</p>
+        </Panel>
+      ) : null}
+
+      {active.length > 0 ? (
+        <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {active.map(({ goal, progress, daysLeft }, index) => {
             const percent = Math.round(progress.ratio * 100);
             return (
-              <li key={goal.id}>
-                <Link href={`/goals/${goal.id}` as Route} className="flex flex-col gap-3 rounded-[22px] bg-surface p-5 hover:bg-raised">
+              // The first goal leads: on wide screens it takes two columns.
+              <li key={goal.id} className={index === 0 && active.length > 2 ? "xl:col-span-2" : ""}>
+                <Link
+                  href={`/goals/${goal.id}` as Route}
+                  className="group flex h-full flex-col gap-5 rounded-panel border border-line bg-panel p-5 shadow-panel transition-colors hover:border-ghost sm:p-6"
+                >
                   <div className="flex items-start justify-between gap-3">
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      <span aria-hidden="true" className={`size-3 shrink-0 rounded-full ${goalBg(goal.color)}`} />
-                      <h2 className="truncate text-lg font-semibold">{goal.title}</h2>
-                    </div>
-                    <span className="shrink-0 text-xs text-faint">
-                      {ended ? t("ended") : t("daysLeft", { count: daysLeft })}
-                    </span>
+                    <GoalIcon icon={goal.icon} color={goal.color} size="lg" tone="solid" />
+                    <span className="rounded-full bg-raised px-3 py-1 text-xs font-bold text-muted">{t("daysLeft", { count: daysLeft })}</span>
                   </div>
-                  <progress aria-label={goal.title} max={100} value={percent} className={goalBar(goal.color)} />
-                  <p className="font-mono text-xs text-muted">
-                    {t("progress", { percent })}
-                    {" · "}
-                    {progress.kind === "metric"
-                      ? progress.current === null
-                        ? t("noData")
-                        : t("metricNow", {
-                            current: format.number(progress.current, { maximumFractionDigits: 2 }),
-                            unit: unit ?? "",
-                            target: format.number(goal.target_value ?? 0, { maximumFractionDigits: 2 }),
-                          })
-                      : progress.kind === "empty"
-                        ? t("noItems")
-                        : t("completion", { done: progress.done, expected: progress.expected })}
-                  </p>
+                  <div className="flex flex-col gap-1">
+                    <h2 className="font-display text-xl font-semibold tracking-tight text-balance group-hover:text-accent-text">{goal.title}</h2>
+                    {goal.description ? <p className="line-clamp-2 text-sm text-muted">{goal.description}</p> : null}
+                  </div>
+                  <div className="mt-auto flex flex-col gap-2.5">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <span className="tabular font-display text-3xl font-semibold">{progress.kind === "empty" ? "—" : `${String(percent)}%`}</span>
+                      <span className="text-right text-xs text-faint">
+                        {progress.kind === "empty" ? t("noItems") : t("completion", { done: progress.done, expected: progress.expected })}
+                      </span>
+                    </div>
+                    <EmberBar value={progress.ratio} label={goal.title} size="lg" />
+                  </div>
                 </Link>
               </li>
             );
           })}
         </ul>
-      )}
-    </main>
+      ) : null}
+
+      {ended.length > 0 ? (
+        <section aria-labelledby="ended-goals" className="flex flex-col gap-3">
+          <h2 id="ended-goals" className="text-base font-bold text-muted">
+            {t("endedTitle")}
+          </h2>
+          <ul className="flex flex-col divide-y divide-line rounded-panel border border-line bg-panel">
+            {ended.map(({ goal, progress }) => (
+              <li key={goal.id}>
+                <Link href={`/goals/${goal.id}` as Route} className="flex min-h-15 items-center gap-3 px-4 hover:bg-raised/60">
+                  <GoalIcon icon={goal.icon} color={goal.color} size="sm" />
+                  <span className="min-w-0 grow truncate font-semibold">{goal.title}</span>
+                  <span className="tabular text-sm font-bold text-muted">{Math.round(progress.ratio * 100)}%</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+    </PageShell>
   );
 }

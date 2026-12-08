@@ -34,17 +34,10 @@ describe("parseItemForm", () => {
     expect(r).toEqual({ ok: false, fields: { title: "required", time: "invalid" } });
   });
 
-  it("reads presets, value habits and reminders", () => {
-    const v = values({
-      kind: "habit", title: "Peso", date: "2026-12-01", repeat: "daily", measure: "value",
-      unit: "kg", daily_target: "85,5", target_op: "lte", reminder: "",
-    });
-    expect(v).toMatchObject({ time: null, durationMinutes: 0, measure: "value", dailyTarget: 85.5, targetOp: "lte", reminder: null });
+  it("reads presets and reminders", () => {
+    const v = values({ kind: "habit", title: "Leer", date: "2026-12-01", repeat: "daily", reminder: "" });
+    expect(v).toMatchObject({ time: null, durationMinutes: 0, reminder: null });
     expect(v.repeat).toEqual({ kind: "daily", interval: 1, count: null });
-  });
-
-  it("keeps value measures for habits only", () => {
-    expect(values({ kind: "task", title: "x", date: "2026-12-01", measure: "value" }).measure).toBe("check");
   });
 });
 
