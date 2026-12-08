@@ -18,10 +18,6 @@ export const GOAL_ICON_COMPONENTS: Record<GoalIconName, LucideIcon> = {
   sparkles: Sparkles,
 };
 
-export function goalIconComponent(name: string): LucideIcon {
-  return GOAL_ICON_COMPONENTS[isGoalIcon(name) ? name : DEFAULT_GOAL_ICON];
-}
-
 const TILE = {
   xs: { box: "size-6 rounded-md", icon: "size-3.5" },
   sm: { box: "size-8 rounded-lg", icon: "size-4" },
@@ -44,7 +40,7 @@ export function GoalIcon({
   size?: keyof typeof TILE;
   tone?: "soft" | "solid";
 }) {
-  const Icon = GOAL_ICON_COMPONENTS[isGoalIcon(icon) ? icon : DEFAULT_GOAL_ICON];
+  const Icon: LucideIcon = GOAL_ICON_COMPONENTS[isGoalIcon(icon) ? icon : DEFAULT_GOAL_ICON];
   const t = TILE[size];
   const surface = tone === "solid" ? `${goalBg(color)} text-on-accent` : `${goalSoftBg(color)} ${goalText(color)}`;
   return (

@@ -22,9 +22,11 @@
     }
   },
   "ignore": [
-    "packages/db/src/database.types.ts"
+    "packages/db/src/database.types.ts",
+    ".claude/**"
   ],
   "ignoreBinaries": [
-    "ffmpeg"
+    "ffmpeg",
+    "magick"
   ]
 }

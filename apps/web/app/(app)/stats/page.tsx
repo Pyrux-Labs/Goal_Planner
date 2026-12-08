@@ -101,7 +101,7 @@ export default async function StatsPage({ searchParams }: PageProps<"/stats">) {
               today={today.toString()}
               label={t("yearLabel", { completed: year.completed, due: year.due })}
               describe={(date, day) => `${short(date)}: ${day && day.due > 0 ? `${String(day.completed)}/${String(day.due)}` : "—"}`}
-              className="mx-auto w-full max-w-xl"
+              className="mx-auto w-full max-w-lg"
             />
             <div className="flex flex-col gap-6">
               <div className="flex flex-col gap-1">

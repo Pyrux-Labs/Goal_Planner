@@ -20,7 +20,7 @@ type Draft = ReturnType<typeof quickAddDraft>;
 type DraftFn = (input: string, locale: "es" | "en", today: string) => Draft;
 type Kind = Draft["kind"];
 
-export interface QuickAddGoal {
+interface QuickAddGoal {
   id: string;
   title: string;
   color: string | null;

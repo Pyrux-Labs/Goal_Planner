@@ -1,5 +1,3 @@
-import type { ButtonHTMLAttributes } from "react";
-
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 export type ButtonSize = "sm" | "md" | "lg" | "icon";
 
@@ -28,19 +26,4 @@ export function buttonClass({
   className = "",
 }: { variant?: ButtonVariant; size?: ButtonSize; className?: string } = {}): string {
   return `${BASE} ${VARIANTS[variant]} ${SIZES[size]} ${className}`;
-}
-
-interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: ButtonVariant;
-  size?: ButtonSize;
-}
-
-export function Button({ variant, size, className, type = "button", ...props }: ButtonProps) {
-  return (
-    <button
-      type={type}
-      className={buttonClass({ ...(variant ? { variant } : {}), ...(size ? { size } : {}), className: className ?? "" })}
-      {...props}
-    />
-  );
 }

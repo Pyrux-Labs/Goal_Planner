@@ -17,19 +17,6 @@ function goalColor(value: string | null | undefined): GoalColor {
 
 export const goalBg = (value: string | null | undefined): string => BG[goalColor(value)];
 
-const BAR: Record<GoalColor, string> = {
-  accent: "[&::-webkit-progress-value]:bg-accent [&::-moz-progress-bar]:bg-accent",
-  gold: "[&::-webkit-progress-value]:bg-gold [&::-moz-progress-bar]:bg-gold",
-  sage: "[&::-webkit-progress-value]:bg-sage [&::-moz-progress-bar]:bg-sage",
-  sky: "[&::-webkit-progress-value]:bg-sky [&::-moz-progress-bar]:bg-sky",
-  rose: "[&::-webkit-progress-value]:bg-rose [&::-moz-progress-bar]:bg-rose",
-  violet: "[&::-webkit-progress-value]:bg-violet [&::-moz-progress-bar]:bg-violet",
-};
-
-/** Classes for a native <progress> filled with the goal color. */
-export const goalBar = (value: string | null | undefined): string =>
-  `h-1.5 w-full appearance-none overflow-hidden rounded-full bg-overlay [&::-webkit-progress-bar]:bg-overlay [&::-webkit-progress-value]:rounded-full [&::-moz-progress-bar]:rounded-full ${BAR[goalColor(value)]}`;
-
 const SOFT: Record<GoalColor, string> = {
   accent: "bg-accent/15",
   gold: "bg-gold/15",

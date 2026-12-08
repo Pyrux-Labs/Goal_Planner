@@ -5,8 +5,6 @@ import type { Route } from "next";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { authErrorKey, type FormState } from "@/lib/auth-errors";
-import { serverEnv } from "@/lib/env";
-import { requestOrigin } from "@/lib/request-origin";
 import { safeNext } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
 
@@ -125,21 +123,6 @@ export async function resetPassword(_prev: FormState, fd: FormData): Promise<For
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
   if (error) return { fields: { password: authErrorKey(error.code) } };
   redirect("/");
-}
-
-export async function signInWithProvider(fd: FormData): Promise<void> {
-  // Google signs in on our own page (components/auth/google-button.tsx); this redirect flow is for Apple.
-  const provider = str(fd, "provider");
-  if (provider !== "apple" || !serverEnv.authApple) redirect("/login?error=provider_disabled");
-
-  const next = safeNext(str(fd, "next"));
-  const callback = new URL("/auth/callback", await requestOrigin());
-  if (next !== "/") callback.searchParams.set("next", next);
-
-  const supabase = await createClient();
-  const { data, error } = await supabase.auth.signInWithOAuth({ provider, options: { redirectTo: callback.toString() } });
-  if (error) redirect("/login?error=oauth");
-  redirect(data.url as Route);
 }
 
 export async function signOut(): Promise<void> {
