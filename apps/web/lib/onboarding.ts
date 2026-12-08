@@ -12,3 +12,9 @@ export function resumeStep(profile: { username: string | null }): OnboardingStep
 /** Steps that need a username before they can be shown. */
 export const needsProfile = (step: OnboardingStep) => step === "goal" || step === "habits" || step === "done";
 
+
+/**
+ * The year the first goal aims at: this one, or the next once December starts
+ * (three weeks is not a year). The goal still starts today.
+ */
+export const goalYear = (today: { year: number; month: number }) => (today.month === 12 ? today.year + 1 : today.year);

@@ -12,7 +12,7 @@ import { YearGalaxy } from "@/components/stats/year-galaxy";
 import { GoalIcon } from "@/components/ui/goal-icon";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { finishOnboarding } from "@/lib/onboarding-actions";
-import { isOnboardingStep, needsProfile, type OnboardingStep } from "@/lib/onboarding";
+import { goalYear, isOnboardingStep, needsProfile, type OnboardingStep } from "@/lib/onboarding";
 import { getViewer } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
 import { timeZoneOptions } from "@/lib/time-zones";
@@ -81,7 +81,7 @@ export default async function OnboardingStepPage({ params, searchParams }: PageP
 
   if (step === "goal") {
     return (
-      <Frame step={step} title={t("goalTitle", { year: todayIn(profile.timezone).year })} body={t("goalBody")} wide>
+      <Frame step={step} title={t("goalTitle", { year: goalYear(todayIn(profile.timezone)) })} body={t("goalBody")} wide>
         <GoalStep />
       </Frame>
     );
