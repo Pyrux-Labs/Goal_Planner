@@ -29,9 +29,9 @@ export default async function ConnectGuide() {
   const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("x-forwarded-host") ?? h.get("host") ?? "www.goalplanner.com.ar"}`;
   const mcp = `${origin}/mcp`;
   return (
-    <main id="main" className="mx-auto flex max-w-2xl flex-col gap-5 px-4 py-10">
+    <main id="main" className="mx-auto flex max-w-3xl flex-col gap-5 px-5 pt-6 pb-16">
       <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold tracking-tight">Connect your AI</h1>
+        <h1 className="font-display text-title font-semibold tracking-tight sm:text-hero">Connect your AI</h1>
         <p className="text-sm text-muted">
           Goal Planner speaks MCP at <code className="tabular">{mcp}</code>. Clients that support OAuth ask you to sign in and choose
           read-only or read and write. Others use a personal token from{" "}

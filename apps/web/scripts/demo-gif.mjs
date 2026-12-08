@@ -8,7 +8,7 @@ import { chromium, devices } from "@playwright/test";
 
 const [base = "http://localhost:3311", out = "../../docs/img/demo.gif"] = process.argv.slice(2);
 const dir = mkdtempSync(join(tmpdir(), "gp-demo-"));
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ["--font-render-hinting=none"] });
 const context = await browser.newContext({
   ...devices["Pixel 7"],
   locale: "es-AR",

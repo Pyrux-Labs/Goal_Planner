@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
-import { Field } from "@/components/ui/field";
+import { CONTROL, Field } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { updateProfile } from "@/lib/account-actions";
@@ -17,7 +17,7 @@ interface ProfileFormProps {
   timeZones: readonly string[];
 }
 
-const selectClass = "h-11 rounded-control border border-line bg-raised px-3 text-base text-text";
+const selectClass = CONTROL;
 
 export function ProfileForm({ mode, username, displayName, timezone, weekStart, timeZones }: ProfileFormProps) {
   const t = useTranslations("onboarding");

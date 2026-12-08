@@ -13,7 +13,8 @@ const ACCOUNTS = {
 };
 const DESKTOP = { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 };
 
-const browser = await chromium.launch();
+// Without this, headless Linux Chromium hints Manrope at small sizes and squeezes word spaces.
+const browser = await chromium.launch({ args: ["--font-render-hinting=none"] });
 
 async function session(lang, device) {
   const { email, locale, timezoneId } = ACCOUNTS[lang];
