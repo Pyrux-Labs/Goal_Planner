@@ -1,34 +1,10 @@
 # Handoff — Goal Planner v2
 
-## ⏸ F13 redesign in progress (branch `v2/redesign`, stopped at 90% usage, 2026-12-07)
-Plan: `~/.claude/plans/que-onda-aca-van-drifting-hoare-of-6e234b3a-8472-45b0-87a7-5d62bd701eba.md` (steps 0–12). Android paused until the web is right.
+## F13 redesign (branch `v2/redesign`, PR #60, 2026-12-08)
+Done: design system (`apps/web/DESIGN.md`), shell, screens, measurable habits removed, onboarding in 5 steps, Google Identity Services sign-in + Apple "coming soon", landing + shared footer, e2e `first-run`/`layout`, README/landing screenshots. See PLAN-v2 Estado F13.
+Vercel prod: `NEXT_PUBLIC_GOOGLE_CLIENT_ID` added (2026-12-08); `AUTH_GOOGLE` was already there.
 
-**Done (compiles; typecheck + lint + tests green, not yet built/e2e'd):**
-- Migration `20261208120000_redesign.sql`: measurable habits gone (columns, `log_value`, metric goals), `goals.icon` (45 curated, CHECK), `profiles.onboarded_at`; seed rewritten (gino/ana/demo, all onboarded). Local DB reset + types regenerated.
-- `@gp/core`: `goal-icons.ts` (+ `suggestIcon`), completion-only goal progress. Mobile only patched to compile.
-- Design system: tokens in `globals.css` (Unbounded + Manrope, ember), `components/ui/{button,panel,page,dialog,tooltip,logo,goal-icon,star-field}`.
-- Shell: expandable sidebar with tooltips (cookie `gp_sidebar`), phone top bar + tab bar + FAB, ES/EN switcher (`lib/locale-actions.ts`), global quick-add with a single title input + chips (`components/today/quick-add.tsx`).
-- Screens: Today (3 zones), goals (cards, icon picker, form), items (2 columns, goal picker), calendar, stats (year galaxy `components/stats/year-galaxy.tsx`), friends/settings/connections/profile/people moved to PageShell + PanelSection.
-- Onboarding: `app/onboarding/[step]` (welcome → profile → goal → habits → done, `lib/onboarding*.ts`). **Untested in a browser.**
-- `app/not-found.tsx` (useful links), `app/global-error.tsx`.
-
-**Next, in order:**
-1. `pnpm build` + `LAUNCH_MODE=live pnpm dev` and go through it in the browser (1440 and 390 px, dark/light, es/en): onboarding, quick-add, sidebar, goals, stats.
-2. Step 7, auth: Google Identity Services button + `signInWithIdToken` (new env `NEXT_PUBLIC_GOOGLE_CLIENT_ID`; CSP `frame-src`/`connect-src`/`style-src` for accounts.google.com in `proxy.ts`), Apple disabled with "Próximamente", two-column auth pages (`app/(auth)/layout.tsx`, `components/auth/*` still have old classes). Reproduce the first-login 404 (new e2e `first-run.spec.ts`).
-3. Step 9: landing (`app/welcome/page.tsx`) + shared `components/site-footer.tsx` ("Hecho por Pyrux", Pyrux in text-accent, no underline) also in `coming-soon.tsx` and legal.
-4. Step 0 leftovers: `docs/DESIGN.md`, ESLint bans (`rounded-[…]`, `max-w-xl` in app pages, hex in className), `impeccable detect` in CI; restyle `components/auth/*`, `coming-soon`, `docs/connect`, `oauth/consent`, toast, profile-form selects; `pnpm knip` (`goalIconComponent`, `components/nav-links.tsx` are probably dead); es/en message parity test.
-5. Steps 10–12: screenshots es/en, e2e (items.spec measurable test must go; layout + first-run), pgTAP (`pnpm db:test`, 030/070 may reference value/log_value), PR → main → prod, `supabase db push`, wipe the DBs (local + prod, prod writes may need Gino), PLAN-v2 Estado.
-- Prod bug found: `/api/jobs/reminders` fails with `Invalid API key` (wrong `SUPABASE_SECRET_KEY` in Vercel prod).
-
-Resume: `git checkout v2/redesign && pnpm install && pnpm db:start && pnpm db:reset && LAUNCH_MODE=live pnpm dev`.
-
-**When Gino says "seguí":** no questions, no review pause (he doesn't need to see it before it's finished). Checkout `v2/redesign`, read the plan file above and this section, and continue from "Next" item 1 through step 12 (PR → merge → prod → DB wipe). Autonomous rules: memories `autonomo-bloqueos-gino`, `feedback-no-parar-por-elegir`, `limpiar-db-tras-plan-grande`. Self-review in Chrome with screenshots replaces Gino's review. Final reply ends with the Impeccable lines (doctor sentence) only if doctor still reports issues.
-
-**Impeccable doctor (2026-12-07):**
-- `product-schema-legacy`: `apps/web/PRODUCT.md` lacks Positioning / Operating Context / Evidence on Hand / Product Principles. Fill them from Gino's confirmed answers (plan file "Decisiones de Gino"), run `impeccable init` only for what is still unknown.
-- `hook-not-installed`: installing it was blocked for the agent (it edits `.claude/settings.local.json`). Gino: `! cd /mnt/hera/Proyectos/Goal_Planner && .claude/skills/impeccable/scripts/impeccable hooks on`.
-
-_Last updated: 2026-12-07. The 2026-12-05 plan is done except what needs Gino (list below). The autonomous HANDOFF was removed: nothing left to do without these credentials._
+_Last updated: 2026-12-08. The 2026-12-05 plan is done except what needs Gino (list below)._
 
 ## Done 2026-12-07 (autonomous session)
 - PRs #51, #52, #53 (docs/config), F11 cutover: www.goalplanner.com.ar live, tag `v2.0`, signed-out smoke green.
@@ -37,6 +13,10 @@ _Last updated: 2026-12-07. The 2026-12-05 plan is done except what needs Gino (l
 - Native Google sign-in on Android, Play listing (`docs/play/listing.md`, screenshots, icon, feature graphic), app icon/splash, privacy policy mentions push.
 
 ## ❓ Gino
+- **Reminders broken in prod (`Invalid API key`, ~1500 errors since 07/12)**: the `SUPABASE_SECRET_KEY` in Vercel Production is not the prod project's secret key. The agent was not allowed to read prod API keys. Fix without printing it:
+  `cd ~/Proyectos/Goal_Planner && pnpm exec supabase projects api-keys --project-ref igdditezfbqijdrvktpp -o json | jq -r '[.[] | select(.type=="secret")][0].api_key' | vercel env update SUPABASE_SECRET_KEY production` (or `vercel env rm` + `vercel env add`), then redeploy `main`. Verify: Vercel runtime errors for `/api/jobs/reminders` stop.
+- **Google sign-in, real test in prod**: sign in at www.goalplanner.com.ar with Google once. If GIS says "origin not allowed", add `https://www.goalplanner.com.ar` (and `https://goalplanner.com.ar`) under Authorized JavaScript origins of the web client in GCP `glass-chemist-516823-h7`. Also set the consent screen name "Goal Planner" + logo and request brand verification.
+- **Impeccable hook** (blocked for the agent, edits `.claude/settings.local.json`): `! cd /mnt/hera/Proyectos/Goal_Planner && .claude/skills/impeccable/scripts/impeccable hooks on`.
 Order matters: 1–3 unblock the APK; after them, relaunch a session to run the EAS builds (or run the commands yourself).
 1. **Expo access for EAS** (the agent was not allowed to create the token): expo.dev → org `pyrux-ar` → Access tokens → Add robot "goal-planner-eas", role Developer → create token → `~/Proyectos/gino-os/bin/bw-login grab expo.dev expo-goalplanner-token '<regex of the token>'` (or simply `cd apps/mobile && pnpm dlx eas-cli login`).
 2. **EAS env** (publishable key is public but kept out of git): `cd apps/mobile && pnpm exec supabase projects api-keys --remote=igdditezfbqijdrvktpp` → `pnpm dlx eas-cli env:create --name EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY --value <sb_publishable_…> --environment preview --environment production --visibility plaintext`.
