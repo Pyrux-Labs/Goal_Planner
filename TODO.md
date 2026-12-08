@@ -13,7 +13,7 @@ _Last updated: 2026-12-08. The 2026-12-05 plan is done except what needs Gino (l
 - Native Google sign-in on Android, Play listing (`docs/play/listing.md`, screenshots, icon, feature graphic), app icon/splash, privacy policy mentions push.
 
 ## ❓ Gino
-- **Prod migration `20261208120000_redesign.sql`**: pushed by Gino 2026-12-08. Still to check: sign in once on www (Today, onboarding, a goal with an icon).
+- **Prod migration `20261208120000_redesign.sql`**: applied 2026-12-08 by Gino's browser assistant from the SQL Editor (the `db push` hadn't applied it) and recorded in `supabase_migrations.schema_migrations`. Onboarding and goals checked on www.
 - **Prod DB wipe after F13** (rule: clean DBs after each big plan): SQL ready in `supabase/prod-wipe.local.sql` (gitignored; counts before/after, deletes users + avatars + log tables, keeps `app_config`/cron/vault). Run after the push:
   `cd ~/Proyectos/Goal_Planner && ~/Proyectos/gino-os/bin/bw-login run supabase-goal-planner-db bash -c 'SUPABASE_DB_PASSWORD="$PW" pnpm exec supabase db query --remote=igdditezfbqijdrvktpp -f supabase/prod-wipe.local.sql'`
 - **Reminders broken in prod (`Invalid API key`, ~1500 errors since 07/12)**: the `SUPABASE_SECRET_KEY` in Vercel Production is not the prod project's secret key. The agent was not allowed to read prod API keys. Fix without printing it:
