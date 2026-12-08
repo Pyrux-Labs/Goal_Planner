@@ -3,6 +3,7 @@
 ## F13 redesign (PR #60, merged to main 2026-12-08)
 Done: design system (`apps/web/DESIGN.md`), shell, screens, measurable habits removed, onboarding in 5 steps, Google Identity Services sign-in + Apple "coming soon", landing + shared footer, e2e `first-run`/`layout`, README/landing screenshots. See PLAN-v2 Estado F13.
 Vercel prod: `NEXT_PUBLIC_GOOGLE_CLIENT_ID` added (2026-12-08); `AUTH_GOOGLE` was already there.
+Closed 2026-12-08: prod migration applied (SQL Editor, recorded in `schema_migrations`), onboarding fix #63 live, `SUPABASE_SECRET_KEY` fixed in Vercel prod (reminders job stopped failing), prod DB wiped (0 users; avatars was empty; `app_config` kept). Local DB reset too.
 
 _Last updated: 2026-12-08. The 2026-12-05 plan is done except what needs Gino (list below)._
 
@@ -13,11 +14,6 @@ _Last updated: 2026-12-08. The 2026-12-05 plan is done except what needs Gino (l
 - Native Google sign-in on Android, Play listing (`docs/play/listing.md`, screenshots, icon, feature graphic), app icon/splash, privacy policy mentions push.
 
 ## ❓ Gino
-- **Prod migration `20261208120000_redesign.sql`**: applied 2026-12-08 by Gino's browser assistant from the SQL Editor (the `db push` hadn't applied it) and recorded in `supabase_migrations.schema_migrations`. Onboarding and goals checked on www.
-- **Prod DB wipe after F13** (rule: clean DBs after each big plan): SQL ready in `supabase/prod-wipe.local.sql` (gitignored; counts before/after, deletes users + avatars + log tables, keeps `app_config`/cron/vault). Run after the push:
-  `cd ~/Proyectos/Goal_Planner && ~/Proyectos/gino-os/bin/bw-login run supabase-goal-planner-db bash -c 'SUPABASE_DB_PASSWORD="$PW" pnpm exec supabase db query --remote=igdditezfbqijdrvktpp -f supabase/prod-wipe.local.sql'`
-- **Reminders broken in prod (`Invalid API key`, ~1500 errors since 07/12)**: the `SUPABASE_SECRET_KEY` in Vercel Production is not the prod project's secret key. The agent was not allowed to read prod API keys. Fix without printing it:
-  `cd ~/Proyectos/Goal_Planner && pnpm exec supabase projects api-keys --project-ref igdditezfbqijdrvktpp -o json | jq -r '[.[] | select(.type=="secret")][0].api_key' | vercel env update SUPABASE_SECRET_KEY production` (or `vercel env rm` + `vercel env add`), then redeploy `main`. Verify: Vercel runtime errors for `/api/jobs/reminders` stop.
 - **Google sign-in, real test in prod**: sign in at www.goalplanner.com.ar with Google once. If GIS says "origin not allowed", add `https://www.goalplanner.com.ar` (and `https://goalplanner.com.ar`) under Authorized JavaScript origins of the web client in GCP `glass-chemist-516823-h7`. Also set the consent screen name "Goal Planner" + logo and request brand verification.
 - **Impeccable hook** (blocked for the agent, edits `.claude/settings.local.json`): `! cd /mnt/hera/Proyectos/Goal_Planner && .claude/skills/impeccable/scripts/impeccable hooks on`.
 Order matters: 1–3 unblock the APK; after them, relaunch a session to run the EAS builds (or run the commands yourself).
@@ -27,8 +23,6 @@ Order matters: 1–3 unblock the APK; after them, relaunch a session to run the 
 4. **APK**: `cd apps/mobile && pnpm dlx eas-cli build --platform android --profile preview` (first run generates the keystore; say yes). The agent tried a local Gradle build instead but was not allowed to download a JDK/Android SDK.
 5. **Google sign-in on Android**: `pnpm dlx eas-cli credentials` → Android → copy the SHA-1 → GCP `glass-chemist-516823-h7` → Credentials → OAuth client "Android", package `ar.com.goalplanner.app`, that SHA-1 (and later the Play App Signing SHA-1). Until then the Google button in the app returns an error; email login works.
 6. Play Console account (US$25 one-time): Gino creates and pays it, then follows `docs/play/listing.md`.
-- **Reminders cron in prod** (the agent was not allowed to write to the prod DB): run, from the repo root,
-  `~/Proyectos/gino-os/bin/bw-login run supabase-goal-planner-db bash -c 'SUPABASE_DB_PASSWORD="$PW" pnpm exec supabase db query --remote --yes -f supabase/prod-cron.local.sql'` and then delete `supabase/prod-cron.local.sql` (gitignored; it holds the CRON_SECRET that is already in Vercel). Until then reminders and "X is done" pushes don't fire.
 - First real sign-up in prod by hand (email code and Google).
 - Vercel: `NEXT_PUBLIC_SUPABASE_URL` still targets Preview/Development too (harmless: Preview has no key). Unused legacy vars `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_APP_URL` can be deleted from the dashboard.
 
