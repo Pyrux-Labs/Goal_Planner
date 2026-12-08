@@ -83,6 +83,16 @@
 - Calidad: typecheck, lint estricto y Vitest (cola y `applyOps`) en turbo; `pnpm --filter @gp/mobile export:check` bundlea Android (Hermes).
 - `api-client` no existe: la app usa supabase-js + funciones de dominio, igual que la web.
 - `updates.enabled = false` hasta configurar EAS Update. Solo tema oscuro por ahora. |
+| F13 | **Rediseño web (2026-12-08, rama `v2/redesign`)**. F12 (Android) en pausa: mobile solo compila. | Por qué: Gino vio la v2 en prod como "app genérica hecha con IA".
+- **Sistema de diseño** (`apps/web/DESIGN.md`, `PRODUCT.md`): concepto "cielo del año", fondo Pyrux (estrellas + nebulosa), ember solo para lo principal, Unbounded + Manrope (sin mono), radios por jerarquía, lucide. ESLint bloquea radios arbitrarios, hex en `className` y `max-w-xl` en la app; `impeccable detect` en CI (regla `radial-halo` ignorada por la nebulosa de marca).
+- **Shell**: sidebar expandible con tooltips (cookie), barra inferior + FAB en el celu, idioma ES/EN en todos lados (landing, auth, onboarding, sidebar, footer).
+- **Pantallas**: Hoy en 3 zonas, objetivos con íconos (45 curados, sugeridos por el título), editor en 2 columnas, calendario (sin semana fantasma de otro mes), stats con el cielo del año, quick-add con un solo campo de texto y chips.
+- **Hábitos medibles eliminados** (migración `20261208120000_redesign.sql`): sin valor/unidad/meta, sin `log_value`, progreso del goal solo por cumplimiento.
+- **Onboarding en 5 pasos** (`/onboarding/[step]`, `profiles.onboarded_at`): bienvenida, perfil (obligatorio), objetivo y hábitos (salteables), listo.
+- **Auth**: Google con Google Identity Services + `signInWithIdToken` (sin pasar por el dominio de Supabase; `NEXT_PUBLIC_GOOGLE_CLIENT_ID` + `AUTH_GOOGLE`), Apple visible y deshabilitado ("Próximamente"), pantallas en 2 columnas con el cielo.
+- **Landing nueva** con capturas reales por idioma (`scripts/screenshots.mjs` → `public/landing/{es,en}`) y footer compartido "Hecho por Pyrux".
+- Bugs de raíz: hidratación del toggle de tema (ahora por CSS), logo invisible en el celu (ids de gradiente únicos), 404 del primer login cubierto por `e2e/first-run.spec.ts` (no se reprodujo local; el flujo de Google por redirect que lo rodeaba ya no existe).
+- Tests: paridad de mensajes es/en, e2e `first-run` y `layout`, specs adaptadas; pgTAP 030 sin medibles. |
 
 ## Contexto
 

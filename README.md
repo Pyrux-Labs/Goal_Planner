@@ -1,22 +1,24 @@
 # Goal Planner
 
-A personal planner where goals, measurable habits, tasks and events live in one calendar. You add things the way you'd say them ("dentist Thursday at 10"), check them off, and see how you're doing. It also exposes an MCP server and a REST API, so your own AI assistant can manage it for you.
+A personal planner where a goal for the year turns into daily habits, tasks and events in one calendar. You add things the way you'd say them ("dentist Thursday at 10"), check them off, and watch your year fill up like a night sky. It also exposes an MCP server and a REST API, so your own AI assistant can manage it for you.
 
 **Live:** [goalplanner.com.ar](https://www.goalplanner.com.ar) · **API docs:** [/docs/api](https://www.goalplanner.com.ar/docs/api) · A [Pyrux](https://pyrux.com.ar) project
 
 <p>
-  <img src="docs/img/demo.gif" width="240" alt="Demo: checking off a task, adding an event by typing a sentence, the month and the stats">
-  <img src="docs/img/today.webp" width="240" alt="Today: habits and the day's events">
-  <img src="docs/img/stats.webp" width="240" alt="Monthly stats: completion, best weekday and streaks">
+  <img src="docs/img/demo.gif" width="240" alt="Demo: checking off a habit, adding an event by typing a sentence, the calendar and the stats">
+  <img src="docs/img/today.webp" width="240" alt="Today on a phone: habits and the day's agenda">
 </p>
 
-<img src="docs/img/week-desktop.webp" alt="Desktop week view: habits row above a time grid" width="760">
+<img src="docs/img/today-desktop.webp" alt="Today on a computer: agenda timeline, habits and goals with progress" width="760">
+
+<img src="docs/img/stats.webp" alt="Stats: the year sky and completion by habit" width="760">
 
 ## What it does
 
-- **One calendar for everything.** Tasks, events, and habits that can be checkbox or measured ("8 glasses", "5 km"), each repeating with any RFC 5545 rule. Month and week views on desktop, a swipeable day card on phones. Drag to move; edits ask "only this one / this and following / all"; every write can be undone.
+- **One calendar for everything.** Tasks, events and habits, each repeating with any RFC 5545 rule. Month and week views on desktop, a swipeable day on phones. Drag to move; edits ask "only this one / this and following / all"; every write can be undone.
 - **Quick add in Spanish and English.** "gym lun mie vie 19hs" becomes a Monday/Wednesday/Friday habit at 19:00. The parser is tested against 120+ phrases.
-- **Goals and stats.** Progress toward a target, completion by month, by weekday and by habit, plus current and best streaks.
+- **Goals with icons.** One goal for the year (45 curated icons, suggested from the title), progress from the habits and tasks tied to it.
+- **Stats.** The year as a sky of lit days, completion by month, by weekday and by habit, plus current and best streaks.
 - **Reminders that work.** Web push with quiet hours, installable PWA, an offline queue, and a private `.ics` feed for Google or Apple Calendar.
 - **Friends.** Share a habit, see a feed, give kudos. Everything is private unless you choose otherwise, and blocking hides you both ways.
 - **AI-native.** One operation table generates the REST API, the MCP server and the OpenAPI spec. Access is by OAuth 2.1 (dynamic client registration) or personal tokens, with scopes, rate limits and idempotency keys.

@@ -1,9 +1,9 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { PASSWORD, readCode, todayHeading, uniqueEmail } from "./support";
 
 /** A brand-new person: sign up, confirm the code, go through onboarding and land on Today (never a 404). */
 test.describe("first run", () => {
-  async function signUp(page: import("@playwright/test").Page) {
+  async function signUp(page: Page) {
     const email = uniqueEmail("first");
     await page.goto("/signup");
     await page.getByLabel(/^email$/i).fill(email);
