@@ -17,7 +17,7 @@
     "@expo/vector-icons": "15.1.1",
     "@gp/core": "workspace:*",
     "@gp/db": "workspace:*",
-    "@react-native-async-storage/async-storage": "2.2.0",
+    "@react-native-async-storage/async-storage": "3.1.1",
     "@react-native-google-signin/google-signin": "17.0.0",
     "@supabase/supabase-js": "2.120.0",
     "expo": "58.1.1",
