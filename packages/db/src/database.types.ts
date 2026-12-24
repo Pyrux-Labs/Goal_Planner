@@ -665,6 +665,9 @@ isOneToOne: false
 "respond_friend_request":
 { Args: { "p_accept": boolean,"p_friendship_id": string }; Returns: undefined
                            },
+"save_web_push":
+{ Args: { "p_endpoint": string,"p_keys": Json,"p_user_agent"?: string }; Returns: undefined
+                           },
 "search_profiles":
 { Args: { "p_query": string }; Returns: {
               "avatar_path": string,"display_name": string,"id": string,"relation": string,"username": string
