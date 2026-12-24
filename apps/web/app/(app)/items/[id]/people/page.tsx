@@ -14,6 +14,7 @@ import { InviteLink } from "@/components/social/invite-link";
 import { groupStats } from "@/lib/group-stats";
 import { getViewer } from "@/lib/profile";
 import { memberAction } from "@/lib/social-actions";
+import { must } from "@/lib/supabase/must";
 import { createClient } from "@/lib/supabase/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -42,32 +43,32 @@ export default async function ItemPeoplePage({ params }: PageProps<"/items/[id]/
   const { id } = await params;
   if (!UUID.test(id)) notFound();
   const supabase = await createClient();
-  const { data: item } = await supabase.from("items").select("*").eq("id", id).is("deleted_at", null).maybeSingle();
+  const item = must(await supabase.from("items").select("*").eq("id", id).is("deleted_at", null).maybeSingle());
   if (!item) notFound();
 
   const today = todayIn(profile.timezone);
   const from = today.subtract({ days: WINDOW_DAYS - 1 });
-  const [t, format, { data: people }, { data: exceptions }, { data: entries }, { data: friends }] = await Promise.all([
+  const [t, format, members, exceptions, entries, friends] = await Promise.all([
     getTranslations("social"),
     getFormatter(),
-    supabase.rpc("item_people_list", { p_item_id: id }),
-    supabase.from("item_exceptions").select("*").eq("item_id", id),
+    supabase.rpc("item_people_list", { p_item_id: id }).then(must),
+    supabase.from("item_exceptions").select("*").eq("item_id", id).then(must),
     supabase
       .from("entries")
       .select("user_id, occurrence_date, status")
       .eq("item_id", id)
       .gte("occurrence_date", from.toString())
-      .lte("occurrence_date", today.toString()),
-    supabase.rpc("list_friends"),
+      .lte("occurrence_date", today.toString())
+      .then(must),
+    supabase.rpc("list_friends").then(must),
   ]);
   const owner = item.user_id === me;
-  const members = people ?? [];
   const mine = members.find((m) => m.user_id === me);
 
   const expected = expandSeries(
     { id: item.id, allDay: item.all_day, dtstart: item.dtstart, tzid: item.tzid, durationMinutes: item.duration_minutes, rrule: item.rrule },
     { from, to: today, timeZone: profile.timezone },
-    (exceptions ?? []).map((e) => ({
+    exceptions.map((e) => ({
       occurrenceDate: e.occurrence_date,
       cancelled: e.cancelled,
       dtstart: e.dtstart,
@@ -78,13 +79,13 @@ export default async function ItemPeoplePage({ params }: PageProps<"/items/[id]/
     })),
   ).map((o) => o.occurrenceDate);
   const doneBy = new Map<string, Set<string>>(members.map((m) => [m.user_id, new Set<string>()]));
-  for (const e of entries ?? []) {
+  for (const e of entries) {
     if (e.status === "done") doneBy.get(e.user_id)?.add(e.occurrence_date);
   }
   const stats = groupStats({ expected, doneBy, today });
   const byId = new Map(members.map((m) => [m.user_id, m]));
   const memberIds = new Set(members.map((m) => m.user_id));
-  const addable = (friends ?? []).filter((f) => f.relation === "friend" && !memberIds.has(f.user_id));
+  const addable = friends.filter((f) => f.relation === "friend" && !memberIds.has(f.user_id));
 
   return (
     <PageShell width="medium">

@@ -9,13 +9,14 @@ test.describe.configure({ mode: "serial" });
 
 // A stand-in for Mercado Pago's payments API: the webhook only carries an id.
 const payments = new Map<string, Record<string, unknown>>();
+let apiDown = false;
 let mock: Server;
 test.beforeAll(async () => {
   mock = createServer((req, res) => {
     const id = /^\/v1\/payments\/(\d+)$/.exec(req.url ?? "")?.[1];
     const payment = id ? payments.get(id) : undefined;
-    res.writeHead(payment ? 200 : 404, { "content-type": "application/json" });
-    res.end(JSON.stringify(payment ?? { message: "not found" }));
+    res.writeHead(apiDown ? 503 : payment ? 200 : 404, { "content-type": "application/json" });
+    res.end(JSON.stringify((!apiDown && payment) || { message: "error" }));
   });
   await new Promise<void>((resolve) => mock.listen(E2E_MP_PORT, "127.0.0.1", resolve));
 });
@@ -84,6 +85,10 @@ test("Mercado Pago: the state comes from MP's API, not from the notification", a
       data: { action: "payment.updated", type: "payment", data: { id: paymentId } },
     });
   expect(await (await notify(rejected)).json()).toEqual({ ignored: true });
+  // While their API is down the webhook must fail, so that they notify again.
+  apiDown = true;
+  expect((await notify(approved)).status()).toBe(500);
+  apiDown = false;
   expect(await (await notify(approved)).json()).toEqual({ status: "paid" });
 
   await page.goto("/settings");

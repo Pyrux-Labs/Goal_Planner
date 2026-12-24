@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { TOKEN_PREFIX } from "@/lib/api/principal";
 import { hashFeedToken } from "@/lib/feed-token";
+import { must } from "@/lib/supabase/must";
 import { createClient, getUserId } from "@/lib/supabase/server";
 
 export type TokenState = { status: "idle" } | { status: "created"; token: string; name: string } | { status: "error"; error: string };
@@ -37,7 +38,7 @@ export async function revokeToken(fd: FormData) {
   const id = z.uuid().safeParse(fd.get("id"));
   if (!id.success) return;
   const supabase = await createClient();
-  await supabase.from("personal_tokens").update({ revoked_at: new Date().toISOString() }).eq("id", id.data);
+  must(await supabase.from("personal_tokens").update({ revoked_at: new Date().toISOString() }).eq("id", id.data));
   revalidatePath("/settings/connections");
 }
 
@@ -56,7 +57,7 @@ export async function updateConnection(fd: FormData) {
         : parsed.data.access
           ? { access: parsed.data.access }
           : null;
-  if (patch) await supabase.from("ai_connections").update(patch).eq("client_id", parsed.data.client_id);
+  if (patch) must(await supabase.from("ai_connections").update(patch).eq("client_id", parsed.data.client_id));
   revalidatePath("/settings/connections");
 }
 

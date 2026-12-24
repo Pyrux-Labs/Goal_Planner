@@ -1,6 +1,10 @@
 # Gotchas (read the lines of your area before touching it)
 
 - `withSentryConfig` comes from `@sentry/nextjs/config` in Sentry 11 (not the package root).
+- Errors reach Sentry only through `lib/telemetry` (`reportError`, `reportServerError`): the SDK is downloaded or loaded the first time something fails, so never import `@sentry/nextjs` or call `Sentry.init` anywhere else. `instrumentation.ts` is also built for the edge, where the SDK's Node client doesn't exist: keep its `NEXT_RUNTIME` check and dynamic import.
+- Supabase clients on the server use `dbFetch`, which reports what the database should never answer. PostgREST sends our "not found" (`P0002`) as HTTP 500: look at the code before the status.
+- A closed session or a deleted account keeps a cookie that verifies locally until it expires (up to 1 h). Only `/login` asks the server (`forgetIfOver` in `lib/supabase/proxy.ts`). A failed read is never "signed out", "invalid token" or "not found": throw it, or the person ends up in a redirect loop and an AI client forgets its token.
+- auth-js signs the person out on any refresh answer it won't retry (429, a refused key, an HTML page). Every Supabase client of the web goes through `guardRefresh` (`lib/supabase/refresh-guard.ts`), which turns those into a 503.
 - `apps/web` must not be `"type": "module"`: Next compiles `next.config.ts` to CJS.
 - `exactOptionalPropertyTypes` is on: build option objects with conditional spreads instead of passing `undefined`.
 - WebKit (iPhone project) does not run on Arch; CI runs it on Ubuntu. Locally: `pnpm e2e --project desktop-ar --project pixel-auckland`.

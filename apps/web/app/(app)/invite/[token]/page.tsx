@@ -5,6 +5,7 @@ import { z } from "zod";
 import { hashFeedToken } from "@/lib/feed-token";
 import { getViewer } from "@/lib/profile";
 import { acceptInvite } from "@/lib/social-actions";
+import { must } from "@/lib/supabase/must";
 import { createClient } from "@/lib/supabase/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -26,7 +27,7 @@ export default async function InvitePage({ params, searchParams }: PageProps<"/i
   const failed = (await searchParams).error !== undefined;
   const t = await getTranslations("social");
   const supabase = await createClient();
-  const { data } = /^[\w-]{20,40}$/.test(token) ? await supabase.rpc("invite_preview", { p_token_hash: hashFeedToken(token) }) : { data: null };
+  const data = /^[\w-]{20,40}$/.test(token) ? must(await supabase.rpc("invite_preview", { p_token_hash: hashFeedToken(token) })) : null;
   const p = preview.safeParse(data);
 
   return (

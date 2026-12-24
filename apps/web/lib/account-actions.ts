@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import type { FormState } from "@/lib/auth-errors";
 import { LOCALE_COOKIE } from "@/i18n/config";
+import { getViewer } from "@/lib/profile";
 import { createClient, getUserId } from "@/lib/supabase/server";
 
 type Defined<T> = { [K in keyof T]?: Exclude<T[K], undefined> };
@@ -76,10 +77,11 @@ export async function setAvatar(path: string): Promise<FormState> {
   if (!path.startsWith(`${userId}/`) || !/^[0-9a-f-]{36}\/avatar-\d+\.webp$/.test(path)) return { error: "upload" };
 
   const supabase = await createClient();
-  const { data: before } = await supabase.from("profiles").select("avatar_path").eq("id", userId).single();
+  const { data: before, error: readError } = await supabase.from("profiles").select("avatar_path").eq("id", userId).single();
+  if (readError) return { error: "upload" };
   const { error } = await supabase.from("profiles").update({ avatar_path: path }).eq("id", userId);
   if (error) return { error: "upload" };
-  if (before?.avatar_path && before.avatar_path !== path) {
+  if (before.avatar_path && before.avatar_path !== path) {
     await supabase.storage.from("avatars").remove([before.avatar_path]);
   }
   revalidatePath("/settings");
@@ -88,24 +90,23 @@ export async function setAvatar(path: string): Promise<FormState> {
 
 /** Deletes the account: Storage files first (API only), then every row in one DB function. */
 export async function deleteAccount(_prev: FormState, fd: FormData): Promise<FormState> {
-  const supabase = await createClient();
-  const { data } = await supabase.auth.getUser();
-  const user = data.user;
-  if (!user) redirect("/login");
-
+  const { id, email } = await getViewer();
   const typed = fd.get("confirm");
-  if (typeof typed !== "string" || typed.trim().toLowerCase() !== (user.email ?? "").toLowerCase()) {
+  if (typeof typed !== "string" || typed.trim().toLowerCase() !== email.toLowerCase()) {
     return { fields: { confirm: "confirm_mismatch" } };
   }
 
-  const { data: files } = await supabase.storage.from("avatars").list(user.id);
-  if (files && files.length > 0) {
-    const { error } = await supabase.storage.from("avatars").remove(files.map((f) => `${user.id}/${f.name}`));
+  const supabase = await createClient();
+  const { data: files, error: listError } = await supabase.storage.from("avatars").list(id);
+  // Nobody can reach these files once the account is gone.
+  if (listError) return { error: "unknown" };
+  if (files.length > 0) {
+    const { error } = await supabase.storage.from("avatars").remove(files.map((f) => `${id}/${f.name}`));
     if (error) return { error: "unknown" };
   }
 
   const { error } = await supabase.rpc("delete_account");
   if (error) return { error: "unknown" };
-  await supabase.auth.signOut();
+  await supabase.auth.signOut({ scope: "local" });
   redirect("/login");
 }

@@ -17,7 +17,8 @@ export async function GET(_request: Request, { params }: RouteContext<"/api/cale
   const admin = createAdminClient();
   if (!admin) return new NextResponse("Not available", { status: 503 });
 
-  const { data: feed } = await admin.from("calendar_feeds").select("user_id").eq("token_hash", hashFeedToken(token)).maybeSingle();
+  const { data: feed, error } = await admin.from("calendar_feeds").select("user_id").eq("token_hash", hashFeedToken(token)).maybeSingle();
+  if (error) throw new Error(error.message);
   if (!feed) return new NextResponse("Not found", { status: 404 });
   const userId = feed.user_id;
 

@@ -30,5 +30,11 @@ export default withSentryConfig(withNextIntl(nextConfig), {
   ...(SENTRY_AUTH_TOKEN ? { authToken: SENTRY_AUTH_TOKEN } : {}),
   silent: !process.env.CI,
   widenClientFileUpload: true,
-  sourcemaps: { disable: !SENTRY_AUTH_TOKEN },
+  // Uploaded to Sentry and then taken out of the deploy: they carry our source code.
+  sourcemaps: { disable: !SENTRY_AUTH_TOKEN, delete: true },
+  // lib/telemetry loads the SDK only when something fails and measures nothing: keep the build from adding to normal visits.
+  bundleSizeOptimizations: { excludeDebugStatements: true, excludeTracing: true },
+  buildTimeInstrumentation: false,
+  routeManifestInjection: false,
+  suppressOnRouterTransitionStartWarning: true,
 });

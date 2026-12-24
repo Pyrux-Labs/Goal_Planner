@@ -11,6 +11,7 @@ import { EmberBar } from "@/components/goals/ember-bar";
 import { getAgenda } from "@/lib/agenda";
 import { getViewer } from "@/lib/profile";
 
+import { must } from "@/lib/supabase/must";
 import { createClient } from "@/lib/supabase/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -67,7 +68,7 @@ export default async function StatsPage({ searchParams }: PageProps<"/stats">) {
     getFormatter(),
     // 90 days of history so streaks don't restart on the 1st.
     getAgenda(id, from.subtract({ days: 90 }), to, tz),
-    supabase.rpc("has_entitlement", { p_entitlement: "annual_stats" }).then((r) => r.data === true),
+    supabase.rpc("has_entitlement", { p_entitlement: "annual_stats" }).then(must),
   ]);
   const stats = periodStats({ occurrences: toOccurrences(days), from, to, today });
   // The year sky covers the calendar year up to today.

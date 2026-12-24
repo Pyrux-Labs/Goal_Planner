@@ -1,25 +1,12 @@
-// The Sentry browser SDK is ~130 KiB gzipped. Loading it statically put it in the
-// shared chunk of every page (even with no DSN configured), so it is imported lazily
-// and only when a DSN exists. Router transitions before it loads are not traced.
-import type * as SentryNext from "@sentry/nextjs";
+import { isOurs } from "@/lib/telemetry/event";
+import { reportError } from "@/lib/telemetry/browser";
 
-type SentryModule = typeof SentryNext;
-
-let sentry: SentryModule | undefined;
-
-const dsn = process.env.NEXT_PUBLIC_SENTRY_DSN;
-
-if (dsn) {
-  void import("@sentry/nextjs").then((mod) => {
-    mod.init({
-      dsn,
-      environment: process.env.NEXT_PUBLIC_VERCEL_ENV ?? "development",
-      tracesSampleRate: 0.1,
-    });
-    sentry = mod;
+// Only two listeners: the Sentry SDK (~150 KB gzipped) is downloaded when something actually fails.
+if (process.env.NEXT_PUBLIC_SENTRY_DSN) {
+  window.addEventListener("error", (event) => {
+    if (isOurs(event.error)) reportError(event.error, "onerror");
   });
-}
-
-export function onRouterTransitionStart(...args: Parameters<SentryModule["captureRouterTransitionStart"]>): void {
-  sentry?.captureRouterTransitionStart(...args);
+  window.addEventListener("unhandledrejection", (event) => {
+    if (isOurs(event.reason)) reportError(event.reason, "onunhandledrejection");
+  });
 }

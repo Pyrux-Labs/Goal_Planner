@@ -9,6 +9,7 @@ import { buttonClass } from "@/components/ui/button";
 import { PageHeader, PageShell } from "@/components/ui/page";
 import { isIsoDate, itemFormContext, pickString } from "@/lib/item-page";
 import { getViewer } from "@/lib/profile";
+import { must } from "@/lib/supabase/must";
 import { createClient } from "@/lib/supabase/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -24,18 +25,18 @@ export default async function EditItemPage({ params, searchParams }: PageProps<"
   if (!UUID.test(id)) notFound();
   const sp = await searchParams;
   const supabase = await createClient();
-  const { data: item } = await supabase.from("items").select("*").eq("id", id).is("deleted_at", null).maybeSingle();
+  const item = must(await supabase.from("items").select("*").eq("id", id).is("deleted_at", null).maybeSingle());
   if (!item) notFound();
   // Members of a shared item don't edit it: they see the people page.
   if (item.user_id !== me) redirect(`/items/${id}/people`);
 
   const occRaw = pickString(sp.occ);
   const occurrence = item.rrule !== null && isIsoDate(occRaw) ? occRaw : null;
-  const [{ data: exception }, { data: reminders }, context, t] = await Promise.all([
+  const [exception, reminders, context, t] = await Promise.all([
     occurrence
-      ? supabase.from("item_exceptions").select("*").eq("item_id", id).eq("occurrence_date", occurrence).maybeSingle()
-      : Promise.resolve({ data: null }),
-    supabase.from("reminders").select("offset_minutes").eq("item_id", id).order("offset_minutes").limit(1),
+      ? supabase.from("item_exceptions").select("*").eq("item_id", id).eq("occurrence_date", occurrence).maybeSingle().then(must)
+      : null,
+    supabase.from("reminders").select("offset_minutes").eq("item_id", id).order("offset_minutes").limit(1).then(must),
     itemFormContext(),
     getTranslations("items"),
   ]);
@@ -69,7 +70,7 @@ export default async function EditItemPage({ params, searchParams }: PageProps<"
           goalId: item.goal_id ?? "",
           repeat: fromRrule(item.rrule),
           visibility: item.visibility === "friends" || item.visibility === "members" ? item.visibility : "private",
-          reminder: reminders?.[0] ? String(reminders[0].offset_minutes) : "",
+          reminder: reminders[0] ? String(reminders[0].offset_minutes) : "",
         }}
         goals={context.goals}
         weekdayLabels={context.weekdayLabels}

@@ -1,6 +1,17 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { PASSWORD, completeOnboarding, createUser, login, readCode, todayHeading, uniqueEmail } from "./support";
+import {
+  PASSWORD,
+  completeOnboarding,
+  createUser,
+  deleteUser,
+  login,
+  onboardedUser,
+  readCode,
+  signOutEverywhere,
+  todayHeading,
+  uniqueEmail,
+} from "./support";
 
 const A11Y_TAGS = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"];
 
@@ -38,6 +49,36 @@ test.describe("guards", () => {
 
 test.describe("account lifecycle", () => {
   test.skip(({ isMobile }) => isMobile, "multi-step flows run once, on desktop");
+
+  test("a session closed, or an account deleted, on another device ends at sign in", async ({ page }) => {
+    const { id, email } = await onboardedUser(page, "closed");
+
+    await signOutEverywhere(email);
+    await page.goto("/goals");
+    await expect(page).toHaveURL(/\/login$/);
+    await login(page, email);
+    await expect(todayHeading(page)).toBeVisible();
+
+    await deleteUser(id);
+    await page.goto("/goals");
+    await expect(page).toHaveURL(/\/login$/);
+    await expect(page.getByLabel(/^email$/i)).toBeVisible();
+  });
+
+  test("signing out closes the session of this device only", async ({ page, browser }) => {
+    const { email } = await onboardedUser(page, "device");
+    const phone = await (await browser.newContext()).newPage();
+    await login(phone, email);
+    await expect(todayHeading(phone)).toBeVisible();
+
+    await page.goto("/settings");
+    await page.getByRole("button", { name: /cerrar sesión|sign out/i }).click();
+    await expect(page).toHaveURL(/\/login$/);
+
+    await phone.goto("/goals");
+    await expect(phone).toHaveURL(/\/goals$/);
+    await phone.context().close();
+  });
 
   test("sign up with a code, onboard, export, sign out, sign in, delete", async ({ page }) => {
     const email = uniqueEmail("life");

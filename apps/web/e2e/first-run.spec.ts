@@ -40,7 +40,7 @@ test.describe("first run", () => {
 
     await expect(todayHeading(page)).toBeVisible();
     await expect(page.getByText("Leer 20 minutos").filter({ visible: true }).first()).toBeVisible();
-    await expect(page.getByText(/no existe|not found|404/i)).toHaveCount(0);
+    await expect(page.getByText(/no existe|not found|\b404\b/i)).toHaveCount(0);
 
     // Done means done: onboarding sends you home now.
     await page.goto("/onboarding/goal");
@@ -68,6 +68,7 @@ test.describe("first run", () => {
     await page.goto("/onboarding/profile");
     await page.getByLabel(/usuario|username/i).fill(`q${String(Date.now()).slice(-9)}`);
     await page.locator("main button[type=submit]").click();
+    await expect(page).toHaveURL(/\/onboarding\/goal$/);
     await page.goto("/onboarding/done");
     await page.getByRole("button", { name: /ir a hoy|go to today/i }).click();
     await expect(todayHeading(page)).toBeVisible();

@@ -127,6 +127,7 @@ export async function resetPassword(_prev: FormState, fd: FormData): Promise<For
 
 export async function signOut(): Promise<void> {
   const supabase = await createClient();
-  await supabase.auth.signOut();
+  // This device only. The default (all of them) keeps the cookie when the server can't be reached.
+  await supabase.auth.signOut({ scope: "local" });
   redirect("/login");
 }

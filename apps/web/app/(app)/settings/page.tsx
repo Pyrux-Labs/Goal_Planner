@@ -13,6 +13,7 @@ import { serverEnv } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/profile";
 import { timeZoneOptions } from "@/lib/time-zones";
+import { NotLoaded } from "@/components/ui/not-loaded";
 import { PageHeader, PageShell } from "@/components/ui/page";
 import { PanelSection } from "@/components/ui/panel";
 
@@ -29,13 +30,12 @@ export default async function SettingsPage() {
   const ta = await getTranslations("auth");
   const tn = await getTranslations("notifications");
   const supabase = await createClient();
-  const [{ count }, { data: purchases }, tp, format] = await Promise.all([
-    supabase.from("calendar_feeds").select("user_id", { count: "exact", head: true }),
+  const [feed, purchases, tp, format] = await Promise.all([
+    supabase.from("calendar_feeds").select("user_id").maybeSingle(),
     supabase.from("purchases").select("id, provider, product, amount, currency, status, created_at").order("created_at", { ascending: false }),
     getTranslations("payments"),
     getFormatter(),
   ]);
-  const hasFeed = (count ?? 0) > 0;
   const avatarUrl = profile.avatar_path
     ? `${serverEnv.supabaseUrl}/storage/v1/object/public/avatars/${profile.avatar_path}`
     : null;
@@ -79,7 +79,7 @@ export default async function SettingsPage() {
       </PanelSection>
 
       <PanelSection id="settings-feed" title={tn("feedTitle")}>
-        <CalendarFeed active={hasFeed} />
+        {feed.error ? <NotLoaded /> : <CalendarFeed active={feed.data !== null} />}
       </PanelSection>
 
       <PanelSection id="settings-connections" title={t("connections")}>
@@ -90,9 +90,9 @@ export default async function SettingsPage() {
       </PanelSection>
 
       <PanelSection id="settings-purchases" title={tp("title")}>
-        {(purchases ?? []).length === 0 ? <p className="text-sm text-muted">{tp("none")}</p> : null}
+        {purchases.error ? <NotLoaded /> : purchases.data.length === 0 ? <p className="text-sm text-muted">{tp("none")}</p> : null}
         <ul className="flex flex-col gap-2">
-          {(purchases ?? []).map((p) => (
+          {purchases.data?.map((p) => (
             <li key={p.id} className="flex items-center justify-between gap-3 rounded-control bg-raised px-3 py-2 text-sm">
               <span>
                 <span className="block font-medium">{p.product === "annual_stats" ? tp("annual_stats") : p.product}</span>

@@ -58,7 +58,8 @@ export async function saveItem(_prev: FormState, fd: FormData): Promise<FormStat
     if (error) return { error: errorKey(error.code) };
   } else {
     const { data: old, error: readError } = await supabase.from("items").select("*").eq("id", id).maybeSingle();
-    if (readError || !old) return { error: "not_found" };
+    if (readError) return { error: errorKey(readError.code) };
+    if (!old) return { error: "not_found" };
     const occurrenceRaw = fd.get("occurrence");
     const occurrence = typeof occurrenceRaw === "string" && occurrenceRaw !== "" ? occurrenceRaw : null;
     const plan = updatePlan(v, old, asScope(fd.get("scope")), occurrence);
@@ -78,9 +79,18 @@ export async function saveItem(_prev: FormState, fd: FormData): Promise<FormStat
         typeof data === "object" && data !== null && "item" in data
           ? String((data as { item: { id: unknown } }).item.id)
           : id;
-      await supabase.from("reminders").delete().eq("item_id", target);
-      if (v.reminder !== null && v.time !== null) {
-        await supabase.from("reminders").insert({ item_id: target, offset_minutes: v.reminder });
+      const wanted = v.time === null ? null : v.reminder;
+      // The change is already saved: with an error here people send the form again, and that moves the series twice.
+      // The new reminder goes first, so a failure can leave one too many but never none.
+      const added =
+        wanted === null
+          ? null
+          : await supabase
+              .from("reminders")
+              .upsert({ item_id: target, offset_minutes: wanted }, { onConflict: "item_id,user_id,offset_minutes", ignoreDuplicates: true });
+      if (!added?.error) {
+        const others = supabase.from("reminders").delete().eq("item_id", target);
+        await (wanted === null ? others : others.neq("offset_minutes", wanted));
       }
     }
   }
@@ -140,7 +150,8 @@ export async function moveOccurrence(input: MoveInput): Promise<ActionResult> {
     return { ok: false, error: "invalid" };
   }
   const supabase = await createClient();
-  const { data: old } = await supabase.from("items").select("*").eq("id", input.itemId).maybeSingle();
+  const { data: old, error: readError } = await supabase.from("items").select("*").eq("id", input.itemId).maybeSingle();
+  if (readError) return { ok: false, error: errorKey(readError.code) };
   if (!old) return { ok: false, error: "not_found" };
   const plan = movePlan(old, input.occurrence, input.date, input.time, input.scope);
   if (!plan.ok) return { ok: false, error: plan.error };

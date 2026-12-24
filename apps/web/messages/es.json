@@ -86,7 +86,8 @@
     "invalid": "Revisá este dato.",
     "not_found": "Eso ya no existe (¿lo borraste en otra pestaña?).",
     "superseded": "No se puede deshacer: algo cambió después.",
-    "nothing_left": "No quedan repeticiones desde esa fecha."
+    "nothing_left": "No quedan repeticiones desde esa fecha.",
+    "not_loaded": "No pudimos cargar esto. Recargá la página para verlo."
   },
   "onboarding": {
     "title": "Armemos tu perfil",
@@ -196,7 +197,7 @@
     "nextWeek": "Semana siguiente",
     "backToday": "Ir a hoy",
     "week": "Semana",
-    "errorTitle": "No pudimos cargar tu día",
+    "errorTitle": "No pudimos cargar esta pantalla",
     "errorBody": "Puede ser la conexión. Tus datos están a salvo.",
     "retry": "Reintentar",
     "loading": "Cargando…",
