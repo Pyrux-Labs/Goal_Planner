@@ -228,7 +228,7 @@ function QuickAdd({ onAdd }: { onAdd: (text: string) => Promise<boolean> }) {
   );
 }
 
-export function ErrorBoundary({ retry }: { error: Error; retry: () => Promise<void> }) {
+export function ErrorBoundary({ retry }: { retry: () => Promise<void> }) {
   return <DayError retry={retry} />;
 }
 

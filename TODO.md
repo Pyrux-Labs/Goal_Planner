@@ -1,8 +1,9 @@
 # Handoff — Goal Planner v2
 
-## Now (2026-12-23)
-- Live: v2.0 + F13 redesign; `main` = prod. No code half-done. "Half-done" and "Next step: F11" below are history.
-- Branch `docs/f13-close` (this file) not merged to `main` yet.
+## Now (2026-12-24)
+- Live: v2.0 + F13 redesign; `main` = prod. "Half-done" and "Next step: F11" below are history.
+- Branch `perf/region-y-librerias`: functions in `gru1` (São Paulo, next to the DB; they ran in `iad1`) + minor/patch libraries. Majors left alone on purpose: motion 15, typescript 7. Mobile app untouched except one type.
+- After merging: compare TTFB with the old one (`/` 0.34–0.41 s warm, `/login` 0.44 s) and check `x-vercel-id: gru1::gru1`.
 - Next, all waiting on Gino, in order: real Google sign-in in prod → Expo token → EAS env → FCM → APK → Android SHA-1 → Play Console (steps in "❓ Gino").
 - Verify: `~/.claude/bin/check` · DB: `pnpm db:start && pnpm db:reset && pnpm db:test` · e2e: `cd apps/web && pnpm e2e --project desktop-ar --project pixel-auckland`.
 

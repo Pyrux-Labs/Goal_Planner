@@ -1,5 +1,7 @@
 # Goal Planner v2.0 — Plan
 
+> **24/12/2026:** ya no existe staging (ni su base ni su dominio de pruebas). Lo que abajo hable de staging es historia: se prueba contra Supabase local y `main` es producción.
+
 > Al aprobarse, este archivo se copia a `docs/PLAN-v2.md` en el repo y se actualiza al cierre de cada fase (estado, números de performance y desvíos).
 > Investigado el 2026-12-01. Fuentes al final.
 
