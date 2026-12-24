@@ -6,7 +6,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { hashFeedToken } from "@/lib/feed-token";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getUserId } from "@/lib/supabase/server";
 
 const uuid = z.uuid();
 const refresh = () => {
@@ -76,13 +76,11 @@ export async function memberAction(fd: FormData) {
   if (intent === "remove" && userId.success) await supabase.from("item_members").delete().eq("item_id", itemId.data).eq("user_id", userId.data);
   if (intent === "notify") {
     const on = fd.get("notify") === "on";
-    const { data: me } = await supabase.auth.getClaims();
-    const sub = me?.claims.sub;
+    const sub = await getUserId();
     if (sub) await supabase.from("item_members").update({ notify: on }).eq("item_id", itemId.data).eq("user_id", sub);
   }
   if (intent === "leave") {
-    const { data: me } = await supabase.auth.getClaims();
-    const sub = me?.claims.sub;
+    const sub = await getUserId();
     if (sub) await supabase.from("item_members").delete().eq("item_id", itemId.data).eq("user_id", sub);
     refresh();
     redirect("/friends");

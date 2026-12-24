@@ -166,6 +166,11 @@ test("OAuth: an AI client registers, the user picks read-only, and MCP honours i
   expect(tools).toContain("get_agenda");
   expect(tools).not.toContain("create_item");
 
+  // The same token straight at the database: nothing, not even reading.
+  const direct = { ...auth(accessToken), apikey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "" };
+  expect((await request.get(`${SUPABASE}/rest/v1/items?select=id`, { headers: direct })).status()).toBe(403);
+  expect((await request.post(`${SUPABASE}/rest/v1/rpc/delete_account`, { headers: direct, data: {} })).status()).toBe(403);
+
   await page.goto("/settings/connections");
   await expect(page.getByText("Asistente E2E", { exact: true }).first()).toBeVisible();
   await page.getByRole("button", { name: /^(revocar|revoke)$/i }).first().click();

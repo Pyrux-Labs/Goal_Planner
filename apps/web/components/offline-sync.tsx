@@ -4,9 +4,8 @@ import { SerwistProvider } from "@serwist/turbopack/react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { warmAgenda } from "@/lib/offline-pages";
 import { flush, QUEUE_EVENT } from "@/lib/offline-queue";
-
-const WARMED_KEY = "gp:warmed";
 
 function subscribeOnline(callback: () => void) {
   window.addEventListener("online", callback);
@@ -15,18 +14,6 @@ function subscribeOnline(callback: () => void) {
     window.removeEventListener("online", callback);
     window.removeEventListener("offline", callback);
   };
-}
-
-/** Asks the service worker to cache the coming days, at most once a day. */
-async function warmAgenda(urls: readonly string[], today: string) {
-  try {
-    if (localStorage.getItem(WARMED_KEY) === today) return;
-    const reg = await navigator.serviceWorker.ready;
-    reg.active?.postMessage({ type: "WARM", urls });
-    localStorage.setItem(WARMED_KEY, today);
-  } catch {
-    // Private mode or no service worker: offline just covers visited pages.
-  }
 }
 
 /**

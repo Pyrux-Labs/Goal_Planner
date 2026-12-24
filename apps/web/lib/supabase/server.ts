@@ -4,6 +4,7 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { cache } from "react";
 import { serverEnv } from "@/lib/env";
+import { sessionUserId } from "@/lib/supabase/session";
 
 /** Supabase client for Server Components, Server Actions and Route Handlers (cookies only, no localStorage). */
 export async function createClient() {
@@ -26,5 +27,5 @@ export async function createClient() {
 export const getUserId = cache(async (): Promise<string | null> => {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
-  return data?.claims.sub ?? null;
+  return sessionUserId(data?.claims);
 });

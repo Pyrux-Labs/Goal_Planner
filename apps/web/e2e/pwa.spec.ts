@@ -90,6 +90,18 @@ test.describe("offline", () => {
     await expect(page.getByRole("heading", { level: 1, name: /sin conexión|offline/i })).toBeVisible();
     await context.setOffline(false);
   });
+
+  test("signing out forgets the pages kept for offline use", async ({ page }) => {
+    await signedInUser(page, "leave");
+    await page.goto("/");
+    await controlled(page);
+    await page.goto("/settings");
+    const kept = () => page.evaluate(async () => Boolean(await caches.match("/settings")));
+    await expect.poll(kept).toBe(true);
+    await page.getByRole("button", { name: /cerrar sesión|sign out/i }).click();
+    await expect(page).toHaveURL(/\/login$/);
+    await expect.poll(kept).toBe(false);
+  });
 });
 
 test.describe("reminders and calendar feed", () => {

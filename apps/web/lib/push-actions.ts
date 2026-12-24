@@ -6,10 +6,11 @@ import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { hashFeedToken } from "@/lib/feed-token";
 import { sendPush } from "@/lib/push";
+import { isPushEndpoint } from "@/lib/push-hosts";
 import { createClient, getUserId } from "@/lib/supabase/server";
 
 const subscription = z.object({
-  endpoint: z.url().max(1000).startsWith("https://"),
+  endpoint: z.string().max(1000).refine(isPushEndpoint),
   keys: z.object({ p256dh: z.string().min(20).max(200), auth: z.string().min(8).max(100) }),
 });
 
@@ -21,11 +22,12 @@ export async function savePushSubscription(input: unknown): Promise<Result> {
   if (!(await getUserId())) return { ok: false, error: "unauthenticated" };
   const supabase = await createClient();
   const userAgent = (await headers()).get("user-agent")?.slice(0, 300) ?? null;
-  // Endpoints are unique per browser: re-subscribing replaces the row.
-  await supabase.from("push_subscriptions").delete().eq("endpoint", parsed.data.endpoint);
-  const { error } = await supabase
-    .from("push_subscriptions")
-    .insert({ kind: "webpush", endpoint: parsed.data.endpoint, keys: parsed.data.keys, user_agent: userAgent });
+  // One row per browser: it takes the place of whoever used it before.
+  const { error } = await supabase.rpc("save_web_push", {
+    p_endpoint: parsed.data.endpoint,
+    p_keys: parsed.data.keys,
+    ...(userAgent ? { p_user_agent: userAgent } : {}),
+  });
   return error ? { ok: false, error: "failed" } : { ok: true };
 }
 
@@ -33,6 +35,13 @@ export async function removePushSubscription(endpoint: string): Promise<Result> 
   const supabase = await createClient();
   const { error } = await supabase.from("push_subscriptions").delete().eq("endpoint", endpoint.slice(0, 1000));
   return error ? { ok: false, error: "failed" } : { ok: true };
+}
+
+/** Whether this browser's subscription is the signed-in user's: someone else may have used it before. */
+export async function hasPushSubscription(endpoint: string): Promise<boolean> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("push_subscriptions").select("id").eq("endpoint", endpoint.slice(0, 1000)).maybeSingle();
+  return data !== null;
 }
 
 /** Sends a sample notification to every device of the signed-in user. */

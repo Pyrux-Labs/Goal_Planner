@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import type { NextRequest } from "next/server";
+import { sessionUserId } from "@/lib/supabase/session";
 
 /**
  * Refreshes the session for this request. Updated cookies are written into
@@ -20,5 +21,5 @@ export async function refreshSession(request: NextRequest, url: string, key: str
     },
   });
   const { data } = await supabase.auth.getClaims();
-  return { userId: data?.claims.sub ?? null, cookies: pending };
+  return { userId: sessionUserId(data?.claims), cookies: pending };
 }

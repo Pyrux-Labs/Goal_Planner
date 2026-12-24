@@ -6,7 +6,7 @@ import { createTranslator } from "next-intl";
 import { isLocale } from "@/i18n/config";
 import en from "@/messages/en.json";
 import es from "@/messages/es.json";
-import { sendPush, type PushSubscriptionRow } from "@/lib/push";
+import { deliver, type PushPayload } from "@/lib/push";
 
 type Admin = SupabaseClient<Database>;
 
@@ -30,16 +30,7 @@ export async function runSocialPushJob(admin: Admin, now = Temporal.Now.instant(
   if (error) throw new Error(error.message);
   if (claimed.length === 0) return report;
 
-  const users = [...new Set(claimed.map((c) => c.recipient_id))];
-  const { data: subs, error: subError } = await admin
-    .from("push_subscriptions")
-    .select("id, user_id, kind, endpoint, keys")
-    .in("user_id", users);
-  if (subError) throw new Error(subError.message);
-  const byUser = new Map<string, PushSubscriptionRow[]>();
-  for (const s of subs) byUser.set(s.user_id, [...(byUser.get(s.user_id) ?? []), s]);
-
-  const gone = new Set<string>();
+  const batch: { userId: string; payload: PushPayload }[] = [];
   const notifications: Database["public"]["Tables"]["notifications"]["Insert"][] = [];
   for (const c of claimed) {
     notifications.push({
@@ -55,19 +46,17 @@ export async function runSocialPushJob(admin: Admin, now = Temporal.Now.instant(
     }
     const locale = isLocale(c.locale) ? c.locale : "es";
     const t = createTranslator({ locale, messages: MESSAGES[locale], namespace: "socialPush" });
-    const payload = {
-      title: t("title", { name: c.actor_name }),
-      body: t("body", { item: c.item_title }),
-      tag: `social:${c.item_id}:${c.occurrence_date}`,
-      url: `/items/${c.item_id}/people`,
-    };
-    for (const sub of byUser.get(c.recipient_id) ?? []) {
-      const result = await sendPush(sub, payload);
-      if (result === "gone") gone.add(sub.id);
-      if (result === "sent") report.pushed += 1;
-    }
+    batch.push({
+      userId: c.recipient_id,
+      payload: {
+        title: t("title", { name: c.actor_name }),
+        body: t("body", { item: c.item_title }),
+        tag: `social:${c.item_id}:${c.occurrence_date}`,
+        url: `/items/${c.item_id}/people`,
+      },
+    });
   }
-  if (gone.size > 0) await admin.from("push_subscriptions").delete().in("id", [...gone]);
+  report.pushed = (await deliver(admin, batch)).sent;
   await admin.from("notifications").insert(notifications);
   return report;
 }

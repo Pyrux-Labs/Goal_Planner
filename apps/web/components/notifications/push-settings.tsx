@@ -2,49 +2,8 @@
 
 import { useTranslations } from "next-intl";
 import { useState, useSyncExternalStore, useTransition } from "react";
-import { removePushSubscription, savePushSubscription, sendTestPush } from "@/lib/push-actions";
-
-type PushState = "unknown" | "unsupported" | "ios-install" | "denied" | "off" | "on";
-
-// A tiny external store: the browser's push state is async and lives outside React.
-let state: PushState = "unknown";
-let started = false;
-const listeners = new Set<() => void>();
-function set(next: PushState) {
-  state = next;
-  for (const l of listeners) l();
-}
-
-const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
-const isStandalone = () => window.matchMedia("(display-mode: standalone)").matches;
-
-async function check() {
-  const supported = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
-  if (!supported) return set(isIos() && !isStandalone() ? "ios-install" : "unsupported");
-  if (Notification.permission === "denied") return set("denied");
-  const reg = await navigator.serviceWorker.getRegistration();
-  const sub = await reg?.pushManager.getSubscription();
-  set(sub ? "on" : "off");
-}
-
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  if (!started) {
-    started = true;
-    void check();
-  }
-  return () => {
-    listeners.delete(listener);
-  };
-}
-
-function keyBytes(base64url: string): Uint8Array<ArrayBuffer> {
-  const pad = "=".repeat((4 - (base64url.length % 4)) % 4);
-  const raw = atob((base64url + pad).replaceAll("-", "+").replaceAll("_", "/"));
-  const out = new Uint8Array(new ArrayBuffer(raw.length));
-  for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
-  return out;
-}
+import { sendTestPush } from "@/lib/push-actions";
+import { pushState, startPush, stopPush, subscribePushState } from "@/lib/push-browser";
 
 const button = "flex h-11 items-center justify-center rounded-control px-4 text-sm font-semibold disabled:opacity-60";
 
@@ -54,7 +13,7 @@ const button = "flex h-11 items-center justify-center rounded-control px-4 text-
  */
 export function PushSettings({ publicKey }: { publicKey: string | null }) {
   const t = useTranslations("notifications");
-  const current = useSyncExternalStore(subscribe, () => state, () => "unknown" as const);
+  const current = useSyncExternalStore(subscribePushState, pushState, () => "unknown" as const);
   const [message, setMessage] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -63,17 +22,8 @@ export function PushSettings({ publicKey }: { publicKey: string | null }) {
   function enable(key: string) {
     setMessage(null);
     startTransition(async () => {
-      const permission = await Notification.requestPermission();
-      if (permission !== "granted") {
-        set(permission === "denied" ? "denied" : "off");
-        return;
-      }
       try {
-        const reg = await navigator.serviceWorker.ready;
-        const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(key) });
-        const result = await savePushSubscription(sub.toJSON());
-        if (!result.ok) throw new Error(result.error);
-        set("on");
+        await startPush(key);
       } catch {
         setMessage(t("failed"));
       }
@@ -82,15 +32,7 @@ export function PushSettings({ publicKey }: { publicKey: string | null }) {
 
   function disable() {
     setMessage(null);
-    startTransition(async () => {
-      const reg = await navigator.serviceWorker.getRegistration();
-      const sub = await reg?.pushManager.getSubscription();
-      if (sub) {
-        await removePushSubscription(sub.endpoint);
-        await sub.unsubscribe();
-      }
-      set("off");
-    });
+    startTransition(stopPush);
   }
 
   function test() {

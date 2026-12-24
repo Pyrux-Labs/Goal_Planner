@@ -55,5 +55,10 @@ export async function flush(): Promise<number> {
   return done.size;
 }
 
+/** Pending checks have no name on them: the next person here would send them as their own. */
+export async function clearQueue(): Promise<void> {
+  await (await db()).clear("ops");
+}
+
 /** A server action that never reached the server (offline, DNS, captive portal…). */
 export const isNetworkError = (error: unknown) => error instanceof TypeError;
