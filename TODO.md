@@ -1,5 +1,11 @@
 # Handoff — Goal Planner v2
 
+## Now (2026-12-23)
+- Live: v2.0 + F13 redesign; `main` = prod. No code half-done. "Half-done" and "Next step: F11" below are history.
+- Branch `docs/f13-close` (this file) not merged to `main` yet.
+- Next, all waiting on Gino, in order: real Google sign-in in prod → Expo token → EAS env → FCM → APK → Android SHA-1 → Play Console (steps in "❓ Gino").
+- Verify: `~/.claude/bin/check` · DB: `pnpm db:start && pnpm db:reset && pnpm db:test` · e2e: `cd apps/web && pnpm e2e --project desktop-ar --project pixel-auckland`.
+
 ## F13 redesign (PR #60, merged to main 2026-12-08)
 Done: design system (`apps/web/DESIGN.md`), shell, screens, measurable habits removed, onboarding in 5 steps, Google Identity Services sign-in + Apple "coming soon", landing + shared footer, e2e `first-run`/`layout`, README/landing screenshots. See PLAN-v2 Estado F13.
 Vercel prod: `NEXT_PUBLIC_GOOGLE_CLIENT_ID` added (2026-12-08); `AUTH_GOOGLE` was already there.

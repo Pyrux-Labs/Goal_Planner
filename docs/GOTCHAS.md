@@ -1,0 +1,22 @@
+# Gotchas (read the lines of your area before touching it)
+
+- `withSentryConfig` comes from `@sentry/nextjs/config` in Sentry 11 (not the package root).
+- `apps/web` must not be `"type": "module"`: Next compiles `next.config.ts` to CJS.
+- `exactOptionalPropertyTypes` is on: build option objects with conditional spreads instead of passing `undefined`.
+- WebKit (iPhone project) does not run on Arch; CI runs it on Ubuntu. Locally: `pnpm e2e --project desktop-ar --project pixel-auckland`.
+- pnpm 12 blocks dependency build scripts unless listed under `allowBuilds` in `pnpm-workspace.yaml`.
+- Data model: `items` stores *series* (local `dtstart` + `tzid` + RFC 5545 `rrule`), never occurrences. Occurrences come from `expandSeries` in `@gp/core`; entries/exceptions are keyed by the occurrence's original local date. All-day items are floating (expanded in UTC).
+- Writes go through the Postgres domain functions (`create_item`, `update_item(scope)`, `set_entry`…), which return `{action_id}` for `undo()`. Errors: `28000` unauthenticated, `P0002` not found, `22023` invalid input.
+- A whole pgTAP file runs in one transaction: action ids come from `private.begin_action`, not `txid_current()`, so undo works there too.
+- Auth uses 6-digit codes, not links (`supabase/templates`). Local emails land in Mailpit (http://127.0.0.1:54624); e2e reads them through its API. `apps/web/.env.local` (gitignored) holds the local Supabase URL/keys.
+- Day data: `lib/agenda.ts` (fetch, paginated) → `buildAgenda` in `@gp/core` (pure, tested; shared with apps/mobile). Item form ⇄ payloads and scope rules live in `lib/item-form.ts` (pure). The quick-add parser is imported only through `@gp/core/quick-add`, dynamically, to keep chrono out of the main bundle.
+- Next 16 keeps the previous route mounted but hidden (`<Activity>`): in e2e filter locators with `:visible` / `filter({ visible: true })` after client navigations. Week grid placement classes (`row-start-*`…) are safelisted with `@source inline` in globals.css.
+- Goal colors are palette names (`lib/goal-colors.ts`), never hex; no inline `style`.
+- PostgREST caps responses at 1000 rows: paginate (`.range`) anything that can grow (see `app/api/export`).
+- New tables need an explicit `grant all … to service_role`: the RLS migration's `grant all on all tables` only covered tables that existed then (pgTAP 050 checks it).
+- The service worker lives in `worker/sw.ts` (own tsconfig, WebWorker lib), built by `@serwist/turbopack` in `app/serwist/[path]/route.ts`. `web-push` 4 is ESM-only: use named imports.
+- Recurrence expands in wall-clock time and then attaches the zone, so DST-skipped local times shift forward instead of vanishing. Reminders: `nextFire`/`outsideQuietHours` in `@gp/core`, job in `lib/reminders-job.ts`.
+- API/MCP: every capability is one entry in `lib/api/operations.ts`; REST (`lib/api/rest.ts`), MCP (`lib/api/mcp.ts`) and OpenAPI are generated from it. Calls go through `api_call()` as `service_role`, which switches to `authenticated` for the rest of the transaction (in pgTAP: `reset role; set local role service_role;` before each call). OAuth consent flow: Supabase redirects to `site_url` + `/oauth/consent`.
+- Social visibility lives in SECURITY DEFINER helpers (`private.are_friends`, `blocked_between`, `can_view_item`) and functions (`friend_feed`, `profile_card`…); other people's profiles are never selectable directly. "X is done" pushes: trigger → `social_pushes` → the same per-minute job as reminders.
+- Payments: only webhooks credit (`record_purchase`, service_role, idempotent and monotonic). MP's notification body is never trusted: the route fetches the payment from MP's API (`MP_API_URL`, mocked in e2e on port 54699). `paywall_enabled` in `app_config` stays false until launch.
+- `supabase test db` needs `pnpm db:reset` first after editing a migration (it does not re-apply them).
