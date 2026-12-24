@@ -29,7 +29,8 @@ export async function POST(request: Request) {
 
   for (const op of parsed.data.ops) {
     if (admin) {
-      const { data: seen } = await admin.from("idempotency_keys").select("key").eq("user_id", userId).eq("key", op.idem).maybeSingle();
+      const { data: seen, error: readError } = await admin.from("idempotency_keys").select("key").eq("user_id", userId).eq("key", op.idem).maybeSingle();
+      if (readError) break; // transient, like below
       if (seen) {
         applied.push(op.idem);
         continue;

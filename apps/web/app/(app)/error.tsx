@@ -8,7 +8,7 @@ import { PageShell } from "@/components/ui/page";
 import { Panel } from "@/components/ui/panel";
 import { reportError } from "@/lib/telemetry/browser";
 
-export default function AppError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function AppError({ error, retry }: { error: Error & { digest?: string }; retry: () => void }) {
   const t = useTranslations("today");
   useEffect(() => {
     reportError(error, "react");
@@ -18,7 +18,7 @@ export default function AppError({ error, reset }: { error: Error & { digest?: s
       <Panel role="alert" className="flex flex-col items-start gap-3">
         <h1 className="font-display text-2xl font-semibold tracking-tight">{t("errorTitle")}</h1>
         <p className="text-muted">{t("errorBody")}</p>
-        <button type="button" onClick={reset} className={buttonClass({ variant: "primary", className: "mt-2" })}>
+        <button type="button" onClick={retry} className={buttonClass({ variant: "primary", className: "mt-2" })}>
           <RotateCw className="size-4" strokeWidth={2} />
           {t("retry")}
         </button>

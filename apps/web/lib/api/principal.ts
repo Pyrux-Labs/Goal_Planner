@@ -1,9 +1,9 @@
 import "server-only";
 import type { Json } from "@gp/db";
-import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { serverEnv } from "@/lib/env";
 import { hashFeedToken } from "@/lib/feed-token";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { validClaims } from "@/lib/supabase/session";
 import { ApiError } from "./errors";
 
 type Access = "read" | "read_write";
@@ -66,11 +66,9 @@ async function fromPersonalToken(token: string): Promise<Principal> {
 /** Access tokens issued by the Supabase OAuth server carry the client id; plain session tokens don't. */
 async function fromOAuthToken(token: string): Promise<Principal> {
   const db = admin();
-  const { data, error } = await db.auth.getClaims(token);
-  const claims = data?.claims;
-  const clientId = typeof claims?.client_id === "string" ? claims.client_id : null;
-  if (isAuthRetryableFetchError(error)) throw error;
-  if (error || !claims?.sub) throw new ApiError(401, "invalid_token");
+  const claims = await validClaims(db.auth, token);
+  if (!claims?.sub) throw new ApiError(401, "invalid_token");
+  const clientId = typeof claims.client_id === "string" ? claims.client_id : null;
   if (!clientId) throw new ApiError(401, "invalid_token", "Use an OAuth access token or a personal token (gp_…)");
   const { data: connection, error: readError } = await db
     .from("ai_connections")

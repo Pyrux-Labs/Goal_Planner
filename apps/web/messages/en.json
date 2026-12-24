@@ -196,7 +196,7 @@
     "nextWeek": "Next week",
     "backToday": "Go to today",
     "week": "Week",
-    "errorTitle": "We couldn't load your day",
+    "errorTitle": "We couldn't load this screen",
     "errorBody": "It may be the connection. Your data is safe.",
     "retry": "Try again",
     "loading": "Loading…",

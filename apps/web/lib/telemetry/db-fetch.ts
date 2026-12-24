@@ -20,11 +20,12 @@ function isUnexpected(status: number, service: string, code: string, message: st
   // Before the status: PostgREST sends our "not found" (P0002) as a 500.
   if (EXPECTED.has(code)) return false;
   if (status >= 500) return true;
-  // Wrong passwords and expired sessions are normal; running out of e-mails means nobody can sign up.
-  if (service === "auth") return /^email rate limit/i.test(message);
-  if (service !== "rest") return false;
+  if (service !== "rest" && service !== "auth") return false;
   // No code: the gateway refused our key. A HEAD answer has no body at all, so there is nothing to say about it.
   if (!code) return message !== "";
+  // Wrong passwords and expired sessions are normal. Out of e-mails nobody can sign up; and the
+  // request limit is per IP, which all our visitors share: past it nobody can sign in at all.
+  if (service === "auth") return /^(email|request) rate limit/i.test(message);
   // Our functions raise 42501 on purpose; in Postgres' own words, for a signed-in user, a grant or a policy is missing.
   return code !== "42501" || (status === 403 && /^(permission denied|new row violates)/.test(message));
 }

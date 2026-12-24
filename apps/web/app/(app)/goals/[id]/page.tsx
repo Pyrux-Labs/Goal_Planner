@@ -11,6 +11,7 @@ import { PageShell } from "@/components/ui/page";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import { goalSummaries } from "@/lib/goals";
 import { getViewer } from "@/lib/profile";
+import { must } from "@/lib/supabase/must";
 import { createClient } from "@/lib/supabase/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -32,13 +33,9 @@ export default async function GoalPage({ params }: PageProps<"/goals/[id]">) {
   if (!summary) notFound();
   const { goal, progress, daysLeft, ended } = summary;
   const supabase = await createClient();
-  const { data: items } = await supabase
-    .from("items")
-    .select("id, title, kind")
-    .eq("goal_id", id)
-    .is("deleted_at", null)
-    .order("title")
-    .limit(200);
+  const items = must(
+    await supabase.from("items").select("id, title, kind").eq("goal_id", id).is("deleted_at", null).order("title").limit(200),
+  );
   const percent = Math.round(progress.ratio * 100);
 
   return (
@@ -72,7 +69,7 @@ export default async function GoalPage({ params }: PageProps<"/goals/[id]">) {
             </Link>
           }
         />
-        {items && items.length > 0 ? (
+        {items.length > 0 ? (
           <ul className="-mx-2 flex flex-col">
             {items.map((item) => (
               <li key={item.id}>

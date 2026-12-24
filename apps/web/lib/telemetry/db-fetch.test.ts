@@ -23,7 +23,9 @@ describe("reports", () => {
     ["a function is broken", "/rest/v1/rpc/set_entry", 404, { code: "PGRST202", message: "Could not find the function" }, "rpc/set_entry: PGRST202 Could not find the function"],
     ["a policy is missing", "/rest/v1/entries", 403, { code: "42501", message: "permission denied for table entries" }, "entries: 42501 permission denied for table entries"],
     ["our key is refused", "/rest/v1/items", 401, { message: "Invalid API key" }, "items: 401 Invalid API key"],
-    ["no more e-mails today", "/auth/v1/otp", 429, { code: 429, message: "email rate limit exceeded" }, "auth/otp: 429 email rate limit exceeded"],
+    ["our key is refused at sign-in", "/auth/v1/token?grant_type=password", 401, { message: "Invalid API key" }, "auth/token: 401 Invalid API key"],
+    ["no more e-mails today", "/auth/v1/otp", 429, { code: "over_email_send_rate_limit", message: "email rate limit exceeded" }, "auth/otp: over_email_send_rate_limit email rate limit exceeded"],
+    ["nobody can sign in for a while", "/auth/v1/token?grant_type=password", 429, { code: "over_request_rate_limit", message: "Request rate limit reached" }, "auth/token: over_request_rate_limit Request rate limit reached"],
   ])("%s", async (_, path, status, body, expected) => {
     answer(status, body);
     await dbFetch(DB + path);
@@ -45,7 +47,8 @@ describe("stays quiet", () => {
     ["not allowed, on purpose", "/rest/v1/rpc/update_item", 403, { code: "42501", message: "not_owner" }],
     ["signed out", "/rest/v1/items", 401, { code: "42501", message: "permission denied for table items" }],
     ["a count without a body", "/rest/v1/items", 400, undefined],
-    ["a wrong password", "/auth/v1/token", 400, { code: 400, message: "Invalid login credentials" }],
+    ["a wrong password", "/auth/v1/token?grant_type=password", 400, { code: "invalid_credentials", message: "Invalid login credentials" }],
+    ["someone asking for a second e-mail too soon", "/auth/v1/otp", 429, { code: "over_email_send_rate_limit", message: "For security purposes, you can only request this after 41 seconds." }],
   ])("%s", async (_, path, status, body) => {
     answer(status, body);
     await dbFetch(DB + path);

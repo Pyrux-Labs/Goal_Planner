@@ -1,6 +1,7 @@
 import { getFormatter, getTranslations } from "next-intl/server";
 import { serverEnv } from "@/lib/env";
 import { startCheckout } from "@/lib/payments/actions";
+import { must } from "@/lib/supabase/must";
 import { createClient } from "@/lib/supabase/server";
 
 const priceSchema = (v: unknown) => {
@@ -16,8 +17,8 @@ const priceSchema = (v: unknown) => {
 export async function Paywall({ checkout }: { checkout: "done" | "failed" | null }) {
   const [t, format] = await Promise.all([getTranslations("payments"), getFormatter()]);
   const supabase = await createClient();
-  const { data } = await supabase.from("app_config").select("value").eq("key", "prices").maybeSingle();
-  const price = priceSchema(data?.value);
+  const config = must(await supabase.from("app_config").select("value").eq("key", "prices").maybeSingle());
+  const price = priceSchema(config?.value);
   const mp = serverEnv.mercadopago?.accessToken ? true : false;
   const polar = serverEnv.polar?.accessToken && serverEnv.polar.productId ? true : false;
   const button = "flex h-11 items-center justify-center rounded-control px-4 text-sm font-semibold";

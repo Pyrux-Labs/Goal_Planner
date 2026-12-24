@@ -9,8 +9,9 @@ import { getUserId } from "@/lib/supabase/server";
 /** A lost page: say so, and offer the way back (Today, or the login when signed out). */
 export default async function NotFound() {
   // Builds without a database (CI, "soon" mode, Vercel previews: URL but no key) prerender this page too: no session then.
+  // And when the login service fails, the signed-out version is good for everyone.
   const hasDatabase = serverEnv.supabaseUrl !== "" && serverEnv.supabaseKey !== "";
-  const [t, userId] = await Promise.all([getTranslations("notFound"), hasDatabase ? getUserId() : null]);
+  const [t, userId] = await Promise.all([getTranslations("notFound"), hasDatabase ? getUserId().catch(() => null) : null]);
   return (
     <>
       <StarField intensity="full" />

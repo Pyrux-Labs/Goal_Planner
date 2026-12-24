@@ -10,6 +10,7 @@ import { ThemeSwitch } from "@/components/account/theme-switch";
 import { CalendarFeed } from "@/components/notifications/calendar-feed";
 import { PushSettings } from "@/components/notifications/push-settings";
 import { serverEnv } from "@/lib/env";
+import { must } from "@/lib/supabase/must";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/profile";
 import { timeZoneOptions } from "@/lib/time-zones";
@@ -29,13 +30,13 @@ export default async function SettingsPage() {
   const ta = await getTranslations("auth");
   const tn = await getTranslations("notifications");
   const supabase = await createClient();
-  const [{ count }, { data: purchases }, tp, format] = await Promise.all([
-    supabase.from("calendar_feeds").select("user_id", { count: "exact", head: true }),
-    supabase.from("purchases").select("id, provider, product, amount, currency, status, created_at").order("created_at", { ascending: false }),
+  const [feed, purchases, tp, format] = await Promise.all([
+    supabase.from("calendar_feeds").select("user_id").maybeSingle().then(must),
+    supabase.from("purchases").select("id, provider, product, amount, currency, status, created_at").order("created_at", { ascending: false }).then(must),
     getTranslations("payments"),
     getFormatter(),
   ]);
-  const hasFeed = (count ?? 0) > 0;
+  const hasFeed = feed !== null;
   const avatarUrl = profile.avatar_path
     ? `${serverEnv.supabaseUrl}/storage/v1/object/public/avatars/${profile.avatar_path}`
     : null;
@@ -90,9 +91,9 @@ export default async function SettingsPage() {
       </PanelSection>
 
       <PanelSection id="settings-purchases" title={tp("title")}>
-        {(purchases ?? []).length === 0 ? <p className="text-sm text-muted">{tp("none")}</p> : null}
+        {purchases.length === 0 ? <p className="text-sm text-muted">{tp("none")}</p> : null}
         <ul className="flex flex-col gap-2">
-          {(purchases ?? []).map((p) => (
+          {purchases.map((p) => (
             <li key={p.id} className="flex items-center justify-between gap-3 rounded-control bg-raised px-3 py-2 text-sm">
               <span>
                 <span className="block font-medium">{p.product === "annual_stats" ? tp("annual_stats") : p.product}</span>

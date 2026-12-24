@@ -4,6 +4,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { CreateTokenForm } from "@/components/connections/create-token-form";
 import { revokeToken, undoConnectionAction, updateConnection } from "@/lib/connection-actions";
 import { getViewer } from "@/lib/profile";
+import { must } from "@/lib/supabase/must";
 import { createClient } from "@/lib/supabase/server";
 import { ChevronLeft } from "lucide-react";
 import { PageHeader, PageShell } from "@/components/ui/page";
@@ -20,8 +21,8 @@ async function History({ actorId }: { actorId: string }) {
   const t = await getTranslations("connections");
   const format = await getFormatter();
   const supabase = await createClient();
-  const { data } = await supabase.rpc("connection_history", { p_actor_id: actorId, p_limit: 20 });
-  if (!data || data.length === 0) return <p className="text-sm text-muted">{t("noHistory")}</p>;
+  const data = must(await supabase.rpc("connection_history", { p_actor_id: actorId, p_limit: 20 }));
+  if (data.length === 0) return <p className="text-sm text-muted">{t("noHistory")}</p>;
   return (
     <ul className="flex flex-col divide-y divide-line">
       {data.map((h) => (
@@ -52,12 +53,12 @@ export default async function ConnectionsPage() {
   await getViewer();
   const [t, format] = await Promise.all([getTranslations("connections"), getFormatter()]);
   const supabase = await createClient();
-  const [{ data: tokens }, { data: clients }] = await Promise.all([
-    supabase.from("personal_tokens").select("id, name, prefix, scopes, last_used_at, revoked_at, created_at").order("created_at", { ascending: false }),
-    supabase.from("ai_connections").select("client_id, client_name, access, last_used_at, revoked_at, created_at").order("created_at", { ascending: false }),
+  const [tokens, clients] = await Promise.all([
+    supabase.from("personal_tokens").select("id, name, prefix, scopes, last_used_at, revoked_at, created_at").order("created_at", { ascending: false }).then(must),
+    supabase.from("ai_connections").select("client_id, client_name, access, last_used_at, revoked_at, created_at").order("created_at", { ascending: false }).then(must),
   ]);
   const when = (iso: string | null) => (iso ? format.relativeTime(new Date(iso)) : t("never"));
-  const activeTokens = (tokens ?? []).filter((x) => !x.revoked_at);
+  const activeTokens = tokens.filter((x) => !x.revoked_at);
 
   return (
     <PageShell width="medium">
@@ -78,9 +79,9 @@ export default async function ConnectionsPage() {
       />
 
       <PanelSection id="ai-clients" title={t("aiTitle")}>
-        {(clients ?? []).length === 0 ? <p className="text-sm text-muted">{t("noClients")}</p> : null}
+        {clients.length === 0 ? <p className="text-sm text-muted">{t("noClients")}</p> : null}
         <ul className="flex flex-col gap-4">
-          {(clients ?? []).map((c) => (
+          {clients.map((c) => (
             <li key={c.client_id} className="flex flex-col gap-3 rounded-control border border-line p-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">

@@ -3,7 +3,7 @@ import type { ProfileRow } from "@gp/db";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { createClient, getUserId } from "@/lib/supabase/server";
-import { isSessionOver } from "@/lib/supabase/session";
+import { isSessionOver, patient } from "@/lib/supabase/session";
 
 export interface Viewer {
   id: string;
@@ -22,7 +22,7 @@ export const getViewer = cache(async (): Promise<Viewer> => {
   const supabase = await createClient();
   const [profile, account] = await Promise.all([
     supabase.from("profiles").select("*").eq("id", userId).maybeSingle(),
-    supabase.auth.getUser(),
+    patient(supabase.auth.getUser()),
   ]);
   if (account.error) {
     if (isSessionOver(account.error)) redirect("/login");

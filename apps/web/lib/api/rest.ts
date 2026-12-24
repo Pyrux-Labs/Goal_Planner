@@ -103,7 +103,8 @@ async function withIdempotency(p: Principal, key: string | null, request: unknow
   const requestHash = hash(request);
   const { error: reserveError } = await admin.from("idempotency_keys").insert({ user_id: p.userId, key, request_hash: requestHash });
   if (reserveError) {
-    const { data: prior } = await admin.from("idempotency_keys").select("request_hash, response").eq("user_id", p.userId).eq("key", key).maybeSingle();
+    const { data: prior, error: readError } = await admin.from("idempotency_keys").select("request_hash, response").eq("user_id", p.userId).eq("key", key).maybeSingle();
+    if (readError) throw new Error(readError.message);
     if (!prior) throw new ApiError(409, "conflict");
     if (prior.request_hash !== requestHash) throw new ApiError(422, "idempotency_key_reused", "This Idempotency-Key was used with a different request");
     if (prior.response === null) throw new ApiError(409, "in_progress", "A request with this Idempotency-Key is still running");

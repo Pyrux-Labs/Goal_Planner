@@ -3,7 +3,7 @@
 ## Now (2026-12-24)
 - Live: v2.0 + F13 redesign; `main` = prod. "Half-done" and "Next step: F11" below are history.
 - Errors go to Sentry (org `pyrux`, project `goalplanner`, env vars from Vercel's integration, Production only) through `lib/telemetry`; numbers in `docs/perf/error-reports.md`.
-- Next, in order: `fix/accesos-compartidos` (migration first, then web) → `perf/menos-js` (less JS on every screen, landing images out of the offline copy, floating "+" over "Guardar" on phones) → daily delete of the change history older than 15 days (+ privacy page) → mobile libraries (#58 needs NativeWind 5, #59).
+- Next, in order: `perf/menos-js` (less JS on every screen, landing images out of the offline copy, floating "+" over "Guardar" on phones) → daily delete of the change history older than 15 days (+ privacy page) → mobile libraries (#58 needs NativeWind 5, #59).
 - Waiting on Gino: Expo token → EAS env → FCM → APK → Android SHA-1 → Play Console (steps in "❓ Gino").
 - Verify: `~/.claude/bin/check` · DB: `pnpm db:start && pnpm db:reset && pnpm db:test` · e2e: `cd apps/web && pnpm e2e --project desktop-ar --project pixel-auckland`.
 
@@ -21,7 +21,7 @@ _Last updated: 2026-12-08. The 2026-12-05 plan is done except what needs Gino (l
 - Native Google sign-in on Android, Play listing (`docs/play/listing.md`, screenshots, icon, feature graphic), app icon/splash, privacy policy mentions push.
 
 ## ❓ Gino
-- **Google sign-in, real test in prod**: sign in at www.goalplanner.com.ar with Google once. If GIS says "origin not allowed", add `https://www.goalplanner.com.ar` (and `https://goalplanner.com.ar`) under Authorized JavaScript origins of the web client in GCP `glass-chemist-516823-h7`. Also set the consent screen name "Goal Planner" + logo and request brand verification.
+- **Google consent screen** (GCP `glass-chemist-516823-h7`): set the name "Goal Planner" + logo and request brand verification. Until then Google says "goalplanner.com.ar". Signing in works: tried in prod on 2026-12-24 with Google and with an e-mail code.
 Order matters: 1–3 unblock the APK; after them, relaunch a session to run the EAS builds (or run the commands yourself).
 1. **Expo access for EAS** (the agent was not allowed to create the token): expo.dev → org `pyrux-ar` → Access tokens → Add robot "goal-planner-eas", role Developer → create token → `~/Proyectos/gino-os/bin/bw-login grab expo.dev expo-goalplanner-token '<regex of the token>'` (or simply `cd apps/mobile && pnpm dlx eas-cli login`).
 2. **EAS env** (publishable key is public but kept out of git): `cd apps/mobile && pnpm exec supabase projects api-keys --remote=igdditezfbqijdrvktpp` → `pnpm dlx eas-cli env:create --name EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY --value <sb_publishable_…> --environment preview --environment production --visibility plaintext`.
@@ -29,7 +29,6 @@ Order matters: 1–3 unblock the APK; after them, relaunch a session to run the 
 4. **APK**: `cd apps/mobile && pnpm dlx eas-cli build --platform android --profile preview` (first run generates the keystore; say yes). The agent tried a local Gradle build instead but was not allowed to download a JDK/Android SDK.
 5. **Google sign-in on Android**: `pnpm dlx eas-cli credentials` → Android → copy the SHA-1 → GCP `glass-chemist-516823-h7` → Credentials → OAuth client "Android", package `ar.com.goalplanner.app`, that SHA-1 (and later the Play App Signing SHA-1). Until then the Google button in the app returns an error; email login works.
 6. Play Console account (US$25 one-time): Gino creates and pays it, then follows `docs/play/listing.md`.
-- First real sign-up in prod by hand (email code and Google).
 - Vercel: `NEXT_PUBLIC_SUPABASE_URL` still targets Preview/Development too (harmless: Preview has no key).
 
 ## Decisions 2026-12-05 (Gino, via gino-os bot)

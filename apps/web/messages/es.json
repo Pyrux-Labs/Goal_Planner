@@ -196,7 +196,7 @@
     "nextWeek": "Semana siguiente",
     "backToday": "Ir a hoy",
     "week": "Semana",
-    "errorTitle": "No pudimos cargar tu día",
+    "errorTitle": "No pudimos cargar esta pantalla",
     "errorBody": "Puede ser la conexión. Tus datos están a salvo.",
     "retry": "Reintentar",
     "loading": "Cargando…",

@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect } from "react";
 import { reportError } from "@/lib/telemetry/browser";
 import "./globals.css";
@@ -9,7 +8,7 @@ import "./globals.css";
  * Last resort when the root layout itself fails: no providers, no messages,
  * so the copy is bilingual and the styles come straight from globals.css.
  */
-export default function GlobalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function GlobalError({ error, retry }: { error: Error & { digest?: string }; retry: () => void }) {
   useEffect(() => {
     reportError(error, "react");
   }, [error]);
@@ -20,12 +19,13 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
           <h1 className="text-3xl font-bold tracking-tight">Algo falló · Something went wrong</h1>
           <p className="text-muted">Tus datos están a salvo. Probá de nuevo. · Your data is safe. Try again.</p>
           <div className="flex gap-3">
-            <button type="button" onClick={reset} className="h-11 rounded-control bg-ember px-5 text-sm font-bold text-on-accent">
+            <button type="button" onClick={retry} className="h-11 rounded-control bg-ember px-5 text-sm font-bold text-on-accent">
               Reintentar · Retry
             </button>
-            <Link href="/" className="flex h-11 items-center rounded-control border border-line px-5 text-sm font-bold">
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a full load: from "/", a <Link> to "/" stays on this screen */}
+            <a href="/" className="flex h-11 items-center rounded-control border border-line px-5 text-sm font-bold">
               Goal Planner
-            </Link>
+            </a>
           </div>
         </main>
       </body>
