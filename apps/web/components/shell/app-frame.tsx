@@ -10,6 +10,7 @@ import { LogoMark } from "@/components/ui/logo";
 import { Tooltip } from "@/components/ui/tooltip";
 import { LanguageSwitcher } from "./language-switcher";
 import { NAV_ICONS, type NavIconName } from "./nav-icon";
+import { SIDEBAR_COOKIE } from "./sidebar-cookie";
 import { ThemeToggle } from "./theme-toggle";
 
 export interface ShellNavItem {
@@ -28,8 +29,6 @@ interface AppFrameProps {
   accountLabel: string;
   children: ReactNode;
 }
-
-export const SIDEBAR_COOKIE = "gp_sidebar";
 
 const isActive = (pathname: string, href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 

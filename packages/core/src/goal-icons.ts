@@ -23,39 +23,40 @@ export const DEFAULT_GOAL_ICON: GoalIcon = "target";
 
 export const isGoalIcon = (value: string): value is GoalIcon => (GOAL_ICONS as readonly string[]).includes(value);
 
-// Word stems (accent-free, lowercase) → icon. Checked in order: the first hit wins.
+// Accent-free, lowercase → icon. Checked in order: the first hit wins. A stem matches the start of a word
+// ("ahorr" → "ahorrar"); with a trailing space it must be the whole word ("cat " never matches "catalog").
 const KEYWORDS: readonly (readonly [GoalIcon, readonly string[]])[] = [
-  ["footprints", ["corr", "maraton", "10k", "21k", "5k", "run", "jog", "camin", "walk", "trot"]],
+  ["footprints", ["correr", "corriendo", "corrida", "corredor", "corro ", "maraton", "10k", "21k", "5k", "run ", "runs ", "runn", "jog", "camin", "walk", "trot"]],
   ["bike", ["bici", "ciclis", "bike", "cycl", "pedal"]],
   ["dumbbell", ["gym", "gimnas", "pesas", "muscul", "fuerza", "entren", "workout", "lift", "strength", "crossfit"]],
-  ["droplet", ["agua", "water", "hidrat", "nadar", "swim", "natacion"]],
-  ["apple", ["comer", "comida sana", "dieta", "nutri", "verdura", "fruta", "eat", "diet", "vegan", "healthy food"]],
-  ["moon", ["dorm", "sueno", "sleep", "descans", "rest"]],
+  ["droplet", ["agua ", "water ", "hidrat", "nadar", "swim", "natacion"]],
+  ["apple", ["comer ", "comida sana", "dieta", "nutri", "verdura", "fruta", "eat ", "eating ", "diet", "vegan", "healthy food"]],
+  ["moon", ["dorm", "sueno", "sleep", "descans", "rest ", "resting "]],
   ["brain", ["medit", "mindful", "terapia", "therap", "ansiedad", "anxiety", "mental", "yoga"]],
-  ["heart-pulse", ["salud", "health", "cardio", "peso", "weight", "fit"]],
+  ["heart-pulse", ["salud", "health", "cardio", "peso ", "weight", "fit ", "fitness"]],
   ["languages", ["ingles", "english", "frances", "french", "aleman", "german", "italiano", "italian", "portugues", "japones", "japanese", "idioma", "language", "duolingo", "chino", "chinese"]],
   ["graduation-cap", ["facu", "univers", "carrera de", "titul", "recib", "degree", "college", "master", "examen", "exam", "materia", "estudi", "study"]],
-  ["book-open", ["leer", "libro", "lectura", "read", "book"]],
+  ["book-open", ["leer", "libro", "lectura", "read ", "reading ", "book"]],
   ["pen-line", ["escrib", "write", "blog", "diario", "journal", "novela", "novel"]],
-  ["code", ["program", "codigo", "code", "coding", "develop", "react", "python", "javascript"]],
+  ["code", ["program", "codigo", "code", "coding", "develop", "react ", "python", "javascript"]],
   ["rocket", ["emprend", "startup", "lanzar", "launch", "negocio", "business", "proyecto", "side project"]],
   ["briefcase", ["trabajo", "laburo", "empleo", "job", "career", "ascenso", "promot", "cliente", "client", "postul"]],
-  ["presentation", ["charla", "talk", "present", "hablar en publico", "public speaking"]],
-  ["piggy-bank", ["ahorr", "save", "saving", "fondo de emergencia", "emergency fund"]],
-  ["plane", ["viaj", "travel", "trip", "vacacion", "vacation", "japon", "japan", "europa", "europe"]],
+  ["presentation", ["charla", "talk", "presentac", "presentar ", "presentation", "hablar en publico", "public speaking"]],
+  ["piggy-bank", ["ahorr", "save ", "saving", "fondo de emergencia", "emergency fund"]],
+  ["plane", ["viaj", "travel", "trip ", "trips ", "vacacion", "vacation", "japon", "japan", "europa", "europe"]],
   ["mountain", ["montan", "mountain", "trekk", "hike", "escal", "climb"]],
-  ["trending-up", ["invert", "invest", "accion", "stock", "crypto", "cripto"]],
-  ["wallet", ["deuda", "debt", "gasto", "spend", "presupuesto", "budget", "plata", "money", "dinero"]],
-  ["guitar", ["guitarra", "guitar", "bajo", "bass"]],
-  ["music", ["musica", "music", "piano", "cantar", "sing", "bateria", "drum", "violin"]],
+  ["trending-up", ["invert", "invest", "acciones ", "stock", "crypto", "cripto"]],
+  ["wallet", ["deuda", "debt", "gasto", "spend", "presupuesto", "budget", "plata ", "money", "dinero"]],
+  ["guitar", ["guitarra", "guitar", "bajo ", "bass"]],
+  ["music", ["musica", "music", "piano", "cantar", "sing ", "singing ", "bateria", "drum", "violin"]],
   ["camera", ["foto", "photo", "video", "youtube", "film"]],
-  ["palette", ["dibuj", "draw", "pint", "paint", "arte", "art", "diseno", "design", "ilustr"]],
+  ["palette", ["dibuj", "draw", "pint", "paint", "arte ", "art ", "artist", "diseno", "design", "ilustr"]],
   ["baby", ["bebe", "baby", "hijo", "hija", "kids", "padre", "madre", "parent"]],
-  ["dog", ["perro", "dog", "gato", "cat", "mascota", "pet"]],
+  ["dog", ["perro", "dog", "gato", "cat ", "cats ", "mascota", "pet ", "pets "]],
   ["users", ["amig", "friend", "famil", "social", "comunidad", "community"]],
   ["hand-heart", ["volunt", "donar", "donat", "ayudar", "charity"]],
-  ["heart", ["pareja", "partner", "relacion", "relationship", "novia", "novio", "date"]],
-  ["house", ["casa", "depto", "departamento", "home", "house", "mudar", "move", "orden", "declutter"]],
+  ["heart", ["pareja", "partner", "relacion", "relationship", "novia", "novio", "date ", "dates "]],
+  ["house", ["casa ", "depto", "departamento", "home ", "house", "mudar", "move ", "moving ", "orden ", "ordenar ", "declutter"]],
   ["sprout", ["planta", "plant", "huerta", "garden", "jardin"]],
   ["utensils", ["cocin", "cook", "receta", "recipe"]],
   ["coffee", ["cafe", "coffee", "madrug", "morning routine", "rutina"]],
@@ -69,10 +70,10 @@ const normalize = (text: string) =>
 
 /** Best icon for a goal title (es/en), or the default when nothing matches. */
 export function suggestIcon(title: string): GoalIcon {
-  const text = normalize(title);
-  if (!text.trim()) return DEFAULT_GOAL_ICON;
+  // " word word ": the spaces mark where each word starts and ends.
+  const text = ` ${normalize(title).replace(/[^a-z0-9]+/g, " ").trim()} `;
   for (const [icon, stems] of KEYWORDS) {
-    if (stems.some((stem) => text.includes(stem))) return icon;
+    if (stems.some((stem) => text.includes(` ${stem}`))) return icon;
   }
   return DEFAULT_GOAL_ICON;
 }
