@@ -13,7 +13,7 @@ export async function SiteFooter() {
         <p className="font-semibold text-muted">
           {t.rich("madeBy", {
             pyrux: (chunks) => (
-              <a href="https://pyrux.com.ar" className="font-bold text-accent no-underline hover:brightness-110">
+              <a href="https://pyrux.com.ar" className="font-bold text-accent-text no-underline hover:brightness-110">
                 {chunks}
               </a>
             ),
