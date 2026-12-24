@@ -90,6 +90,13 @@ describe("other visitors", () => {
     expect((await visit({ ...LIVE, accessToken: "abc.def.ghi" })).status).toBe("out");
   });
 
+  it("can't tell with a live session nobody can check, and keeps it", async () => {
+    loginServiceAnswers({ status: 503 });
+    const { status, cookies } = await visit(LIVE);
+    expect(status).toBe("unknown");
+    expect(cookies).toEqual([]);
+  });
+
   it("is in with a live session", async () => {
     loginServiceAnswers({ status: 200, body: { id: "ana" } });
     const session = await visit(LIVE);

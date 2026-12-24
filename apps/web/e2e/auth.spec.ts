@@ -65,6 +65,21 @@ test.describe("account lifecycle", () => {
     await expect(page.getByLabel(/^email$/i)).toBeVisible();
   });
 
+  test("signing out closes the session of this device only", async ({ page, browser }) => {
+    const { email } = await onboardedUser(page, "device");
+    const phone = await (await browser.newContext()).newPage();
+    await login(phone, email);
+    await expect(todayHeading(phone)).toBeVisible();
+
+    await page.goto("/settings");
+    await page.getByRole("button", { name: /cerrar sesión|sign out/i }).click();
+    await expect(page).toHaveURL(/\/login$/);
+
+    await phone.goto("/goals");
+    await expect(phone).toHaveURL(/\/goals$/);
+    await phone.context().close();
+  });
+
   test("sign up with a code, onboard, export, sign out, sign in, delete", async ({ page }) => {
     const email = uniqueEmail("life");
     const username = `u${String(Date.now()).slice(-9)}`;

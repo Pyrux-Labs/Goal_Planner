@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { decideConsent } from "@/lib/connection-actions";
 import { getViewer } from "@/lib/profile";
+import { isVerdict } from "@/lib/supabase/refresh-guard";
 import { createClient } from "@/lib/supabase/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -17,10 +18,12 @@ export default async function ConsentPage({ searchParams }: PageProps<"/oauth/co
   const id = (await searchParams).authorization_id;
   const authorizationId = typeof id === "string" ? id : "";
   const supabase = await createClient();
-  const { data, error } = authorizationId ? await supabase.auth.oauth.getAuthorizationDetails(authorizationId) : { data: null, error: true };
+  const { data, error } = authorizationId ? await supabase.auth.oauth.getAuthorizationDetails(authorizationId) : { data: null, error: null };
+  // Only the login service can say the request isn't valid; not answering is not that.
+  if (error && !isVerdict(error.status ?? 0, error.code)) throw error;
 
   if (data && "redirect_url" in data) redirect(data.redirect_url);
-  if (error || !data) {
+  if (!data) {
     return (
       <main id="main" className="mx-auto flex max-w-md flex-col gap-3 px-4 py-10">
         <h1 className="text-2xl font-bold">{t("consentTitle")}</h1>

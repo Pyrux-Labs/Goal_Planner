@@ -29,6 +29,8 @@ Found while testing with the database off. The cookie of a closed session keeps 
 | Account deleted on another device | endless redirects | 1 redirect, sign in |
 | Database down | endless redirects | error screen, works again on its own |
 | Login service down, saturated or refusing our key, and the token expired | signed out for good | error screen, session kept |
+| The same answers to the refresh an open page makes by itself | "session expired", signed out | nothing to see, it tries again |
+| Signing out with the login service down | still signed in | signed out in 0.1 s, this device only |
 | "Retry" on the error screen, database back | same error, nothing was asked again | asks again |
 | API, MCP with a good token, database down | 401 `invalid_token` | 500 |
 | Calendar feed, database down | 404 | 500 |

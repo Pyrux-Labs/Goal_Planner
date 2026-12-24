@@ -7,6 +7,7 @@ import { getViewer } from "@/lib/profile";
 import { must } from "@/lib/supabase/must";
 import { createClient } from "@/lib/supabase/server";
 import { ChevronLeft } from "lucide-react";
+import { NotLoaded } from "@/components/ui/not-loaded";
 import { PageHeader, PageShell } from "@/components/ui/page";
 import { PanelSection } from "@/components/ui/panel";
 
@@ -21,7 +22,8 @@ async function History({ actorId }: { actorId: string }) {
   const t = await getTranslations("connections");
   const format = await getFormatter();
   const supabase = await createClient();
-  const data = must(await supabase.rpc("connection_history", { p_actor_id: actorId, p_limit: 20 }));
+  const { data, error } = await supabase.rpc("connection_history", { p_actor_id: actorId, p_limit: 20 });
+  if (error) return <NotLoaded />;
   if (data.length === 0) return <p className="text-sm text-muted">{t("noHistory")}</p>;
   return (
     <ul className="flex flex-col divide-y divide-line">

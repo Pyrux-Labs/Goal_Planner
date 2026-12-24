@@ -86,7 +86,8 @@
     "invalid": "Revisá este dato.",
     "not_found": "Eso ya no existe (¿lo borraste en otra pestaña?).",
     "superseded": "No se puede deshacer: algo cambió después.",
-    "nothing_left": "No quedan repeticiones desde esa fecha."
+    "nothing_left": "No quedan repeticiones desde esa fecha.",
+    "not_loaded": "No pudimos cargar esto. Recargá la página para verlo."
   },
   "onboarding": {
     "title": "Armemos tu perfil",

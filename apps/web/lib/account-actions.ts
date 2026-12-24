@@ -107,6 +107,6 @@ export async function deleteAccount(_prev: FormState, fd: FormData): Promise<For
 
   const { error } = await supabase.rpc("delete_account");
   if (error) return { error: "unknown" };
-  await supabase.auth.signOut();
+  await supabase.auth.signOut({ scope: "local" });
   redirect("/login");
 }

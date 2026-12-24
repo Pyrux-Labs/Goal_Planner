@@ -14,6 +14,7 @@ import { SubmitButton } from "@/components/ui/submit-button";
 import { finishOnboarding } from "@/lib/onboarding-actions";
 import { goalYear, isOnboardingStep, needsProfile, type OnboardingStep } from "@/lib/onboarding";
 import { getViewer } from "@/lib/profile";
+import { must } from "@/lib/supabase/must";
 import { createClient } from "@/lib/supabase/server";
 import { timeZoneOptions } from "@/lib/time-zones";
 
@@ -90,9 +91,7 @@ export default async function OnboardingStepPage({ params, searchParams }: PageP
   if (step === "habits") {
     const { goal: goalParam } = await searchParams;
     const goalId = typeof goalParam === "string" && /^[0-9a-f-]{36}$/i.test(goalParam) ? goalParam : null;
-    const { data: goal } = goalId
-      ? await supabase.from("goals").select("id, title, color, icon").eq("id", goalId).maybeSingle()
-      : { data: null };
+    const goal = goalId ? must(await supabase.from("goals").select("id, title, color, icon").eq("id", goalId).maybeSingle()) : null;
     const ideas = t(`ideas_${groupOf(goal?.icon ?? "target")}`).split("|");
     return (
       <Frame step={step} title={goal ? t("habitsTitleGoal") : t("habitsTitle")} body={t("habitsBody")}>
@@ -119,7 +118,7 @@ export default async function OnboardingStepPage({ params, searchParams }: PageP
       <div className="grid items-center gap-8 sm:grid-cols-[minmax(0,1fr)_16rem]">
         <div className="flex flex-col gap-4">
           <h1 className="font-display text-title font-semibold tracking-tight text-balance sm:text-hero">{t("doneTitle")}</h1>
-          <p className="text-lg text-muted">{t("doneBody", { goals: goals ?? 0, habits: habits ?? 0 })}</p>
+          {goals === null || habits === null ? null : <p className="text-lg text-muted">{t("doneBody", { goals, habits })}</p>}
           <form action={finishOnboarding} className="mt-2">
             <SubmitButton size="lg">{t("doneSubmit")}</SubmitButton>
           </form>
