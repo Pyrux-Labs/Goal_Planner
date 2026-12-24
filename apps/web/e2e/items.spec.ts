@@ -106,9 +106,9 @@ test.describe("items", () => {
     await page.getByRole("button", { name: /^(guardar|save)$/i }).click();
     await expect(dayCard(page).getByText("Inyección")).toBeVisible();
 
-    // Next week, delete just that one.
+    // Next week, delete just that one. "Hoy" also says "0 de 1" until the next week is on screen.
     await page.getByRole("link", { name: /semana siguiente|next week/i }).click();
-    await page.getByRole("navigation", { name: /semana|week/i }).getByRole("link", { name: /, 0 (de|of) 1/ }).click();
+    await page.getByRole("navigation", { name: /semana|week/i }).getByRole("link", { name: /^(?!hoy|today).*, 0 (de|of) 1/i }).click();
     await dayCard(page).getByRole("link", { name: /inyección/i }).click();
     await page.getByRole("radio", { name: /solo este|only this/i }).last().check();
     await page.getByRole("button", { name: /borrar definitivamente|delete for good/i }).click();

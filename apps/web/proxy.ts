@@ -65,7 +65,8 @@ export async function proxy(request: NextRequest) {
       login.searchParams.set("next", pathname + search);
       return redirectTo(login);
     }
-    if (session.userId && isGuestOnlyPath(pathname)) {
+    // Only a live session leaves the sign-in screens: with one closed elsewhere, "/" and "/login" would redirect to each other.
+    if (session.userId && isGuestOnlyPath(pathname) && !(await session.forgetIfOver())) {
       return redirectTo(new URL("/", request.url));
     }
   }
