@@ -23,6 +23,22 @@ describe("goal icons", () => {
     expect(suggestIcon(title)).toBe(icon);
   });
 
+  it.each([
+    ["Contestar el correo", DEFAULT_GOAL_ICON],
+    ["Corregir mi postura", DEFAULT_GOAL_ICON],
+    ["Abrir un restaurante", DEFAULT_GOAL_ICON],
+    ["Go to the theater", DEFAULT_GOAL_ICON],
+    ["Terminar el catálogo", DEFAULT_GOAL_ICON],
+    ["Get ready for summer", DEFAULT_GOAL_ICON],
+    ["Conseguir trabajo", "briefcase"],
+    ["Ahorrar 1000 pesos", "piggy-bank"],
+    ["Bajar de peso", "heart-pulse"],
+    ["¡Comer mejor!", "apple"],
+    ["Adopt a cat", "dog"],
+  ])("matches words, not letters inside them: %s → %s", (title, icon) => {
+    expect(suggestIcon(title)).toBe(icon);
+  });
+
   it("falls back to the default", () => {
     expect(suggestIcon("")).toBe(DEFAULT_GOAL_ICON);
     expect(suggestIcon("Algo raro")).toBe(DEFAULT_GOAL_ICON);
