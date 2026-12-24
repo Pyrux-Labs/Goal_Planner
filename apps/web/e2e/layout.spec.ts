@@ -32,3 +32,15 @@ test("a collapsed sidebar stays collapsed after a reload", async ({ page, isMobi
   await page.reload();
   await expect(sidebar.getByRole("button", { name: /^(achicar menú|collapse menu)$/i })).toBeVisible();
 });
+
+test("on phones the floating new button stays off the screens with their own Save", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "desktop has it in the sidebar");
+  await signedInUser(page, "fab");
+  const floating = page.getByRole("button", { name: /^(nuevo|new)$/i }).filter({ visible: true });
+  await expect(floating).toHaveCount(1);
+  for (const path of ["/settings", "/goals/new", "/items/new"]) {
+    await page.goto(path);
+    await expect(page.getByRole("button", { name: /^(guardar|save)$/i }).first()).toBeVisible();
+    await expect(floating).toHaveCount(0);
+  }
+});

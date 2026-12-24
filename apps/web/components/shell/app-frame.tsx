@@ -32,6 +32,9 @@ interface AppFrameProps {
 
 const isActive = (pathname: string, href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
+/** Settings and the full-page forms have a "Save" of their own: on phones the floating "new" would sit on top of it. */
+const hasOwnSave = (pathname: string) => /^\/(settings|goals\/|items\/)/.test(pathname);
+
 /** Opens the global quick-add dialog (components/today/quick-add). */
 export const openQuickAdd = () => {
   window.dispatchEvent(new Event("gp:quick-add"));
@@ -194,14 +197,16 @@ export function AppFrame({ items, settings, initialCollapsed, account, accountHr
       <div className={`relative z-1 transition-[padding] duration-300 ease-out-expo ${collapsed ? "md:pl-19" : "md:pl-64"}`}>{children}</div>
 
       {/* Phone: floating new + tab bar */}
-      <button
-        type="button"
-        onClick={openQuickAdd}
-        aria-label={t("new")}
-        className="fixed right-4 bottom-[calc(env(safe-area-inset-bottom)+5.25rem)] z-30 grid size-14 place-items-center rounded-full bg-ember text-on-accent shadow-pop transition-transform active:scale-95 md:hidden"
-      >
-        <Plus className="size-6" strokeWidth={2.25} />
-      </button>
+      {hasOwnSave(pathname) ? null : (
+        <button
+          type="button"
+          onClick={openQuickAdd}
+          aria-label={t("new")}
+          className="fixed right-4 bottom-[calc(env(safe-area-inset-bottom)+5.25rem)] z-30 grid size-14 place-items-center rounded-full bg-ember text-on-accent shadow-pop transition-transform active:scale-95 md:hidden"
+        >
+          <Plus className="size-6" strokeWidth={2.25} />
+        </button>
+      )}
       <nav
         aria-label={tn("main")}
         className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-line bg-bg/92 px-1 pt-1.5 pb-[max(env(safe-area-inset-bottom),10px)] backdrop-blur-md md:hidden"
