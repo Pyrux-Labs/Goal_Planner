@@ -1,7 +1,7 @@
 -- J1: shared data changes only through its functions, splitting a shared series carries
 -- everyone, one browser belongs to one person, a connected AI's token stays out.
 begin;
-select plan(53);
+select plan(69);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000a1', 'ana@test.local'),
@@ -14,8 +14,10 @@ update public.profiles set username = 'zz_beto' where id = '00000000-0000-0000-0
 update public.profiles set username = 'zz_caro' where id = '00000000-0000-0000-0000-0000000000c1';
 update public.profiles set username = 'zz_dani' where id = '00000000-0000-0000-0000-0000000000d1';
 
+-- Another person means another request: the action of the last one is over.
 create function pg_temp.as_user(p_id text) returns void language sql as $$
-  select set_config('request.jwt.claims', json_build_object('sub', p_id, 'role', 'authenticated')::text, true);
+  select set_config('request.jwt.claims', json_build_object('sub', p_id, 'role', 'authenticated')::text, true),
+    set_config('app.action_id', '', true), set_config('app.action', '', true);
 $$;
 grant execute on function pg_temp.as_user(text) to authenticated;
 create temp table ids (k text primary key, id uuid, action bigint);
@@ -230,6 +232,124 @@ select results_eq(
 );
 select is((select item_id from public.reactions where occurrence_date = '2030-01-12'), pg_temp.id('old'), 'and kudos');
 select is((select item_id from public.invites where token_hash = repeat('e', 64)), pg_temp.id('old'), 'and the invite');
+
+-- ------------------------------------------------- in and out of a series
+-- "Correr" is split ahead of time (both parts go on), "Leer" in the past (its first part is over).
+create temp view who as
+  select i.k, p.username::text from public.item_members m join ids i on i.id = m.item_id join public.profiles p on p.id = m.user_id
+  where m.role = 'member' and i.k in ('run', 'run2', 'read', 'read2');
+set local role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
+insert into ids select 'run', (public.create_item(jsonb_build_object('kind', 'habit', 'title', 'Correr',
+  'dtstart', current_date - 10, 'rrule', 'FREQ=DAILY', 'visibility', 'members')) #>> '{item,id}')::uuid;
+insert into ids select 'read', (public.create_item(jsonb_build_object('kind', 'habit', 'title', 'Leer',
+  'dtstart', current_date - 10, 'rrule', 'FREQ=DAILY', 'visibility', 'members')) #>> '{item,id}')::uuid;
+insert into ids select 'run2', (r #>> '{item,id}')::uuid, (r ->> 'action_id')::bigint
+  from (select public.update_item(pg_temp.id('run'), '{"title": "Correr más"}', 'following', current_date + 5) as r) s;
+insert into ids select 'read2', (r #>> '{item,id}')::uuid, (r ->> 'action_id')::bigint
+  from (select public.update_item(pg_temp.id('read'), '{"title": "Leer más"}', 'following', current_date - 3) as r) s;
+insert into public.invites (kind, item_id, token_hash, max_uses) values
+  ('item', pg_temp.id('run2'), repeat('1', 64), 10), ('item', pg_temp.id('item'), repeat('2', 64), 10);
+select public.share_item(pg_temp.id('run'), '00000000-0000-0000-0000-0000000000b1');
+select public.share_item(pg_temp.id('read2'), '00000000-0000-0000-0000-0000000000b1');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000c1');
+select public.accept_invite(repeat('1', 64));
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000d1');
+select public.accept_invite(repeat('1', 64));
+reset role;
+select results_eq(
+  $$ select k, username from who order by 1, 2 $$,
+  $$ values ('read2', 'zz_beto'), ('run', 'zz_beto'), ('run', 'zz_caro'), ('run', 'zz_dani'),
+            ('run2', 'zz_beto'), ('run2', 'zz_caro'), ('run2', 'zz_dani') $$,
+  'joining means every part still going on, by link or added by the owner'
+);
+
+insert into public.reminders (item_id, user_id, offset_minutes) values
+  (pg_temp.id('run'), '00000000-0000-0000-0000-0000000000b1', 5), (pg_temp.id('run2'), '00000000-0000-0000-0000-0000000000b1', 5), (pg_temp.id('run2'), '00000000-0000-0000-0000-0000000000d1', 15);
+set local role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
+insert into public.reminders (item_id, user_id, offset_minutes) values (pg_temp.id('run2'), '00000000-0000-0000-0000-0000000000a1', 20);
+delete from public.item_members where item_id = pg_temp.id('run') and user_id = '00000000-0000-0000-0000-0000000000b1';
+reset role;
+select is((select string_agg(k, ',') from who where username = 'zz_beto'), 'read2', 'taken out of one part is out of all, and only of that series');
+select is(
+  (select count(*)::int from public.reminders where user_id = '00000000-0000-0000-0000-0000000000b1' and item_id in (pg_temp.id('run'), pg_temp.id('run2'))),
+  0, 'with no reminders of any'
+);
+set local role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000b1');
+select throws_ok(
+  $$ select public.accept_invite(repeat('1', 64)) $$,
+  'P0002', 'invite_invalid', 'nor comes back with the link that was open'
+);
+select is(public.accept_invite(repeat('2', 64)) ->> 'item_id', pg_temp.id('item')::text, 'the links of other items still work');
+
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
+insert into public.invites (kind, item_id, token_hash) values ('item', pg_temp.id('run2'), repeat('3', 64));
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000c1');
+delete from public.item_members where item_id = pg_temp.id('run2') and user_id = '00000000-0000-0000-0000-0000000000c1';
+reset role;
+select is((select count(*)::int from who where username = 'zz_caro'), 0, 'leaving one part is leaving all');
+set local role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000c1');
+select lives_ok($$ select public.accept_invite(repeat('3', 64)) $$, 'who left on their own can come back by link');
+reset role;
+select is((select count(*)::int from who where username = 'zz_caro'), 2, 'to all of it');
+set local role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
+select public.block_user('00000000-0000-0000-0000-0000000000c1');
+reset role;
+select is((select count(*)::int from who where username = 'zz_caro'), 0, 'blocking takes out of all of it too');
+
+set local role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
+update ids set action = (public.undo(action) ->> 'action_id')::bigint where k in ('run2', 'read2');
+reset role;
+select results_eq(
+  $$ select k, username from who order by 1, 2 $$,
+  $$ values ('read', 'zz_beto'), ('run', 'zz_dani') $$,
+  'undoing the split brings back nobody who was taken out'
+);
+select results_eq(
+  $$ select user_id, offset_minutes from public.reminders where item_id = pg_temp.id('run') order by user_id $$,
+  $$ values ('00000000-0000-0000-0000-0000000000a1'::uuid, 20), ('00000000-0000-0000-0000-0000000000d1'::uuid, 15) $$,
+  'and keeps the reminders added since then'
+);
+set local role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
+select throws_ok(
+  $$ select public.undo((select action from ids where k = 'run2')) $$,
+  'P0001', 'action_superseded', 'undoing that would split it again without the others: refused'
+);
+insert into ids select 'solo', (public.create_item('{"kind": "habit", "title": "Sola", "dtstart": "2030-01-01", "rrule": "FREQ=DAILY"}') #>> '{item,id}')::uuid;
+insert into ids select 'solo2', (r #>> '{item,id}')::uuid, (r ->> 'action_id')::bigint
+  from (select public.update_item(pg_temp.id('solo'), '{"title": "Sola v2"}', 'following', '2030-01-10') as r) s;
+update ids set action = (public.undo(action) ->> 'action_id')::bigint where k = 'solo2';
+select lives_ok($$ select public.undo((select action from ids where k = 'solo2')) $$, 'on a series of one''s own it still works');
+select is(
+  (select string_agg(title || ' ' || coalesce(series_end::text, 'open'), ', ' order by dtstart) from public.items where id in (pg_temp.id('solo'), pg_temp.id('solo2'))),
+  'Sola 2030-01-09, Sola v2 open', 'and both parts are back'
+);
+reset role;
+
+-- A private item opens up when someone joins: an older edit undone on top would close it again.
+set local role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
+insert into ids select 'closed', (public.create_item('{"kind": "habit", "title": "Privada", "dtstart": "2030-01-01", "rrule": "FREQ=DAILY"}') #>> '{item,id}')::uuid;
+insert into public.invites (kind, item_id, token_hash) values ('item', pg_temp.id('closed'), repeat('4', 64));
+update ids set action = (public.update_item(pg_temp.id('closed'), '{"title": "Privada v2"}') ->> 'action_id')::bigint where k = 'closed';
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000d1');
+select public.accept_invite(repeat('4', 64));
+select is(
+  (select count(*)::int from public.audit_log where row_id = pg_temp.id('closed')),
+  0, 'who joins gets nothing of the item in their history'
+);
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
+select throws_ok(
+  $$ select public.undo((select action from ids where k = 'closed')) $$,
+  'P0001', 'action_superseded', 'and the owner can''t undo an older edit over it'
+);
+reset role;
 
 -- -------------------------------------------------------- deleting accounts
 set local role authenticated;
