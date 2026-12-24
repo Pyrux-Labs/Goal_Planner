@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { signedInUser } from "./support";
+import { login, onboardedUser, signedInUser, signOut, turnOnPush } from "./support";
 
 const A11Y_TAGS = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"];
 const iso = (d: Date) => d.toISOString().slice(0, 10);
@@ -11,6 +11,19 @@ async function createEvent(page: Page, title: string, date: string) {
   await page.locator("main:visible").getByLabel(/^(hora|time)$/i).fill("10:00");
   await page.getByRole("button", { name: /^(guardar|save)$/i }).click();
   await expect(page).toHaveURL(new RegExp(`\\?d=${date}$`));
+}
+
+/** The box of a task in Today. */
+const checkbox = (page: Page, title: RegExp) => page.locator("main:visible").getByRole("checkbox", { name: title });
+
+/** Adds "Regar plantas" to Today with the quick sheet. */
+async function addTask(page: Page) {
+  await page.goto("/");
+  await page.getByRole("button", { name: /^(nuevo|new)\b/i }).filter({ visible: true }).first().click();
+  const dialog = page.getByRole("dialog", { name: /agregar|add/i });
+  await dialog.getByRole("textbox", { name: /escribí|type what/i }).fill("Regar plantas");
+  await dialog.getByRole("button", { name: /crear tarea|create task/i }).click();
+  await expect(checkbox(page, /regar plantas/i)).toBeVisible();
 }
 
 /** Waits until the service worker controls the page (first visit installs it). */
@@ -40,14 +53,8 @@ test.describe("offline", () => {
 
   test("a check made offline is kept and synced when the network is back", async ({ page, context }) => {
     await signedInUser(page, "off");
-    await page.goto("/");
-    const sheet = page.getByRole("button", { name: /^(nuevo|new)\b/i }).filter({ visible: true }).first();
-    await sheet.click();
-    const dialog = page.getByRole("dialog", { name: /agregar|add/i });
-    await dialog.getByRole("textbox", { name: /escribí|type what/i }).fill("Regar plantas");
-    await dialog.getByRole("button", { name: /crear tarea|create task/i }).click();
-    const box = page.locator("main:visible").getByRole("checkbox", { name: /regar plantas/i });
-    await expect(box).toBeVisible();
+    await addTask(page);
+    const box = checkbox(page, /regar plantas/i);
     await controlled(page);
     await page.waitForLoadState("networkidle");
 
@@ -66,7 +73,52 @@ test.describe("offline", () => {
     await expect
       .poll(async () => {
         await page.reload();
-        return page.locator("main:visible").getByRole("checkbox", { name: /regar plantas/i }).getAttribute("aria-checked");
+        return box.getAttribute("aria-checked");
+      })
+      .toBe("true");
+  });
+
+  test("checks the server didn't take wait for whoever made them", async ({ page, context }) => {
+    const email = await signedInUser(page, "wait");
+    await addTask(page);
+    const box = checkbox(page, /regar plantas/i);
+    await controlled(page);
+    await page.waitForLoadState("networkidle");
+
+    // The network is back but the server isn't: the check is still here when they sign out.
+    let tries = 0;
+    await context.route("**/api/sync", (route) => {
+      tries += 1;
+      return route.fulfill({ status: 503 });
+    });
+    await context.setOffline(true);
+    await box.click();
+    await expect(page.getByText(/guardado sin conexión|saved offline/i)).toBeVisible();
+    await context.setOffline(false);
+    await expect.poll(() => tries).toBeGreaterThan(0);
+    await signOut(page);
+    await context.unroute("**/api/sync");
+
+    // Someone else signs in on the same browser: it isn't sent as theirs.
+    const sent: string[] = [];
+    context.on("request", (request) => {
+      if (request.url().endsWith("/api/sync")) sent.push(request.postData() ?? "");
+    });
+    await signedInUser(page, "next");
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+    expect(sent).toEqual([]);
+    // Nor from a page the first person left open.
+    const stale = await page.request.post("/api/sync", { data: { userId: crypto.randomUUID(), ops: [] } });
+    expect(stale.status()).toBe(409);
+    await signOut(page);
+
+    await login(page, email);
+    await expect(box).toBeVisible();
+    await expect
+      .poll(async () => {
+        await page.reload();
+        return box.getAttribute("aria-checked");
       })
       .toBe("true");
   });
@@ -98,9 +150,39 @@ test.describe("offline", () => {
     await page.goto("/settings");
     const kept = () => page.evaluate(async () => Boolean(await caches.match("/settings")));
     await expect.poll(kept).toBe(true);
-    await page.getByRole("button", { name: /cerrar sesión|sign out/i }).click();
-    await expect(page).toHaveURL(/\/login$/);
+    await signOut(page);
     await expect.poll(kept).toBe(false);
+  });
+
+  test("notifications of whoever used this browser before stop", async ({ page, context }) => {
+    // There is no push service here: localStorage plays the browser's subscription.
+    await page.addInitScript(() => {
+      PushManager.prototype.getSubscription = () => {
+        const endpoint = localStorage.getItem("e2e:push");
+        const unsubscribe = () => {
+          localStorage.removeItem("e2e:push");
+          return Promise.resolve(true);
+        };
+        return Promise.resolve(endpoint ? ({ endpoint, unsubscribe } as PushSubscription) : null);
+      };
+    });
+    const stored = (key: string) => page.evaluate((k) => localStorage.getItem(k), key);
+
+    const first = await onboardedUser(page, "push");
+    const endpoint = `https://push.example/${first.id}`;
+    await turnOnPush(first.email, endpoint);
+    await page.evaluate((e) => {
+      localStorage.setItem("e2e:push", e);
+    }, endpoint);
+    await controlled(page);
+    await page.goto("/");
+    await expect.poll(() => stored("gp:push-owner")).toBe(first.id);
+    expect(await stored("e2e:push")).toBe(endpoint);
+
+    // Their session ends without the button, and someone else signs in.
+    await context.clearCookies();
+    await onboardedUser(page, "push");
+    await expect.poll(() => stored("e2e:push")).toBeNull();
   });
 });
 

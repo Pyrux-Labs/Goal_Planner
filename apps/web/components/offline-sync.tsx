@@ -5,7 +5,8 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { warmAgenda } from "@/lib/offline-pages";
-import { flush, QUEUE_EVENT } from "@/lib/offline-queue";
+import { flush, QUEUE_EVENT, setQueueOwner } from "@/lib/offline-queue";
+import { dropOthersPush } from "@/lib/push-browser";
 
 function subscribeOnline(callback: () => void) {
   window.addEventListener("online", callback);
@@ -19,9 +20,10 @@ function subscribeOnline(callback: () => void) {
 /**
  * Registers the service worker, replays the offline queue when the network
  * comes back (refreshing server data after), warms the agenda cache and
- * shows when the app is offline.
+ * shows when the app is offline. On a browser other people use too, it only
+ * sends this person's checks and stops the notifications of whoever was here before.
  */
-export function OfflineSync({ today, warmUrls }: { today: string; warmUrls: readonly string[] }) {
+export function OfflineSync({ userId, today, warmUrls }: { userId: string; today: string; warmUrls: readonly string[] }) {
   const t = useTranslations("shell");
   const router = useRouter();
   const online = useSyncExternalStore(subscribeOnline, () => navigator.onLine, () => true);
@@ -29,6 +31,7 @@ export function OfflineSync({ today, warmUrls }: { today: string; warmUrls: read
 
   // Subscribes to browser events (online / queue changes); not data fetching for render.
   useEffect(() => {
+    setQueueOwner(userId);
     let running = false;
     async function sync() {
       if (running || !navigator.onLine) return;
@@ -44,14 +47,17 @@ export function OfflineSync({ today, warmUrls }: { today: string; warmUrls: read
       }
     }
     void sync();
-    if ("serviceWorker" in navigator && navigator.onLine) void warmAgenda(warmUrls, today);
+    if ("serviceWorker" in navigator && navigator.onLine) {
+      void warmAgenda(warmUrls, today);
+      void dropOthersPush(userId);
+    }
     window.addEventListener("online", sync);
     window.addEventListener(QUEUE_EVENT, sync);
     return () => {
       window.removeEventListener("online", sync);
       window.removeEventListener(QUEUE_EVENT, sync);
     };
-  }, [router, today, warmUrls]);
+  }, [router, today, userId, warmUrls]);
 
   return (
     <SerwistProvider swUrl="/serwist/sw.js" cacheOnNavigation={false} reloadOnOnline={false}>

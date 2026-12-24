@@ -6,6 +6,8 @@ import { createClient, getUserId } from "@/lib/supabase/server";
 
 const base = { idem: z.uuid(), itemId: z.uuid(), occurrence: z.iso.date() };
 const body = z.object({
+  /** Whose checks they are. Pages open since before this existed don't say. */
+  userId: z.uuid().optional(),
   ops: z
     .array(
       z.object({ ...base, kind: z.literal("entry"), done: z.boolean() }),
@@ -22,6 +24,8 @@ export async function POST(request: Request) {
   if (!userId) return NextResponse.json({ error: "unauthenticated" }, { status: 401 });
   const parsed = body.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "invalid" }, { status: 400 });
+  // A page left open by whoever used this browser before: their checks wait for them.
+  if (parsed.data.userId && parsed.data.userId !== userId) return NextResponse.json({ error: "other_account" }, { status: 409 });
 
   const supabase = await createClient();
   const admin = createAdminClient();

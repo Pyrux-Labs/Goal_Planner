@@ -79,7 +79,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         <QuickAdd today={today.toString()} locale={locale === "en" ? "en" : "es"} goals={goals ?? []} />
         <Shortcuts today={today.toString()} />
       </Suspense>
-      <OfflineSync today={today.toString()} warmUrls={warmUrls} />
+      <OfflineSync userId={viewer.id} today={today.toString()} warmUrls={warmUrls} />
       <SessionWatcher supabaseUrl={serverEnv.supabaseUrl} supabaseKey={serverEnv.supabaseKey} />
     </ClientMessages>
   );

@@ -37,11 +37,12 @@ export async function removePushSubscription(endpoint: string): Promise<Result> 
   return error ? { ok: false, error: "failed" } : { ok: true };
 }
 
-/** Whether this browser's subscription is the signed-in user's: someone else may have used it before. */
-export async function hasPushSubscription(endpoint: string): Promise<boolean> {
+/** Whether this browser's subscription is the signed-in user's: someone else may have used it before. Null: no telling. */
+export async function hasPushSubscription(endpoint: string): Promise<boolean | null> {
+  if (!(await getUserId())) return null;
   const supabase = await createClient();
-  const { data } = await supabase.from("push_subscriptions").select("id").eq("endpoint", endpoint.slice(0, 1000)).maybeSingle();
-  return data !== null;
+  const { data, error } = await supabase.from("push_subscriptions").select("id").eq("endpoint", endpoint.slice(0, 1000)).maybeSingle();
+  return error ? null : data !== null;
 }
 
 /** Sends a sample notification to every device of the signed-in user. */

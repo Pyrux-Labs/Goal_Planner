@@ -26,8 +26,27 @@ async function check() {
   if (Notification.permission === "denied") return set("denied");
   const sub = await subscriptionHere();
   set(sub ? "on" : "off");
-  // It may be from someone who used this browser before. Offline there is no telling: it stays "on".
-  if (sub && !(await hasPushSubscription(sub.endpoint).catch(() => true))) set("off");
+  // It may be from someone who used this browser before. With no telling (offline), it stays "on".
+  if (sub && (await isMine(sub)) === false) set("off");
+}
+
+const isMine = (sub: PushSubscription) => hasPushSubscription(sub.endpoint).catch(() => null);
+
+/** Who this browser's subscription is known to belong to, so it is asked once and not on every visit. */
+const OWNER_KEY = "gp:push-owner";
+
+/** Someone whose session ended without signing out would keep getting their notifications here, in front of `userId`. */
+export async function dropOthersPush(userId: string): Promise<void> {
+  try {
+    if (localStorage.getItem(OWNER_KEY) === userId) return;
+    const sub = await subscriptionHere();
+    if (!sub) return;
+    const mine = await isMine(sub);
+    if (mine) localStorage.setItem(OWNER_KEY, userId);
+    if (mine === false) await sub.unsubscribe();
+  } catch {
+    // Private mode, or no push service: nothing to stop.
+  }
 }
 
 export const pushState = () => state;
@@ -59,6 +78,8 @@ export async function startPush(publicKey: string): Promise<void> {
   const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(publicKey) });
   const result = await savePushSubscription(sub.toJSON());
   if (!result.ok) throw new Error(result.error);
+  // Whoever it was, it's this person's now.
+  localStorage.removeItem(OWNER_KEY);
   set("on");
 }
 
