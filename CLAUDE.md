@@ -43,7 +43,7 @@ docs/                PLAN-v2.md (status), perf/, v1/db-snapshot.sql (reference o
 | Env | Web | Database | LAUNCH_MODE |
 |---|---|---|---|
 | Local | `pnpm dev` | `pnpm db:start` (Docker, ports 546xx; tanda uses 543xx/544xx) | live (set in shell) |
-| Preview / staging | PR previews, `staging.goalplanner.com.ar` (branch `staging`) | Supabase `goal-planner-staging` (`fzyswfbbdblgkktugpea`) | live |
+| Preview | PR previews (no Supabase key: only signed-out pages) | none; test against local Supabase. Never point Preview at prod | live |
 | Production | `www.goalplanner.com.ar` (branch `main`) | Supabase `igdditezfbqijdrvktpp` | live |
 
 Vercel project root directory is `apps/web`. Local DB passwords for the cloud projects live in `.env.supabase.local` (gitignored).
