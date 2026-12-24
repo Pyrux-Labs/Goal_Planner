@@ -3,6 +3,7 @@ import type { Json } from "@gp/db";
 import { serverEnv } from "@/lib/env";
 import { hashFeedToken } from "@/lib/feed-token";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { validClaims } from "@/lib/supabase/session";
 import { ApiError } from "./errors";
 
 type Access = "read" | "read_write";
@@ -31,18 +32,21 @@ function admin() {
 }
 
 async function profileOf(userId: string) {
-  const { data } = await admin().from("profiles").select("timezone, locale").eq("id", userId).maybeSingle();
+  const { data, error } = await admin().from("profiles").select("timezone, locale").eq("id", userId).maybeSingle();
+  if (error) throw new Error(error.message);
   if (!data) throw new ApiError(401, "invalid_token");
   return { timeZone: data.timezone, locale: data.locale === "en" ? ("en" as const) : ("es" as const) };
 }
 
+// "Invalid token" makes a client forget its token: a failed read must never say it, so it throws (500).
 async function fromPersonalToken(token: string): Promise<Principal> {
   const db = admin();
-  const { data } = await db
+  const { data, error } = await db
     .from("personal_tokens")
     .select("id, user_id, scopes, revoked_at, expires_at, last_used_at")
     .eq("token_hash", hashFeedToken(token))
     .maybeSingle();
+  if (error) throw new Error(error.message);
   if (!data || data.revoked_at || (data.expires_at && new Date(data.expires_at) < new Date())) {
     throw new ApiError(401, "invalid_token");
   }
@@ -62,17 +66,17 @@ async function fromPersonalToken(token: string): Promise<Principal> {
 /** Access tokens issued by the Supabase OAuth server carry the client id; plain session tokens don't. */
 async function fromOAuthToken(token: string): Promise<Principal> {
   const db = admin();
-  const { data, error } = await db.auth.getClaims(token);
-  const claims = data?.claims;
-  const clientId = typeof claims?.client_id === "string" ? claims.client_id : null;
-  if (error || !claims?.sub) throw new ApiError(401, "invalid_token");
+  const claims = await validClaims(db.auth, token);
+  if (!claims?.sub) throw new ApiError(401, "invalid_token");
+  const clientId = typeof claims.client_id === "string" ? claims.client_id : null;
   if (!clientId) throw new ApiError(401, "invalid_token", "Use an OAuth access token or a personal token (gp_…)");
-  const { data: connection } = await db
+  const { data: connection, error: readError } = await db
     .from("ai_connections")
     .select("access, revoked_at, last_used_at")
     .eq("user_id", claims.sub)
     .eq("client_id", clientId)
     .maybeSingle();
+  if (readError) throw new Error(readError.message);
   if (!connection || connection.revoked_at) throw new ApiError(401, "invalid_token", "This connection was revoked");
   if (!connection.last_used_at || Date.now() - new Date(connection.last_used_at).getTime() > 5 * 60_000) {
     await db.from("ai_connections").update({ last_used_at: new Date().toISOString() }).eq("user_id", claims.sub).eq("client_id", clientId);

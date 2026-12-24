@@ -1,7 +1,9 @@
 import "server-only";
 import { McpServer, createMcpHandler } from "@modelcontextprotocol/server";
 import { NextResponse } from "next/server";
+import { ZodError } from "zod";
 import { serverEnv } from "@/lib/env";
+import { reportServerError } from "@/lib/telemetry/server";
 import { ApiError } from "./errors";
 import { OPERATIONS, operation } from "./operations";
 import { resolvePrincipal, resourceMetadataUrl, takeRateLimit, type Principal } from "./principal";
@@ -39,6 +41,7 @@ function buildServer(p: Principal) {
             structuredContent: typeof result === "object" && result !== null && !Array.isArray(result) ? (result as Record<string, unknown>) : { result },
           };
         } catch (error) {
+          if (!(error instanceof ApiError || error instanceof ZodError)) reportServerError(error, { place: `mcp/${op.name}`, kind: "api" });
           const message = error instanceof ApiError ? `${error.code}: ${error.message}` : error instanceof Error ? error.message : "error";
           return { isError: true, content: [{ type: "text" as const, text: message }] };
         }

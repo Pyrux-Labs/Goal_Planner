@@ -20,9 +20,10 @@ export async function GET(request: NextRequest) {
 
   // The profile is created by a trigger in the same transaction as the user;
   // if it is somehow missing, fail loudly instead of leaving a half account.
-  const { data: profile } = await supabase.from("profiles").select("id").eq("id", data.user.id).maybeSingle();
-  if (!profile) {
-    await supabase.auth.signOut();
+  // A failed read says nothing about it: the next page asks again.
+  const { data: profile, error: readError } = await supabase.from("profiles").select("id").eq("id", data.user.id).maybeSingle();
+  if (!profile && !readError) {
+    await supabase.auth.signOut({ scope: "local" });
     return NextResponse.redirect(new URL("/login?error=oauth", origin));
   }
 

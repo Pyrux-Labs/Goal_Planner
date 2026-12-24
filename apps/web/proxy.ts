@@ -17,7 +17,7 @@ function buildCsp(nonce: string, isDev: boolean, isHttps: boolean, supabaseOrigi
     "frame-src https://accounts.google.com/gsi/",
     `img-src 'self' blob: data:${supabase}`,
     "font-src 'self'",
-    `connect-src 'self'${supabase} https://*.supabase.co wss://*.supabase.co https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://accounts.google.com/gsi/`,
+    `connect-src 'self'${supabase} https://*.supabase.co wss://*.supabase.co https://accounts.google.com/gsi/`,
     "worker-src 'self'",
     "manifest-src 'self'",
     "object-src 'none'",
@@ -58,14 +58,16 @@ export async function proxy(request: NextRequest) {
       for (const c of sessionCookies) res.cookies.set(c.name, c.value, c.options);
       return res;
     };
-    if (!session.userId && pathname === "/") {
+    // "unknown" (the login service failed) goes through: private pages show their error screen, never a sign-in form.
+    if (session.status === "out" && pathname === "/") {
       rewrite = WELCOME_PATH;
-    } else if (!session.userId && !isPublicPath(pathname)) {
+    } else if (session.status === "out" && !isPublicPath(pathname)) {
       const login = new URL("/login", request.url);
       login.searchParams.set("next", pathname + search);
       return redirectTo(login);
     }
-    if (session.userId && isGuestOnlyPath(pathname)) {
+    // Only a live session leaves the sign-in screens: with one closed elsewhere, "/" and "/login" would redirect to each other.
+    if (session.status === "in" && isGuestOnlyPath(pathname) && !(await session.forgetIfOver())) {
       return redirectTo(new URL("/", request.url));
     }
   }

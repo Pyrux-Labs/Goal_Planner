@@ -45,6 +45,30 @@ export async function createUser(email: string): Promise<string> {
   return user.id;
 }
 
+/** What closing the account on another device does. */
+export async function deleteUser(id: string): Promise<void> {
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/admin/users/${id}`, {
+    method: "DELETE",
+    headers: { apikey: SECRET_KEY, Authorization: `Bearer ${SECRET_KEY}` },
+  });
+  if (!res.ok) throw new Error(`deleteUser failed: ${String(res.status)} ${await res.text()}`);
+}
+
+/** Signs in on "another device" and closes every session of the account from there. */
+export async function signOutEverywhere(email: string): Promise<void> {
+  const signedIn = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+    method: "POST",
+    headers: { apikey: SECRET_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password: PASSWORD }),
+  });
+  const { access_token } = (await signedIn.json()) as { access_token: string };
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/logout?scope=global`, {
+    method: "POST",
+    headers: { apikey: SECRET_KEY, Authorization: `Bearer ${access_token}` },
+  });
+  if (!res.ok) throw new Error(`signOutEverywhere failed: ${String(res.status)} ${await res.text()}`);
+}
+
 export async function login(page: Page, email: string, password = PASSWORD): Promise<void> {
   await page.goto("/login");
   await page.getByLabel(/^email$/i).fill(email);

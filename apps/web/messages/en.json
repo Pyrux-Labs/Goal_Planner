@@ -86,7 +86,8 @@
     "invalid": "Check this value.",
     "not_found": "That no longer exists (deleted in another tab?).",
     "superseded": "Can't undo: something changed afterwards.",
-    "nothing_left": "No repetitions left from that date."
+    "nothing_left": "No repetitions left from that date.",
+    "not_loaded": "We couldn't load this. Reload the page to see it."
   },
   "onboarding": {
     "title": "Set up your profile",
@@ -196,7 +197,7 @@
     "nextWeek": "Next week",
     "backToday": "Go to today",
     "week": "Week",
-    "errorTitle": "We couldn't load your day",
+    "errorTitle": "We couldn't load this screen",
     "errorBody": "It may be the connection. Your data is safe.",
     "retry": "Try again",
     "loading": "Loading…",

@@ -44,7 +44,8 @@ const serverSchema = z.object({
 
 const parsed = serverSchema.parse({
   LAUNCH_MODE: process.env.LAUNCH_MODE,
-  SENTRY_DSN: process.env.SENTRY_DSN || undefined,
+  // Vercel's integration only creates the public one; both name the same project.
+  SENTRY_DSN: process.env.SENTRY_DSN || process.env.NEXT_PUBLIC_SENTRY_DSN || undefined,
   NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL || undefined,
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || undefined,
   AUTH_GOOGLE: process.env.AUTH_GOOGLE || undefined,

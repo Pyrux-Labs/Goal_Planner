@@ -40,12 +40,8 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   // First run: profile, then the first goal and habits (app/onboarding).
   if (!viewer.profile.username || !viewer.profile.onboarded_at) redirect("/onboarding");
   const [t, locale, jar, supabase] = await Promise.all([getTranslations("nav"), getLocale(), cookies(), createClient()]);
-  const { data: goals } = await supabase
-    .from("goals")
-    .select("id, title, color, icon")
-    .is("deleted_at", null)
-    .order("end_date")
-    .limit(50);
+  // Only the quick-add's goal picker uses them: no reason to lose every page if this read fails.
+  const { data: goals } = await supabase.from("goals").select("id, title, color, icon").is("deleted_at", null).order("end_date").limit(50);
   const today = todayIn(viewer.profile.timezone);
   // The next two weeks open offline (the service worker caches these pages).
   const warmUrls = ["/", ...Array.from({ length: 14 }, (_, i) => `/?d=${today.add({ days: i }).toString()}`)];

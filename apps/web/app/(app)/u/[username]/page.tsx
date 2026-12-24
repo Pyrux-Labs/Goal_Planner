@@ -2,6 +2,7 @@ import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { DomainError } from "@gp/db";
 import { z } from "zod";
 import { Avatar } from "@/components/social/avatar";
 import { getViewer } from "@/lib/profile";
@@ -33,7 +34,8 @@ export default async function ProfilePage({ params }: PageProps<"/u/[username]">
   if (!/^[a-z0-9_]{3,30}$/i.test(username)) notFound();
   const t = await getTranslations("social");
   const supabase = await createClient();
-  const { data } = await supabase.rpc("profile_card", { p_username: username });
+  const { data, error } = await supabase.rpc("profile_card", { p_username: username });
+  if (error && error.code !== DomainError.notFound) throw new Error(error.message);
   const parsed = card.safeParse(data);
   if (!parsed.success) notFound();
   const p = parsed.data;

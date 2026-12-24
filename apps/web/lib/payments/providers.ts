@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { serverEnv } from "@/lib/env";
+import { reportServerError } from "@/lib/telemetry/server";
 
 /** What we sell. One product for now (docs/PLAN-v2.md: annual stats, one-time). */
 export const PRODUCT = "annual_stats";
@@ -22,6 +23,12 @@ const userFromRef = (ref: unknown) => {
   return product === PRODUCT && userId && z.uuid().safeParse(userId).success ? userId : null;
 };
 
+/** A checkout the provider refuses: nobody can pay, and the buyer only sees "try again". */
+function checkoutRefused(provider: string, status: number): null {
+  reportServerError(new Error(`Checkout answered ${String(status)}`), { place: provider, kind: "payments" });
+  return null;
+}
+
 // ------------------------------------------------------------ Mercado Pago
 export async function mercadoPagoCheckout(userId: string, priceArs: number, origin: string): Promise<string | null> {
   const mp = serverEnv.mercadopago;
@@ -37,7 +44,7 @@ export async function mercadoPagoCheckout(userId: string, priceArs: number, orig
       notification_url: `${origin}/api/webhooks/mercadopago`,
     }),
   });
-  if (!res.ok) return null;
+  if (!res.ok) return checkoutRefused("mercadopago", res.status);
   const body = z.object({ init_point: z.url() }).safeParse(await res.json());
   return body.success ? body.data.init_point : null;
 }
@@ -55,7 +62,9 @@ export async function mercadoPagoVerdict(paymentId: string): Promise<Verdict | n
   const mp = serverEnv.mercadopago;
   if (!mp?.accessToken || !/^\d{1,20}$/.test(paymentId)) return null;
   const res = await fetch(`${mp.apiUrl}/v1/payments/${paymentId}`, { headers: { Authorization: `Bearer ${mp.accessToken}` } });
-  if (!res.ok) return null;
+  if (res.status === 404) return null;
+  // Their API is down or refuses our token: failing here makes them notify again, a "fine, ignored" would lose the payment.
+  if (!res.ok) throw new Error(`Mercado Pago answered ${String(res.status)}`);
   const parsed = mpPayment.safeParse(await res.json());
   if (!parsed.success) return null;
   const p = parsed.data;
@@ -87,7 +96,7 @@ export async function polarCheckout(userId: string, email: string | null, origin
       success_url: `${origin}/stats?checkout=done`,
     }),
   });
-  if (!res.ok) return null;
+  if (!res.ok) return checkoutRefused("polar", res.status);
   const body = z.object({ url: z.url() }).safeParse(await res.json());
   return body.success ? body.data.url : null;
 }
