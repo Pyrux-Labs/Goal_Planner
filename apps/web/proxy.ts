@@ -17,7 +17,7 @@ function buildCsp(nonce: string, isDev: boolean, isHttps: boolean, supabaseOrigi
     "frame-src https://accounts.google.com/gsi/",
     `img-src 'self' blob: data:${supabase}`,
     "font-src 'self'",
-    `connect-src 'self'${supabase} https://*.supabase.co wss://*.supabase.co https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://accounts.google.com/gsi/`,
+    `connect-src 'self'${supabase} https://*.supabase.co wss://*.supabase.co https://accounts.google.com/gsi/`,
     "worker-src 'self'",
     "manifest-src 'self'",
     "object-src 'none'",

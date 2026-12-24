@@ -26,8 +26,9 @@ apps/web/            Next 16 app (@gp/web)
   app/               routes; / = app shell (signed out: landing at app/welcome via proxy rewrite), /soon = coming-soon page
   components/        UI (server components unless they need interactivity)
   i18n/, messages/   next-intl without URL prefixes: locale from NEXT_LOCALE cookie, else Accept-Language (es default, en)
-  lib/env.ts         Zod-validated server env (LAUNCH_MODE, SENTRY_DSN, NEXT_PUBLIC_SUPABASE_*, AUTH_GOOGLE/AUTH_APPLE flags)
+  lib/env.ts         Zod-validated server env (LAUNCH_MODE, NEXT_PUBLIC_SENTRY_DSN, NEXT_PUBLIC_SUPABASE_*, AUTH_GOOGLE/AUTH_APPLE flags)
   lib/supabase/      server.ts (cookies, getUserId), browser.ts, proxy.ts (session refresh); lib/profile.ts getViewer()
+  lib/telemetry/     error reports to Sentry: reportError (browser), reportServerError and dbFetch (server); the SDK loads only when something fails
   proxy.ts           CSP nonce + LAUNCH_MODE gate + session refresh; private routes → /login?next= (public list in lib/routes.ts)
   scripts/           screenshots.mjs (landing/README captures from the seed) and demo-gif.mjs (README GIF)
   e2e/               Playwright (desktop AR, iPhone Madrid, Pixel Auckland) + axe
@@ -48,7 +49,7 @@ docs/                PLAN-v2.md (status), perf/, v1/db-snapshot.sql (reference o
 
 Vercel project root directory is `apps/web`. Local DB passwords for the cloud projects live in `.env.supabase.local` (gitignored).
 
-## Gotchas: `docs/GOTCHAS.md` (20 lines)
+## Gotchas: `docs/GOTCHAS.md` (one line each)
 Read it before touching: recurrence/items/entries and their Postgres functions, migrations, RLS or pgTAP, auth and emails, API/MCP, payments, reminders/push/service worker, social visibility, e2e, `next.config`/Sentry/pnpm builds. `grep -n <word> docs/GOTCHAS.md` is enough.
 
 ## Commands

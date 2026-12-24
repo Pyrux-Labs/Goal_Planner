@@ -2,12 +2,17 @@
 
 import { RotateCw } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useEffect } from "react";
 import { buttonClass } from "@/components/ui/button";
 import { PageShell } from "@/components/ui/page";
 import { Panel } from "@/components/ui/panel";
+import { reportError } from "@/lib/telemetry/browser";
 
-export default function AppError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function AppError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   const t = useTranslations("today");
+  useEffect(() => {
+    reportError(error, "react");
+  }, [error]);
   return (
     <PageShell width="narrow">
       <Panel role="alert" className="flex flex-col items-start gap-3">

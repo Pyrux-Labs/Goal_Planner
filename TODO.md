@@ -2,9 +2,9 @@
 
 ## Now (2026-12-24)
 - Live: v2.0 + F13 redesign; `main` = prod. "Half-done" and "Next step: F11" below are history.
-- Branch `perf/region-y-librerias`: functions in `gru1` (São Paulo, next to the DB; they ran in `iad1`) + minor/patch libraries. Majors left alone on purpose: motion 15, typescript 7. Mobile app untouched except one type.
-- After merging: compare TTFB with the old one (`/` 0.34–0.41 s warm, `/login` 0.44 s) and check `x-vercel-id: gru1::gru1`.
-- Next, all waiting on Gino, in order: real Google sign-in in prod → Expo token → EAS env → FCM → APK → Android SHA-1 → Play Console (steps in "❓ Gino").
+- Errors go to Sentry (org `pyrux`, project `goalplanner`, env vars from Vercel's integration, Production only) through `lib/telemetry`; numbers in `docs/perf/error-reports.md`.
+- Next, in order: `fix/accesos-compartidos` (migration first, then web) → `perf/menos-js` (less JS on every screen, landing images out of the offline copy, floating "+" over "Guardar" on phones) → daily delete of the change history older than 15 days (+ privacy page) → mobile libraries (#58 needs NativeWind 5, #59).
+- Waiting on Gino: Expo token → EAS env → FCM → APK → Android SHA-1 → Play Console (steps in "❓ Gino").
 - Verify: `~/.claude/bin/check` · DB: `pnpm db:start && pnpm db:reset && pnpm db:test` · e2e: `cd apps/web && pnpm e2e --project desktop-ar --project pixel-auckland`.
 
 ## F13 redesign (PR #60, merged to main 2026-12-08)
@@ -22,7 +22,6 @@ _Last updated: 2026-12-08. The 2026-12-05 plan is done except what needs Gino (l
 
 ## ❓ Gino
 - **Google sign-in, real test in prod**: sign in at www.goalplanner.com.ar with Google once. If GIS says "origin not allowed", add `https://www.goalplanner.com.ar` (and `https://goalplanner.com.ar`) under Authorized JavaScript origins of the web client in GCP `glass-chemist-516823-h7`. Also set the consent screen name "Goal Planner" + logo and request brand verification.
-- **Impeccable hook** (blocked for the agent, edits `.claude/settings.local.json`): `! cd /mnt/hera/Proyectos/Goal_Planner && .claude/skills/impeccable/scripts/impeccable hooks on`.
 Order matters: 1–3 unblock the APK; after them, relaunch a session to run the EAS builds (or run the commands yourself).
 1. **Expo access for EAS** (the agent was not allowed to create the token): expo.dev → org `pyrux-ar` → Access tokens → Add robot "goal-planner-eas", role Developer → create token → `~/Proyectos/gino-os/bin/bw-login grab expo.dev expo-goalplanner-token '<regex of the token>'` (or simply `cd apps/mobile && pnpm dlx eas-cli login`).
 2. **EAS env** (publishable key is public but kept out of git): `cd apps/mobile && pnpm exec supabase projects api-keys --remote=igdditezfbqijdrvktpp` → `pnpm dlx eas-cli env:create --name EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY --value <sb_publishable_…> --environment preview --environment production --visibility plaintext`.
@@ -31,7 +30,7 @@ Order matters: 1–3 unblock the APK; after them, relaunch a session to run the 
 5. **Google sign-in on Android**: `pnpm dlx eas-cli credentials` → Android → copy the SHA-1 → GCP `glass-chemist-516823-h7` → Credentials → OAuth client "Android", package `ar.com.goalplanner.app`, that SHA-1 (and later the Play App Signing SHA-1). Until then the Google button in the app returns an error; email login works.
 6. Play Console account (US$25 one-time): Gino creates and pays it, then follows `docs/play/listing.md`.
 - First real sign-up in prod by hand (email code and Google).
-- Vercel: `NEXT_PUBLIC_SUPABASE_URL` still targets Preview/Development too (harmless: Preview has no key). Unused legacy vars `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_APP_URL` can be deleted from the dashboard.
+- Vercel: `NEXT_PUBLIC_SUPABASE_URL` still targets Preview/Development too (harmless: Preview has no key).
 
 ## Decisions 2026-12-05 (Gino, via gino-os bot)
 1. **DB:** fresh DB. **Done by the bot on 2026-12-05 (Gino confirmed):**
@@ -71,7 +70,7 @@ Order matters: 1–3 unblock the APK; after them, relaunch a session to run the 
   - CI jobs: quality, database (pgTAP), e2e (Chromium + WebKit), gitleaks.
   - Dependabot and knip.
   - CSP with nonce.
-  - Sentry (no DSN yet).
+  - Sentry (DSN since 2026-12-24).
   - next-intl and themes.
 - Vercel config:
   - root dir `apps/web`.
@@ -91,7 +90,7 @@ Order matters: 1–3 unblock the APK; after them, relaunch a session to run the 
 - **Cutover checklist** (in order, once the prod Supabase project exists):
   1. Create the prod project (pause `tanda` or go Pro). `supabase link --project-ref <prod>` and `pnpm exec supabase db push` (confirm by hand).
   2. `supabase config push --project-ref <prod>`: auth settings, email templates, OAuth server. Set the site URL to `https://www.goalplanner.com.ar`.
-  3. Vercel Production env: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, VAPID keys, `CRON_SECRET`, `SENTRY_DSN`; then `LAUNCH_MODE=live`.
+  3. Vercel Production env: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, VAPID keys, `CRON_SECRET`; then `LAUNCH_MODE=live`.
   4. In the prod DB: `reminders_job_url` in `app_config` (`https://www.goalplanner.com.ar/api/jobs/reminders`) and `vault.create_secret('<CRON_SECRET>', 'reminders_job_secret')`.
   5. Redeploy `main`. Smoke test against prod: `E2E_BASE_URL=https://www.goalplanner.com.ar pnpm e2e smoke.spec.ts --project desktop-ar` (only the signed-out tests; don't create users in prod), then sign up with a real account by hand.
   6. `git tag v2.0 && git push origin v2.0`.
@@ -122,7 +121,7 @@ cd apps/web && pnpm e2e --project desktop-ar --project pixel-auckland
 - Credentials:
   - ~~Google OAuth client.~~ done 2026-12-05
   - ~~Resend.~~ done 2026-12-05
-  - Sentry DSN and auth token.
+  - ~~Sentry DSN and auth token.~~ done 2026-12-24 (Vercel integration)
   - Mercado Pago / Polar sandbox (Preview env: `MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET`, `POLAR_ACCESS_TOKEN`, `POLAR_WEBHOOK_SECRET`, `POLAR_PRODUCT_ID`; webhooks → `https://staging.goalplanner.com.ar/api/webhooks/mercadopago` and `/polar`).
 - Apply pending migrations to the staging DB (the CLI asks a human to confirm hosted changes): `20261202120000_reminders_feeds.sql`, `20261203120000_api.sql`, `20261204120000_social.sql`, `20261205120000_payments.sql`. Run `pnpm exec supabase db push --db-url "postgresql://postgres.fzyswfbbdblgkktugpea:<password>@aws-0-sa-east-1.pooler.supabase.com:5432/postgres"` and confirm.
 - F7 on staging (Vercel Preview env + staging DB):

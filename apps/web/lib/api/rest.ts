@@ -5,6 +5,7 @@ import type { Json } from "@gp/db";
 import type { z } from "zod";
 import { serverEnv } from "@/lib/env";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { reportServerError } from "@/lib/telemetry/server";
 import { ApiError } from "./errors";
 import { operation, type OperationName } from "./operations";
 import { resolvePrincipal, resourceMetadataUrl, takeRateLimit, type Principal } from "./principal";
@@ -153,6 +154,7 @@ export async function handleRest(request: Request, method: Method, segments: rea
   } catch (error) {
     if (error instanceof ApiError) return errorResponse(error, url.origin);
     console.error(error);
+    reportServerError(error, { place: `/api/v1/${segments[0] ?? ""}`, kind: "api", method });
     return errorResponse(new ApiError(500, "internal", "Something went wrong"), url.origin);
   }
 }

@@ -4,11 +4,13 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { cache } from "react";
 import { serverEnv } from "@/lib/env";
+import { dbFetch } from "@/lib/telemetry/db-fetch";
 
 /** Supabase client for Server Components, Server Actions and Route Handlers (cookies only, no localStorage). */
 export async function createClient() {
   const cookieStore = await cookies();
   return createServerClient<Database>(serverEnv.supabaseUrl, serverEnv.supabaseKey, {
+    global: { fetch: dbFetch },
     cookies: {
       getAll: () => cookieStore.getAll(),
       setAll: (toSet) => {

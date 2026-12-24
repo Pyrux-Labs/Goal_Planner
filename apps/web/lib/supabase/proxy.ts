@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import type { NextRequest } from "next/server";
+import { dbFetch } from "@/lib/telemetry/db-fetch";
 
 /**
  * Refreshes the session for this request. Updated cookies are written into
@@ -9,6 +10,7 @@ import type { NextRequest } from "next/server";
 export async function refreshSession(request: NextRequest, url: string, key: string) {
   const pending: { name: string; value: string; options: object }[] = [];
   const supabase = createServerClient(url, key, {
+    global: { fetch: dbFetch },
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (toSet) => {
