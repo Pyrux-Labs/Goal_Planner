@@ -9,4 +9,4 @@ Measured on 2026-12-24 with a production build and the local Supabase. One run o
 
 The job runs every minute, so before this a few devices like those were enough to make every run overlap the next one.
 
-Up to 40 people are sent to at the same time, all of a person's devices in parallel. A device that fails is left alone until the next run. A run claims 200 reminders at most: with every device timing out it ends in 50 s.
+Up to 50 people are sent to at the same time, all of a person's devices in parallel. A device that fails twice in a row is left alone until the next run (one failure can be a hiccup, and a reminder that isn't sent in its run never is). A run claims 200 reminders at most: with every device timing out it ends in 40 s.

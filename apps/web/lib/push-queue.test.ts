@@ -28,18 +28,33 @@ describe("sendToAll", () => {
 
     expect(await run).toEqual({ sent: 30, gone: [] });
     expect(Math.max(...arrived.values())).toBe(150);
-    // One try per dead device, all of them at the same time.
-    expect(send.mock.calls.filter(([d]) => d.user_id === "slow")).toHaveLength(20);
-    expect(Date.now() - start).toBe(10_000);
+    // Two tries per dead device, all of them at the same time.
+    expect(send.mock.calls.filter(([d]) => d.user_id === "slow")).toHaveLength(40);
+    expect(Date.now() - start).toBe(20_000);
   });
 
-  it("ends within the minute when nobody's device answers", async () => {
-    const people = Array.from({ length: 200 }, (_, i) => `user${String(i)}`);
+  // A run's 200 notifications, spread in the ways that take longest.
+  it.each([
+    [200, 1],
+    [100, 2],
+    [66, 3],
+  ])("ends within the minute when nobody's device answers (%i people, %i each)", async (count, each) => {
+    const people = Array.from({ length: count }, (_, i) => `user${String(i)}`);
+    const theirs = Array.from({ length: each }, (_, i) => payload(String(i)));
     const start = Date.now();
-    const run = sendToAll(people.map((p) => device(p)), new Map(people.map((p) => [p, [payload("a")]])), () => after(10_000, "failed"));
+    const run = sendToAll(people.map((p) => device(p)), new Map(people.map((p) => [p, theirs])), () => after(10_000, "failed"));
     await vi.runAllTimersAsync();
     expect((await run).sent).toBe(0);
     expect(Date.now() - start).toBeLessThan(60_000);
+  });
+
+  it("goes on after one failure and stops at two in a row", async () => {
+    const results: PushResult[] = ["failed", "sent", "failed", "failed", "sent"];
+    const send = vi.fn(() => after(10, results[send.mock.calls.length - 1] ?? "sent"));
+    const run = sendToAll([device("ana")], new Map([["ana", ["a", "b", "c", "d", "e"].map(payload)]]), send);
+    await vi.runAllTimersAsync();
+    expect(await run).toEqual({ sent: 1, gone: [] });
+    expect(send).toHaveBeenCalledTimes(4);
   });
 
   it("keeps each device's order and reports the ones to forget", async () => {
