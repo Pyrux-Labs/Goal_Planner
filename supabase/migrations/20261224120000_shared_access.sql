@@ -116,8 +116,9 @@ as $$
 declare
   v_new uuid;
   v_old uuid;
+  v_at timestamptz;
 begin
-  select n.id, o.id into v_new, v_old
+  select n.id, o.id, a.created_at into v_new, v_old, v_at
   from public.audit_log a
   join public.items n on n.id = a.row_id
   join public.items o on o.id = n.split_from
@@ -127,8 +128,9 @@ begin
     return;
   end if;
 
+  -- Who left the part that went on doesn't come back; who joined the earlier part since then stays.
   delete from public.item_members m
-  where m.item_id = v_old
+  where m.item_id = v_old and m.role <> 'owner' and m.joined_at <= v_at
     and not exists (select 1 from public.item_members x where x.item_id = v_new and x.user_id = m.user_id);
   insert into public.item_members (item_id, user_id, role, notify, joined_at)
   select v_old, user_id, role, notify, joined_at from public.item_members where item_id = v_new

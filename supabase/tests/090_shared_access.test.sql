@@ -7,7 +7,8 @@ insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000a1', 'ana@test.local'),
   ('00000000-0000-0000-0000-0000000000b1', 'beto@test.local'),
   ('00000000-0000-0000-0000-0000000000c1', 'caro@test.local'),
-  ('00000000-0000-0000-0000-0000000000d1', 'dani@test.local');
+  ('00000000-0000-0000-0000-0000000000d1', 'dani@test.local'),
+  ('00000000-0000-0000-0000-0000000000e1', 'elsa@test.local');
 update public.profiles set username = 'zz_ana' where id = '00000000-0000-0000-0000-0000000000a1';
 update public.profiles set username = 'zz_beto' where id = '00000000-0000-0000-0000-0000000000b1';
 update public.profiles set username = 'zz_caro' where id = '00000000-0000-0000-0000-0000000000c1';
@@ -183,7 +184,10 @@ select is(
   0, 'the owner''s history holds nobody else''s rows'
 );
 
--- Between the split and the undo: beto changes a record and adds another, dani joins, caro is removed.
+-- Between the split and the undo: beto changes a record and adds another, ana adds one too, dani joins,
+-- caro is removed, elsa joins the earlier part.
+insert into public.item_members (item_id, user_id, role, joined_at)
+  values (pg_temp.id('old'), '00000000-0000-0000-0000-0000000000e1', 'member', now() + interval '1 minute');
 set local role authenticated;
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000b1');
 select public.set_entry(pg_temp.id('new'), '2030-01-12', 'skipped', 'cambiada');
@@ -199,6 +203,7 @@ select throws_ok(
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000d1');
 select is(public.accept_invite(repeat('e', 64)) ->> 'kind', 'item', 'the invite still works');
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
+select public.set_entry(pg_temp.id('new'), '2030-01-14', 'done');
 delete from public.item_members where item_id = pg_temp.id('new') and user_id = '00000000-0000-0000-0000-0000000000c1';
 select lives_ok($$ select public.undo((select action from ids where k = 'new')) $$, 'the owner undoes the split');
 reset role;
@@ -207,14 +212,15 @@ select is((select title || ' ' || coalesce(series_end::text, 'open') from public
 select results_eq(
   $$ select user_id, role from public.item_members where item_id = pg_temp.id('old') order by user_id $$,
   $$ values ('00000000-0000-0000-0000-0000000000a1'::uuid, 'owner'::text), ('00000000-0000-0000-0000-0000000000b1'::uuid, 'member'::text),
-            ('00000000-0000-0000-0000-0000000000d1'::uuid, 'member'::text) $$,
-  'with who is in it now: dani joined, caro stays out'
+            ('00000000-0000-0000-0000-0000000000d1'::uuid, 'member'::text), ('00000000-0000-0000-0000-0000000000e1'::uuid, 'member'::text) $$,
+  'with who is in it now: dani and elsa joined, caro stays out'
 );
 select results_eq(
   $$ select user_id, occurrence_date, status, note from public.entries where item_id = pg_temp.id('old') order by occurrence_date, user_id $$,
   $$ values ('00000000-0000-0000-0000-0000000000a1'::uuid, '2030-01-05'::date, 'done'::text, null::text), ('00000000-0000-0000-0000-0000000000b1'::uuid, '2030-01-05'::date, 'done'::text, null::text),
             ('00000000-0000-0000-0000-0000000000a1'::uuid, '2030-01-12'::date, 'done'::text, null::text), ('00000000-0000-0000-0000-0000000000b1'::uuid, '2030-01-12'::date, 'skipped'::text, 'cambiada'::text),
-            ('00000000-0000-0000-0000-0000000000b1'::uuid, '2030-01-13'::date, 'done'::text, null::text) $$,
+            ('00000000-0000-0000-0000-0000000000b1'::uuid, '2030-01-13'::date, 'done'::text, null::text),
+            ('00000000-0000-0000-0000-0000000000a1'::uuid, '2030-01-14'::date, 'done'::text, null::text) $$,
   'and everything everyone recorded, as they left it'
 );
 select results_eq(
