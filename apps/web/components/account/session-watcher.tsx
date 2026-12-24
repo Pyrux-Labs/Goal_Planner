@@ -22,12 +22,23 @@ export function SessionWatcher({ supabaseUrl, supabaseKey }: SessionWatcherProps
 
   // Subscription to an external event source (not data fetching or animation).
   useEffect(() => {
-    const supabase = getBrowserClient(supabaseUrl, supabaseKey);
-    const { data } = supabase.auth.onAuthStateChange((event) => {
-      const dialog = dialogRef.current;
-      if (event === "SIGNED_OUT" && dialog && !dialog.open) dialog.showModal();
-    });
-    return () => data.subscription.unsubscribe();
+    let gone = false;
+    let stop: (() => void) | undefined;
+    getBrowserClient(supabaseUrl, supabaseKey).then(
+      (supabase) => {
+        if (gone) return;
+        const { data } = supabase.auth.onAuthStateChange((event) => {
+          const dialog = dialogRef.current;
+          if (event === "SIGNED_OUT" && dialog && !dialog.open) dialog.showModal();
+        });
+        stop = () => data.subscription.unsubscribe();
+      },
+      () => undefined, // no connection: nothing to watch until the next load
+    );
+    return () => {
+      gone = true;
+      stop?.();
+    };
   }, [supabaseUrl, supabaseKey]);
 
   const loginHref = `/login?${new URLSearchParams({ next: pathname }).toString()}`;
