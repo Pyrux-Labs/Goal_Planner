@@ -7,6 +7,7 @@ import { revalidatePath } from "next/cache";
 import type { FormState } from "@/lib/auth-errors";
 import { LOCALE_COOKIE } from "@/i18n/config";
 import { getViewer } from "@/lib/profile";
+import { refreshApp } from "@/lib/refresh-app";
 import { createClient, getUserId } from "@/lib/supabase/server";
 
 type Defined<T> = { [K in keyof T]?: Exclude<T[K], undefined> };
@@ -66,7 +67,7 @@ export async function updateProfile(_prev: FormState, fd: FormData): Promise<For
   }
 
   if (fd.get("from") === "onboarding") redirect("/onboarding/goal");
-  revalidatePath("/", "layout");
+  refreshApp();
   return { ok: true };
 }
 

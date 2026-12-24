@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { TOKEN_PREFIX } from "@/lib/api/principal";
 import { hashFeedToken } from "@/lib/feed-token";
+import { refreshApp } from "@/lib/refresh-app";
 import { must } from "@/lib/supabase/must";
 import { createClient, getUserId } from "@/lib/supabase/server";
 
@@ -66,7 +67,7 @@ export async function undoConnectionAction(fd: FormData) {
   if (!actionId.success) return;
   const supabase = await createClient();
   await supabase.rpc("undo", { p_action_id: actionId.data });
-  revalidatePath("/", "layout");
+  refreshApp();
 }
 
 const consentInput = z.object({

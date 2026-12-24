@@ -2,11 +2,11 @@
 
 import { DomainError } from "@gp/db";
 import type { Route } from "next";
-import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { ErrorKey, FormState } from "@/lib/auth-errors";
 import { createPayload, movePlan, parseItemForm, updatePlan, type Scope } from "@/lib/item-form";
 import { getViewer } from "@/lib/profile";
+import { refreshApp } from "@/lib/refresh-app";
 import { createClient } from "@/lib/supabase/server";
 
 export interface ActionResult {
@@ -95,7 +95,7 @@ export async function saveItem(_prev: FormState, fd: FormData): Promise<FormStat
     }
   }
 
-  revalidatePath("/", "layout");
+  refreshApp();
   // The quick-add sheet stays on the page and navigates itself.
   if (fd.get("stay") === "1") return { ok: true };
   redirect(backTo(v.date));
@@ -115,7 +115,7 @@ export async function deleteItem(_prev: FormState, fd: FormData): Promise<FormSt
     ...(typeof occurrence === "string" && occurrence !== "" ? { p_occurrence: occurrence } : {}),
   });
   if (error) return { error: errorKey(error.code) };
-  revalidatePath("/", "layout");
+  refreshApp();
   redirect(typeof back === "string" && /^\d{4}-\d{2}-\d{2}$/.test(back) ? backTo(back) : "/");
 }
 
@@ -129,7 +129,7 @@ export async function setEntry(itemId: string, occurrence: string, done: boolean
     p_status: done ? "done" : "undone",
   });
   if (error) return { ok: false, error: errorKey(error.code) };
-  revalidatePath("/", "layout");
+  refreshApp();
   const actionId = actionIdOf(data);
   return actionId === undefined ? { ok: true } : { ok: true, actionId };
 }
@@ -162,7 +162,7 @@ export async function moveOccurrence(input: MoveInput): Promise<ActionResult> {
     ...(plan.occurrence === null ? {} : { p_occurrence: plan.occurrence }),
   });
   if (error) return { ok: false, error: errorKey(error.code) };
-  revalidatePath("/", "layout");
+  refreshApp();
   const actionId = actionIdOf(data);
   return actionId === undefined ? { ok: true } : { ok: true, actionId };
 }

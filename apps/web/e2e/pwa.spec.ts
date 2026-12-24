@@ -35,6 +35,14 @@ test("manifest and icons are served", async ({ request }) => {
   expect((await request.get("/serwist/sw.js")).headers()["service-worker-allowed"]).toBe("/");
 });
 
+test("saving something leaves the offline file as the deploy built it", async ({ page, request }) => {
+  const cache = async () => (await request.get("/serwist/sw.js")).headers()["x-nextjs-cache"];
+  await signedInUser(page, "swjs");
+  expect(await cache()).toBe("HIT");
+  await createEvent(page, "Turno médico", iso(new Date()));
+  expect(await cache()).toBe("HIT");
+});
+
 test.describe("offline", () => {
   test.skip(({ browserName }) => browserName !== "chromium", "offline + service worker checks run on Chromium");
 
