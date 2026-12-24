@@ -1,10 +1,10 @@
 "use server";
 
-import { DomainError } from "@gp/db";
 import type { Route } from "next";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { ErrorKey, FormState } from "@/lib/auth-errors";
+import { errorKey } from "@/lib/domain-errors";
 import { createPayload, movePlan, parseItemForm, updatePlan, type Scope } from "@/lib/item-form";
 import { getViewer } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
@@ -13,20 +13,6 @@ export interface ActionResult {
   ok: boolean;
   error?: ErrorKey;
   actionId?: number;
-}
-
-function errorKey(code: string | undefined): ErrorKey {
-  switch (code) {
-    case DomainError.notFound:
-      return "not_found";
-    case DomainError.superseded:
-      return "superseded";
-    case DomainError.invalidInput:
-    case DomainError.checkViolation:
-      return "invalid";
-    default:
-      return "unknown";
-  }
 }
 
 function actionIdOf(data: unknown): number | undefined {

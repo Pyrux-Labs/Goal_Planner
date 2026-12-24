@@ -167,6 +167,7 @@ export default async function ItemPeoplePage({ params }: PageProps<"/items/[id]/
               </form>
             ) : null}
             <InviteLink itemId={id} />
+            {members.length > 1 ? <p className="text-xs text-faint">{t("removeHint")}</p> : null}
           </>
         ) : null}
       </Section>

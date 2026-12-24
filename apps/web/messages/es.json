@@ -529,6 +529,7 @@
     "ownerRole": "Creador",
     "remove": "Sacar",
     "removeLabel": "Sacar a {name}",
+    "removeHint": "Si sacás a alguien, los links de invitación que mandaste dejan de funcionar.",
     "addFriendToItem": "Amigo para sumar",
     "addToItem": "Sumar",
     "notifyTitle": "Avisos",

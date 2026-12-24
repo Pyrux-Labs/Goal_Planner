@@ -1,6 +1,7 @@
 "use server";
 
 import { randomBytes } from "node:crypto";
+import { DomainError } from "@gp/db";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -15,6 +16,14 @@ const refresh = () => {
   revalidatePath("/items/[id]/people", "page");
 };
 
+/** Things changed since the page was drawn (no longer friends, the request is gone): the fresh page shows it. */
+const REFUSED: readonly string[] = [DomainError.notFound, DomainError.forbidden, DomainError.invalidInput];
+
+/** Any other failure throws: a page that comes back as if it had worked would be a lie. */
+function settle({ error }: { error: { code: string; message: string } | null }) {
+  if (error && !REFUSED.includes(error.code)) throw new Error(error.message);
+}
+
 /** Buttons on a profile or list row: one form, the intent says what to do. */
 export async function friendAction(fd: FormData) {
   const intent = fd.get("intent");
@@ -22,13 +31,13 @@ export async function friendAction(fd: FormData) {
   const userId = uuid.safeParse(fd.get("user_id"));
   const friendshipId = uuid.safeParse(fd.get("friendship_id"));
   const username = z.string().regex(/^[a-z0-9_]{3,30}$/).safeParse(fd.get("username"));
-  if (intent === "add" && username.success) await supabase.rpc("send_friend_request", { p_username: username.data });
+  if (intent === "add" && username.success) settle(await supabase.rpc("send_friend_request", { p_username: username.data }));
   if ((intent === "accept" || intent === "decline") && friendshipId.success) {
-    await supabase.rpc("respond_friend_request", { p_friendship_id: friendshipId.data, p_accept: intent === "accept" });
+    settle(await supabase.rpc("respond_friend_request", { p_friendship_id: friendshipId.data, p_accept: intent === "accept" }));
   }
-  if (intent === "remove" && userId.success) await supabase.rpc("remove_friend", { p_user_id: userId.data });
-  if (intent === "block" && userId.success) await supabase.rpc("block_user", { p_user_id: userId.data });
-  if (intent === "unblock" && userId.success) await supabase.rpc("unblock_user", { p_user_id: userId.data });
+  if (intent === "remove" && userId.success) settle(await supabase.rpc("remove_friend", { p_user_id: userId.data }));
+  if (intent === "block" && userId.success) settle(await supabase.rpc("block_user", { p_user_id: userId.data }));
+  if (intent === "unblock" && userId.success) settle(await supabase.rpc("unblock_user", { p_user_id: userId.data }));
   refresh();
   if (intent === "block") redirect("/friends");
 }
@@ -72,16 +81,16 @@ export async function memberAction(fd: FormData) {
   if (!itemId.success) return;
   const supabase = await createClient();
   const intent = fd.get("intent");
-  if (intent === "share" && userId.success) await supabase.rpc("share_item", { p_item_id: itemId.data, p_user_id: userId.data });
-  if (intent === "remove" && userId.success) await supabase.from("item_members").delete().eq("item_id", itemId.data).eq("user_id", userId.data);
+  if (intent === "share" && userId.success) settle(await supabase.rpc("share_item", { p_item_id: itemId.data, p_user_id: userId.data }));
+  if (intent === "remove" && userId.success) settle(await supabase.from("item_members").delete().eq("item_id", itemId.data).eq("user_id", userId.data));
   if (intent === "notify") {
     const on = fd.get("notify") === "on";
     const sub = await getUserId();
-    if (sub) await supabase.from("item_members").update({ notify: on }).eq("item_id", itemId.data).eq("user_id", sub);
+    if (sub) settle(await supabase.from("item_members").update({ notify: on }).eq("item_id", itemId.data).eq("user_id", sub));
   }
   if (intent === "leave") {
     const sub = await getUserId();
-    if (sub) await supabase.from("item_members").delete().eq("item_id", itemId.data).eq("user_id", sub);
+    if (sub) settle(await supabase.from("item_members").delete().eq("item_id", itemId.data).eq("user_id", sub));
     refresh();
     redirect("/friends");
   }

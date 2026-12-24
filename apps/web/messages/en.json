@@ -529,6 +529,7 @@
     "ownerRole": "Creator",
     "remove": "Remove",
     "removeLabel": "Remove {name}",
+    "removeHint": "If you remove someone, the invite links you've sent stop working.",
     "addFriendToItem": "Friend to add",
     "addToItem": "Add",
     "notifyTitle": "Notifications",

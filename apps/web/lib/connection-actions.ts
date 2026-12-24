@@ -5,6 +5,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { TOKEN_PREFIX } from "@/lib/api/principal";
+import type { ErrorKey } from "@/lib/auth-errors";
+import { errorKey } from "@/lib/domain-errors";
 import { hashFeedToken } from "@/lib/feed-token";
 import { must } from "@/lib/supabase/must";
 import { createClient, getUserId } from "@/lib/supabase/server";
@@ -61,12 +63,15 @@ export async function updateConnection(fd: FormData) {
   revalidatePath("/settings/connections");
 }
 
-export async function undoConnectionAction(fd: FormData) {
+/** Returns why it couldn't, or null when it's undone. */
+export async function undoConnectionAction(_prev: ErrorKey | null, fd: FormData): Promise<ErrorKey | null> {
   const actionId = z.coerce.number().int().positive().safeParse(fd.get("action_id"));
-  if (!actionId.success) return;
+  if (!actionId.success) return "unknown";
   const supabase = await createClient();
-  await supabase.rpc("undo", { p_action_id: actionId.data });
+  const { error } = await supabase.rpc("undo", { p_action_id: actionId.data });
+  if (error) return errorKey(error.code);
   revalidatePath("/", "layout");
+  return null;
 }
 
 const consentInput = z.object({
