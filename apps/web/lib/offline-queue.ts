@@ -34,10 +34,14 @@ export function setQueueOwner(userId: string): void {
 }
 
 type NewOp = Omit<OfflineOp, "idem">;
+type Box = Pick<OfflineOp, "itemId" | "occurrence">;
+
+const bareKey = (box: Box) => `${box.itemId}:${box.occurrence}`; // The one before ops had an owner.
+const keyOf = (box: Box) => `${owner ?? ""}:${bareKey(box)}`;
 
 async function put(op: NewOp, onlyOver: boolean): Promise<boolean> {
-  const bare = `${op.itemId}:${op.occurrence}`; // The key before ops had an owner.
-  const target = `${owner ?? ""}:${bare}`;
+  const bare = bareKey(op);
+  const target = keyOf(op);
   const tx = (await db()).transaction("ops", "readwrite");
   const older = (await tx.store.getKey(target)) ?? (await tx.store.getKey(bare));
   const write = !onlyOver || older !== undefined;
@@ -59,6 +63,12 @@ export async function enqueue(op: NewOp): Promise<void> {
  * would win. Then this one takes its place in the queue. Returns whether it did.
  */
 export const replaceQueued = (op: NewOp): Promise<boolean> => put(op, true).catch(() => false);
+
+/** Whether the last check of this box is still here. */
+export const isQueued = async (box: Box): Promise<boolean> => {
+  const key = await db().then((d) => d.getKey("ops", keyOf(box))).catch(() => undefined);
+  return key !== undefined;
+};
 
 /** The idempotency keys of the ops the server took. */
 async function send(userId: string, ops: readonly StoredOp[]): Promise<Set<string>> {

@@ -3,10 +3,10 @@
 import { Check } from "lucide-react";
 import { motion } from "motion/react";
 import { useTranslations } from "next-intl";
-import { useOptimistic, useRef, useState, useTransition } from "react";
+import { useEffect, useEffectEvent, useOptimistic, useRef, useState, useTransition } from "react";
 import { Toast } from "@/components/ui/toast";
 import { setEntry } from "@/lib/item-actions";
-import { enqueue, isNetworkError, replaceQueued } from "@/lib/offline-queue";
+import { enqueue, isNetworkError, isQueued, replaceQueued } from "@/lib/offline-queue";
 
 interface EntryCheckProps {
   itemId: string;
@@ -24,15 +24,19 @@ export function EntryCheck({ itemId, occurrence, title, done }: EntryCheckProps)
   const t = useTranslations("today");
   // Queued changes stay here until the queue syncs and the server props catch up.
   const [local, setLocal] = useState<boolean | null>(null);
-  const [synced, setSynced] = useState(done);
-  if (synced !== done) {
-    setSynced(done);
-    setLocal(null);
-  }
   const [checked, setChecked] = useOptimistic(local ?? done);
   const [, startTransition] = useTransition();
   const [toast, setToast] = useState<"failed" | "offline" | null>(null);
   const clicks = useRef(0);
+
+  const serverChanged = useEffectEvent(async () => {
+    const click = clicks.current;
+    if (local !== null && !(await isQueued({ itemId, occurrence })) && click === clicks.current) setLocal(null);
+  });
+  // The server's value may be from before what's still queued, which only this browser knows. Not data fetching.
+  useEffect(() => {
+    void serverChanged();
+  }, [done]);
 
   const op = (next: boolean) => ({ kind: "entry", itemId, occurrence, done: next }) as const;
 

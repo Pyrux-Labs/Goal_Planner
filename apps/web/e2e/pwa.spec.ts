@@ -242,6 +242,34 @@ test.describe("offline", () => {
     expect(sent).toEqual([]); // The lost one wasn't kept to go out later, over the second.
   });
 
+  test("a second click that doesn't get there shows how it was left while it waits", async ({ page, context }) => {
+    await signedInUser(page, "second");
+    await addTask(page);
+    const box = checkbox(page, /regar plantas/i);
+    await controlled(page);
+    await page.waitForLoadState("networkidle");
+
+    const { held, release } = hold();
+    const sent = await queueSent(context, held);
+    let posts = 0;
+    await context.route((url) => url.pathname === "/", (route) => {
+      if (route.request().method() !== "POST") return route.fallback();
+      posts += 1;
+      return posts === 1 ? route.continue() : route.abort();
+    });
+    await box.click();
+    await box.click();
+    await expect.poll(() => sent).toEqual([false]);
+    // The server has the first one, and this page knows. The second is on its way.
+    await expect(page.getByText(/guardado sin conexión|saved offline/i)).toBeVisible();
+    await expect(box).toHaveAttribute("aria-checked", "false");
+    release();
+    await page.waitForLoadState("networkidle");
+    await expect(box).toHaveAttribute("aria-checked", "false");
+    await page.reload();
+    await expect(box).toHaveAttribute("aria-checked", "false");
+  });
+
   test("the next days open offline and unknown pages show the offline screen", async ({ page, context }) => {
     await signedInUser(page, "warm");
     await page.goto("/");
@@ -288,6 +316,18 @@ test.describe("offline", () => {
     await expect.poll(() => stored(page, "e2e:push")).toBeNull();
   });
 
+  test("signing out works with the session already closed in another tab", async ({ page, context }) => {
+    await fakePush(page);
+    const me = await onboardedUser(page, "closed");
+    await subscribed(page, me);
+    await controlled(page);
+    await page.goto("/settings");
+    await context.clearCookies();
+    await page.getByRole("button", { name: /cerrar sesión|sign out/i }).click();
+    await expect(page).toHaveURL(/\/login$/);
+    expect(await stored(page, "e2e:push")).toBeNull();
+  });
+
   test("a sign-out that doesn't reach the server says so and changes nothing", async ({ page, context }) => {
     await fakePush(page);
     const me = await onboardedUser(page, "stay");
@@ -302,7 +342,8 @@ test.describe("offline", () => {
     await context.unroute(settings);
 
     // Once it gets there, the server stops them; what's left here goes at the next sign-in, theirs too.
-    await signOut(page);
+    await page.getByRole("button", { name: /cerrar sesión|sign out/i }).click();
+    await expect(page).toHaveURL(/\/login$/);
     await login(page, me.email);
     await expect(todayHeading(page)).toBeVisible();
     await expect.poll(() => stored(page, "e2e:push")).toBeNull();
