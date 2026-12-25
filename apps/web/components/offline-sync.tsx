@@ -4,9 +4,9 @@ import { SerwistProvider } from "@serwist/turbopack/react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { flush, QUEUE_EVENT } from "@/lib/offline-queue";
-
-const WARMED_KEY = "gp:warmed";
+import { warmAgenda } from "@/lib/offline-pages";
+import { flush, QUEUE_EVENT, setQueueOwner } from "@/lib/offline-queue";
+import { dropOthersPush } from "@/lib/push-browser";
 
 function subscribeOnline(callback: () => void) {
   window.addEventListener("online", callback);
@@ -17,24 +17,13 @@ function subscribeOnline(callback: () => void) {
   };
 }
 
-/** Asks the service worker to cache the coming days, at most once a day. */
-async function warmAgenda(urls: readonly string[], today: string) {
-  try {
-    if (localStorage.getItem(WARMED_KEY) === today) return;
-    const reg = await navigator.serviceWorker.ready;
-    reg.active?.postMessage({ type: "WARM", urls });
-    localStorage.setItem(WARMED_KEY, today);
-  } catch {
-    // Private mode or no service worker: offline just covers visited pages.
-  }
-}
-
 /**
  * Registers the service worker, replays the offline queue when the network
  * comes back (refreshing server data after), warms the agenda cache and
- * shows when the app is offline.
+ * shows when the app is offline. On a browser other people use too, it only
+ * sends this person's checks and stops the notifications of whoever was here before.
  */
-export function OfflineSync({ today, warmUrls }: { today: string; warmUrls: readonly string[] }) {
+export function OfflineSync({ userId, today, warmUrls }: { userId: string; today: string; warmUrls: readonly string[] }) {
   const t = useTranslations("shell");
   const router = useRouter();
   const online = useSyncExternalStore(subscribeOnline, () => navigator.onLine, () => true);
@@ -42,29 +31,30 @@ export function OfflineSync({ today, warmUrls }: { today: string; warmUrls: read
 
   // Subscribes to browser events (online / queue changes); not data fetching for render.
   useEffect(() => {
-    let running = false;
+    setQueueOwner(userId);
     async function sync() {
-      if (running || !navigator.onLine) return;
-      running = true;
+      if (!navigator.onLine) return;
       setSyncing(true);
       try {
         if ((await flush()) > 0) router.refresh();
       } catch {
         // Stays queued; next "online" or queue event retries.
       } finally {
-        running = false;
         setSyncing(false);
       }
     }
     void sync();
-    if ("serviceWorker" in navigator && navigator.onLine) void warmAgenda(warmUrls, today);
+    if ("serviceWorker" in navigator && navigator.onLine) {
+      void warmAgenda(warmUrls, today);
+      void dropOthersPush(userId);
+    }
     window.addEventListener("online", sync);
     window.addEventListener(QUEUE_EVENT, sync);
     return () => {
       window.removeEventListener("online", sync);
       window.removeEventListener(QUEUE_EVENT, sync);
     };
-  }, [router, today, warmUrls]);
+  }, [router, today, userId, warmUrls]);
 
   return (
     <SerwistProvider swUrl="/serwist/sw.js" cacheOnNavigation={false} reloadOnOnline={false}>

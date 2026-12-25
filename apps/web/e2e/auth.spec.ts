@@ -139,6 +139,23 @@ test.describe("account lifecycle", () => {
     await expect(page).toHaveURL(/\/login\?next=%2Fsettings$/);
   });
 
+  test("forms sent after the session changed in another tab end where they should", async ({ page, context }) => {
+    const { email } = await onboardedUser(page, "tabs");
+    await page.goto("/goals/new");
+    await page.locator("main:visible").getByLabel(/^(nombre|name)$/i).fill("Leer");
+    await context.clearCookies();
+    await page.getByRole("button", { name: /^(guardar|save)$/i }).click();
+    await expect(page).toHaveURL(/\/login$/);
+
+    const other = await context.newPage();
+    await login(other, email);
+    await expect(todayHeading(other)).toBeVisible();
+    await page.getByLabel(/^email$/i).fill(email);
+    await page.getByLabel(/contraseña|password/i).fill(PASSWORD);
+    await page.getByRole("button", { name: /^(entrar|sign in)$/i }).click();
+    await expect(todayHeading(page)).toBeVisible();
+  });
+
   test("forgot password with a code", async ({ page }) => {
     const email = uniqueEmail("reset");
     await createUser(email);

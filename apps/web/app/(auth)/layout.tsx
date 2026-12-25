@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
+import { ForgetOfflinePages } from "@/components/account/forget-offline-pages";
 import { ClientMessages } from "@/components/client-messages";
 import { LanguageSwitcher } from "@/components/shell/language-switcher";
 import { YearGalaxy } from "@/components/stats/year-galaxy";
@@ -15,6 +16,7 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
 
   return (
     <ClientMessages namespaces={["auth", "errors", "shell"]}>
+      <ForgetOfflinePages />
       <StarField intensity="full" />
       <div className="relative z-1 grid min-h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <div className="flex flex-col">

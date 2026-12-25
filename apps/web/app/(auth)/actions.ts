@@ -5,8 +5,10 @@ import type { Route } from "next";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { authErrorKey, type FormState } from "@/lib/auth-errors";
+import { removePushSubscription } from "@/lib/push-actions";
 import { safeNext } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
+import { patient } from "@/lib/supabase/session";
 
 const email = z.string().trim().toLowerCase().pipe(z.email());
 const password = z.string().min(8).max(72).regex(/[A-Za-z]/).regex(/\d/);
@@ -125,9 +127,18 @@ export async function resetPassword(_prev: FormState, fd: FormData): Promise<For
   redirect("/");
 }
 
-export async function signOut(): Promise<void> {
+/**
+ * Closes this device's session and stops its notifications (`endpoint`), which needs the session: both in one request,
+ * so when it doesn't get here nothing changes. Returns only when the notifications couldn't be stopped, still signed in.
+ */
+export async function signOut(endpoint: string | null): Promise<"push_left"> {
+  if (endpoint !== null) {
+    const stopped = await patient(removePushSubscription(endpoint)).catch(() => null);
+    if (!stopped?.ok) return "push_left";
+  }
   const supabase = await createClient();
   // This device only. The default (all of them) keeps the cookie when the server can't be reached.
-  await supabase.auth.signOut({ scope: "local" });
+  // The session is forgotten first and the login service told after: no need to wait for it if it doesn't answer.
+  await patient(supabase.auth.signOut({ scope: "local" })).catch(() => null);
   redirect("/login");
 }

@@ -83,6 +83,26 @@ test("REST: tokens, idempotency, read-only scope, undo and the OpenAPI contract"
   expect(ids).toEqual(expect.arrayContaining(["get_agenda", "create_item", "move_item", "complete", "undo"]));
 });
 
+test("the history says why a change can't be undone yet", async ({ page, request }) => {
+  await signedInUser(page, "hist");
+  const token = await createToken(page, "Script", "read_write");
+  const created = await request.post("/api/v1/items", { headers: auth(token), data: { text: "Dentista mañana a las 10" } });
+  const { item } = (await created.json()) as { item: { id: string } };
+  const renamed = await request.patch(`/api/v1/items/${item.id}`, { headers: auth(token), data: { patch: { title: "Dentista nuevo" } } });
+  expect(renamed.ok()).toBe(true);
+
+  await page.goto("/settings/connections");
+  await page.getByRole("listitem").filter({ hasText: "Script" }).getByText(/historial|history/i).click();
+  const undo = page.getByRole("button", { name: /^(deshacer|undo) dentista/i });
+  await expect(undo).toHaveCount(2);
+  // The oldest one first: the new name is on top of it.
+  await undo.last().click();
+  await expect(page.getByRole("alert").filter({ hasText: /algo cambió después|something changed/i })).toBeVisible();
+  await expect(undo).toHaveCount(2);
+  await undo.first().click();
+  await expect(undo).toHaveCount(1);
+});
+
 test("rate limit answers 429 with Retry-After", async ({ page, request }) => {
   await signedInUser(page, "rate");
   const token = await createToken(page, "Ráfaga", "read");
@@ -165,6 +185,11 @@ test("OAuth: an AI client registers, the user picks read-only, and MCP honours i
   const tools = (await mcp(request, accessToken, "tools/list")).result?.tools?.map((t) => t.name) ?? [];
   expect(tools).toContain("get_agenda");
   expect(tools).not.toContain("create_item");
+
+  // The same token straight at the database: nothing, not even reading.
+  const direct = { ...auth(accessToken), apikey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "" };
+  expect((await request.get(`${SUPABASE}/rest/v1/items?select=id`, { headers: direct })).status()).toBe(403);
+  expect((await request.post(`${SUPABASE}/rest/v1/rpc/delete_account`, { headers: direct, data: {} })).status()).toBe(403);
 
   await page.goto("/settings/connections");
   await expect(page.getByText("Asistente E2E", { exact: true }).first()).toBeVisible();

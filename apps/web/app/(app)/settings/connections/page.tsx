@@ -2,7 +2,8 @@ import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { CreateTokenForm } from "@/components/connections/create-token-form";
-import { revokeToken, undoConnectionAction, updateConnection } from "@/lib/connection-actions";
+import { UndoButton } from "@/components/connections/undo-button";
+import { revokeToken, updateConnection } from "@/lib/connection-actions";
 import { getViewer } from "@/lib/profile";
 import { must } from "@/lib/supabase/must";
 import { createClient } from "@/lib/supabase/server";
@@ -38,12 +39,7 @@ async function History({ actorId }: { actorId: string }) {
           {h.reverted ? (
             <span className="text-xs text-muted">{t("undone")}</span>
           ) : (
-            <form action={undoConnectionAction}>
-              <input type="hidden" name="action_id" value={h.action_id} />
-              <button type="submit" aria-label={t("undoLabel", { title: h.title ?? h.action })} className={`${small} bg-raised hover:bg-overlay`}>
-                {t("undo")}
-              </button>
-            </form>
+            <UndoButton actionId={h.action_id} title={h.title ?? h.action} />
           )}
         </li>
       ))}

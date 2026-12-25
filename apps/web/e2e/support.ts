@@ -54,19 +54,34 @@ export async function deleteUser(id: string): Promise<void> {
   if (!res.ok) throw new Error(`deleteUser failed: ${String(res.status)} ${await res.text()}`);
 }
 
-/** Signs in on "another device" and closes every session of the account from there. */
-export async function signOutEverywhere(email: string): Promise<void> {
+/** A request made as `email`, signed in on "another device". */
+async function asUser(email: string, path: string, body?: unknown): Promise<void> {
   const signedIn = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
     method: "POST",
     headers: { apikey: SECRET_KEY, "Content-Type": "application/json" },
     body: JSON.stringify({ email, password: PASSWORD }),
   });
   const { access_token } = (await signedIn.json()) as { access_token: string };
-  const res = await fetch(`${SUPABASE_URL}/auth/v1/logout?scope=global`, {
+  const res = await fetch(`${SUPABASE_URL}${path}`, {
     method: "POST",
-    headers: { apikey: SECRET_KEY, Authorization: `Bearer ${access_token}` },
+    headers: { apikey: SECRET_KEY, Authorization: `Bearer ${access_token}`, "Content-Type": "application/json" },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
-  if (!res.ok) throw new Error(`signOutEverywhere failed: ${String(res.status)} ${await res.text()}`);
+  if (!res.ok) throw new Error(`${path} failed: ${String(res.status)} ${await res.text()}`);
+}
+
+/** Closes every session of the account. */
+export const signOutEverywhere = (email: string) => asUser(email, "/auth/v1/logout?scope=global");
+
+/** Leaves `email` with notifications on for a browser whose subscription is `endpoint`. */
+export const turnOnPush = (email: string, endpoint: string) =>
+  asUser(email, "/rest/v1/rpc/save_web_push", { p_endpoint: endpoint, p_keys: { p256dh: "p".repeat(40), auth: "a".repeat(20) } });
+
+/** The button in Settings. */
+export async function signOut(page: Page): Promise<void> {
+  await page.goto("/settings");
+  await page.getByRole("button", { name: /cerrar sesión|sign out/i }).click();
+  await expect(page).toHaveURL(/\/login$/);
 }
 
 export async function login(page: Page, email: string, password = PASSWORD): Promise<void> {

@@ -18,11 +18,11 @@ select is(
 );
 
 select is(
-  (select count(*)::int
+  (select array_agg(p.oid::regprocedure::text order by p.proname)
    from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where n.nspname in ('public', 'private') and has_function_privilege('anon', p.oid, 'execute')),
-  0,
-  'anon cannot execute any public/private function'
+  array['private.check_request()', 'private.is_app_session()'],
+  'anon can only execute the check that runs before its own requests'
 );
 
 select is(

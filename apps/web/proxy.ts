@@ -58,16 +58,19 @@ export async function proxy(request: NextRequest) {
       for (const c of sessionCookies) res.cookies.set(c.name, c.value, c.options);
       return res;
     };
+    // Actions check the session by themselves and answer with their own redirect: one sent from here reads as a failure.
+    const isAction = request.method === "POST" && request.headers.has("next-action");
+    const status = isAction ? null : session.status;
     // "unknown" (the login service failed) goes through: private pages show their error screen, never a sign-in form.
-    if (session.status === "out" && pathname === "/") {
+    if (status === "out" && pathname === "/") {
       rewrite = WELCOME_PATH;
-    } else if (session.status === "out" && !isPublicPath(pathname)) {
+    } else if (status === "out" && !isPublicPath(pathname)) {
       const login = new URL("/login", request.url);
       login.searchParams.set("next", pathname + search);
       return redirectTo(login);
     }
     // Only a live session leaves the sign-in screens: with one closed elsewhere, "/" and "/login" would redirect to each other.
-    if (session.status === "in" && isGuestOnlyPath(pathname) && !(await session.forgetIfOver())) {
+    if (status === "in" && isGuestOnlyPath(pathname) && !(await session.forgetIfOver())) {
       return redirectTo(new URL("/", request.url));
     }
   }

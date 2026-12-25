@@ -1,11 +1,11 @@
 import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { signOut } from "@/app/(auth)/actions";
 import { AvatarUploader } from "@/components/account/avatar-uploader";
 import { DeleteAccountForm } from "@/components/account/delete-account-form";
 import { PreferencesForm } from "@/components/account/preferences-form";
 import { ProfileForm } from "@/components/account/profile-form";
+import { SignOutButton } from "@/components/account/sign-out-button";
 import { ThemeSwitch } from "@/components/account/theme-switch";
 import { CalendarFeed } from "@/components/notifications/calendar-feed";
 import { PushSettings } from "@/components/notifications/push-settings";
@@ -123,11 +123,7 @@ export default async function SettingsPage() {
 
       <PanelSection id="settings-account" title={t("account")}>
         <p className="text-sm text-muted">{t("signedInAs", { email })}</p>
-        <form action={signOut}>
-          <button type="submit" className={`${linkButton} w-full`}>
-            {ta("signOut")}
-          </button>
-        </form>
+        <SignOutButton label={ta("signOut")} className={`${linkButton} w-full`} />
         <div className="border-t border-line pt-5">
           <h3 className="font-semibold text-accent-text">{t("deleteTitle")}</h3>
           <p className="mb-4 mt-1 text-sm text-muted">{t("deleteBody")}</p>

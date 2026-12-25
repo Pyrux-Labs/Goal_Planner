@@ -7,7 +7,7 @@ import { isLocale } from "@/i18n/config";
 import en from "@/messages/en.json";
 import es from "@/messages/es.json";
 import { reminderFromRow } from "@/lib/reminder-rows";
-import { sendPush, type PushSubscriptionRow } from "@/lib/push";
+import { deliver, type PushPayload } from "@/lib/push";
 
 type Admin = SupabaseClient<Database>;
 
@@ -33,16 +33,7 @@ async function sendDue(admin: Admin, now: Temporal.Instant, report: JobReport) {
   if (error) throw new Error(error.message);
   if (claimed.length === 0) return;
 
-  const users = [...new Set(claimed.map((c) => c.user_id))];
-  const { data: subs, error: subError } = await admin
-    .from("push_subscriptions")
-    .select("id, user_id, kind, endpoint, keys")
-    .in("user_id", users);
-  if (subError) throw new Error(subError.message);
-  const byUser = new Map<string, PushSubscriptionRow[]>();
-  for (const s of subs) byUser.set(s.user_id, [...(byUser.get(s.user_id) ?? []), s]);
-
-  const gone = new Set<string>();
+  const batch: { userId: string; payload: PushPayload }[] = [];
   const notifications: Database["public"]["Tables"]["notifications"]["Insert"][] = [];
   for (const job of claimed) {
     const late = now.since(Temporal.Instant.from(job.fire_at)).total("minutes");
@@ -53,12 +44,10 @@ async function sendDue(admin: Admin, now: Temporal.Instant, report: JobReport) {
     const t = messagesFor(job.locale);
     const time = job.start_time.slice(0, 5);
     const body = [job.all_day ? t("allDay") : t("at", { time }), job.location].filter(Boolean).join(" · ");
-    const payload = { title: job.title, body, tag: `${job.reminder_id}:${job.occurrence_date}`, url: `/?d=${job.occurrence_date}` };
-    for (const sub of byUser.get(job.user_id) ?? []) {
-      const result = await sendPush(sub, payload);
-      if (result === "gone") gone.add(sub.id);
-      if (result === "sent") report.sent += 1;
-    }
+    batch.push({
+      userId: job.user_id,
+      payload: { title: job.title, body, tag: `${job.reminder_id}:${job.occurrence_date}`, url: `/?d=${job.occurrence_date}` },
+    });
     notifications.push({
       user_id: job.user_id,
       type: "reminder",
@@ -66,10 +55,9 @@ async function sendDue(admin: Admin, now: Temporal.Instant, report: JobReport) {
     });
   }
 
-  if (gone.size > 0) {
-    await admin.from("push_subscriptions").delete().in("id", [...gone]);
-    report.gone = gone.size;
-  }
+  const { sent, gone } = await deliver(admin, batch);
+  report.sent = sent;
+  report.gone = gone;
   if (notifications.length > 0) await admin.from("notifications").insert(notifications);
   // Done with these fires: the schedule step materializes each one's next fire.
   await admin.from("reminder_jobs").delete().in("reminder_id", claimed.map((c) => c.reminder_id));
