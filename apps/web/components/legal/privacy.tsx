@@ -37,7 +37,7 @@ export function PrivacyEs() {
       </p>
       <h2>Cuánto tiempo</h2>
       <p>
-        Mientras tengas la cuenta. El historial de cambios se borra a los 90 días. Si borrás la cuenta desde Ajustes, se eliminan
+        Mientras tengas la cuenta. El historial de cambios se borra a los 15 días. Si borrás la cuenta desde Ajustes, se eliminan
         tus datos y tu foto en el momento; las copias de seguridad del proveedor rotan solas.
       </p>
       <h2>Tus derechos</h2>
@@ -89,7 +89,7 @@ export function PrivacyEn() {
       </p>
       <h2>How long</h2>
       <p>
-        As long as you keep the account. The change history is deleted after 90 days. Deleting your account in Settings removes
+        As long as you keep the account. The change history is deleted after 15 days. Deleting your account in Settings removes
         your data and photo immediately; provider backups rotate on their own.
       </p>
       <h2>Your rights</h2>
