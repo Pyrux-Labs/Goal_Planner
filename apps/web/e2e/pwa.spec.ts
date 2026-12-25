@@ -268,8 +268,9 @@ test.describe("offline", () => {
     await box.click();
     await box.click();
     await expect.poll(() => sent).toEqual([false]);
-    // The server has the first one, and this page knows. The second is on its way.
     await expect(page.getByText(/guardado sin conexión|saved offline/i)).toBeVisible();
+    // The server has the first one, and this page knows (the title is struck out). The second is on its way.
+    await expect(page.locator("main:visible").getByText("Regar plantas", { exact: true })).toHaveCSS("text-decoration-line", "line-through");
     await expect(box).toHaveAttribute("aria-checked", "false");
     release();
     await page.waitForLoadState("networkidle");

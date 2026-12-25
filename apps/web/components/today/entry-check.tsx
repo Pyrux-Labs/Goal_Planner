@@ -62,8 +62,9 @@ export function EntryCheck({ itemId, occurrence, title, done }: EntryCheckProps)
           return;
         }
         const result = await setEntry(itemId, occurrence, next);
-        if (result.ok) setLocal(null);
-        else setToast("failed");
+        if (!result.ok) setToast("failed");
+        // This answer can get here after a later click was already queued: only the last one drops what's kept.
+        else if (click === clicks.current) setLocal(null);
       } catch (error) {
         if (!isNetworkError(error)) setToast("failed");
         // Clicked again since: that one says how it ends.
