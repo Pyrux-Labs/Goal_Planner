@@ -66,6 +66,7 @@
     "expiredBody": "Sign in again to continue. Nothing was lost.",
     "expiredAction": "Sign in again",
     "signOut": "Sign out",
+    "signOutFailed": "We couldn't sign you out. Check your connection and try again.",
     "asideTitle": "Every day you show up, a star lights up",
     "asideBody": "One goal for the year, small habits for every day and a sky that keeps filling up."
   },
@@ -505,6 +506,7 @@
     "back": "Friends",
     "friendsCount": "{count, plural, one {# friend} other {# friends}}",
     "unfriend": "Unfriend",
+    "unfriendHint": "If you unfriend them, the friend links you've sent stop working.",
     "block": "Block",
     "profileItems": "What they share",
     "profileNothing": "Nothing shared with friends yet.",
@@ -529,6 +531,7 @@
     "ownerRole": "Creator",
     "remove": "Remove",
     "removeLabel": "Remove {name}",
+    "removeHint": "If you remove someone, the invite links you've sent stop working.",
     "addFriendToItem": "Friend to add",
     "addToItem": "Add",
     "notifyTitle": "Notifications",

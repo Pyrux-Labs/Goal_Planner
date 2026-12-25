@@ -85,6 +85,7 @@ export default async function ProfilePage({ params }: PageProps<"/u/[username]">
           <button type="submit" name="intent" value="block" className={`${button} text-muted hover:bg-raised hover:text-text`}>
             {t("block")}
           </button>
+          {p.relation === "friend" ? <p className="w-full text-xs text-faint">{t("unfriendHint")}</p> : null}
         </form>
       )}
 

@@ -146,6 +146,34 @@ describe("expandSeries: exceptions", () => {
     const occs = expandSeries(gym, week, exceptions);
     expect(occs.map((o) => o.start.toPlainDate().toString())).toEqual(["2026-01-05", "2026-01-07", "2026-01-10"]);
   });
+
+  // The rule changed days, or undoing a split gave back what was changed after it.
+  it("ignores the exception of a day the series no longer has", () => {
+    const mondays = series({ dtstart: "2026-01-05T19:00:00", rrule: "FREQ=WEEKLY;BYDAY=MO" });
+    const occs = expandSeries(mondays, week, [
+      exception({ occurrenceDate: "2026-01-06", dtstart: "2026-01-06T18:00:00" }), // a Tuesday, in place
+      exception({ occurrenceDate: "2026-01-13", dtstart: "2026-01-08T18:00:00" }), // a later Tuesday, moved into the week
+      exception({ occurrenceDate: "2026-01-12", dtstart: "2026-01-10T10:00:00" }), // next Monday: still a day of the series
+    ]);
+    expect(dates(occs)).toEqual(["2026-01-05", "2026-01-12"]);
+  });
+
+  it("ignores an exception from after the end of the series", () => {
+    const ended = series({ dtstart: "2026-01-05T19:00:00", rrule: "FREQ=WEEKLY;BYDAY=MO;UNTIL=20260118T235959Z" });
+    const occs = expandSeries(ended, range("2026-01-12", "2026-01-25"), [
+      exception({ occurrenceDate: "2026-01-19", dtstart: "2026-01-20T10:00:00" }),
+    ]);
+    expect(dates(occs)).toEqual(["2026-01-12"]);
+  });
+
+  it("an event moved for good leaves its old day's exception behind", () => {
+    const dentist = series({ dtstart: "2026-01-08T10:00:00" });
+    const occs = expandSeries(dentist, week, [
+      exception({ occurrenceDate: "2026-01-06", dtstart: "2026-01-06T09:00:00" }),
+      exception({ occurrenceDate: "2026-01-08", dtstart: "2026-01-09T11:00:00" }),
+    ]);
+    expect(occs.map((o) => o.start.toPlainDateTime().toString())).toEqual(["2026-01-09T11:00:00"]);
+  });
 });
 
 describe("seriesEnd / rruleFrom", () => {

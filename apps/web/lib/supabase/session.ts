@@ -42,7 +42,12 @@ export async function validClaims(auth: SupabaseClient["auth"], token?: string) 
   return data?.claims ?? null;
 }
 
+/** The signed-in person. A connected AI's token names one too, but it carries `client_id`: it is no session of the app. */
+export function sessionUserId(claims: { sub: string; client_id?: unknown } | null): string | null {
+  return claims && !claims.client_id ? claims.sub : null;
+}
+
 /** The signed-in user id, null when signed out. Throws when the login service can't say. */
 export async function currentUserId(auth: SupabaseClient["auth"]): Promise<string | null> {
-  return (await validClaims(auth))?.sub ?? null;
+  return sessionUserId(await validClaims(auth));
 }

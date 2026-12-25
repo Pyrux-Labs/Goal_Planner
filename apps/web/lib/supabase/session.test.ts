@@ -1,6 +1,6 @@
 import { AuthApiError, AuthInvalidJwtError, AuthRetryableFetchError, AuthSessionMissingError } from "@supabase/supabase-js";
 import { describe, expect, it, vi } from "vitest";
-import { isSessionOver } from "./session";
+import { isSessionOver, sessionUserId } from "./session";
 
 vi.mock("@/lib/telemetry/server", () => ({ reportServerError: vi.fn() }));
 
@@ -28,5 +28,15 @@ describe("isSessionOver", () => {
     ["our key is refused", new AuthApiError("Invalid API key", 401, undefined)],
   ])("is false: %s", (_, error) => {
     expect(isSessionOver(error)).toBe(false);
+  });
+});
+
+describe("sessionUserId", () => {
+  it("is the person of an app session", () => {
+    expect(sessionUserId({ sub: "u1" })).toBe("u1");
+  });
+  it("is nobody without a session or with a connected AI's token", () => {
+    expect(sessionUserId(null)).toBeNull();
+    expect(sessionUserId({ sub: "u1", client_id: "c1" })).toBeNull();
   });
 });

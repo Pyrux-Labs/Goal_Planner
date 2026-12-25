@@ -3,10 +3,10 @@
 import { Check } from "lucide-react";
 import { motion } from "motion/react";
 import { useTranslations } from "next-intl";
-import { useOptimistic, useState, useTransition } from "react";
+import { useEffect, useEffectEvent, useOptimistic, useRef, useState, useTransition } from "react";
 import { Toast } from "@/components/ui/toast";
 import { setEntry } from "@/lib/item-actions";
-import { enqueue, isNetworkError } from "@/lib/offline-queue";
+import { enqueue, isNetworkError, isQueued, replaceQueued } from "@/lib/offline-queue";
 
 interface EntryCheckProps {
   itemId: string;
@@ -22,20 +22,33 @@ interface EntryCheckProps {
  */
 export function EntryCheck({ itemId, occurrence, title, done }: EntryCheckProps) {
   const t = useTranslations("today");
-  // Offline changes stay here until the queue syncs and the server props catch up.
+  // Queued changes stay here until the queue syncs and the server props catch up.
   const [local, setLocal] = useState<boolean | null>(null);
   const [checked, setChecked] = useOptimistic(local ?? done);
   const [, startTransition] = useTransition();
   const [toast, setToast] = useState<"failed" | "offline" | null>(null);
+  const clicks = useRef(0);
+
+  const serverChanged = useEffectEvent(async () => {
+    const click = clicks.current;
+    if (local !== null && !(await isQueued({ itemId, occurrence })) && click === clicks.current) setLocal(null);
+  });
+  // The server's value may be from before what's still queued, which only this browser knows. Not data fetching.
+  useEffect(() => {
+    void serverChanged();
+  }, [done]);
+
+  const op = (next: boolean) => ({ kind: "entry", itemId, occurrence, done: next }) as const;
 
   async function queue(next: boolean) {
     setLocal(next);
-    await enqueue({ kind: "entry", itemId, occurrence, done: next });
+    await enqueue(op(next));
     setToast("offline");
   }
 
   function toggle() {
     const next = !checked;
+    const click = (clicks.current += 1);
     setToast(null);
     if (!navigator.onLine) {
       void queue(next);
@@ -44,12 +57,17 @@ export function EntryCheck({ itemId, occurrence, title, done }: EntryCheckProps)
     startTransition(async () => {
       setChecked(next);
       try {
+        if (await replaceQueued(op(next))) {
+          setLocal(next);
+          return;
+        }
         const result = await setEntry(itemId, occurrence, next);
         if (result.ok) setLocal(null);
         else setToast("failed");
       } catch (error) {
-        if (isNetworkError(error)) await queue(next);
-        else setToast("failed");
+        if (!isNetworkError(error)) setToast("failed");
+        // Clicked again since: that one says how it ends.
+        else if (click === clicks.current) await queue(next);
       }
     });
   }
