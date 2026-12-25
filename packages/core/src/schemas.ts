@@ -13,7 +13,32 @@ const localDateTime = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/, "Expected local date-time YYYY-MM-DDTHH:mm[:ss]");
 
-export const RRULE_PATTERN = /^FREQ=(DAILY|WEEKLY|MONTHLY|YEARLY)(;[A-Z]+=[A-Za-z0-9,+:-]+)*$/;
+const WEEKDAY = "(?:MO|TU|WE|TH|FR|SA|SU)";
+const listOf = (value: string) => `${value}(?:,${value})*`;
+const RULE_PARTS = [
+  "INTERVAL=[1-9][0-9]{0,3}",
+  "COUNT=[1-9][0-9]{0,3}",
+  "UNTIL=[0-9]{4}(?:0[1-9]|1[0-2])(?:0[1-9]|[12][0-9]|3[01])(?:T(?:[01][0-9]|2[0-3])[0-5][0-9][0-5][0-9]Z)?",
+  `BYDAY=${listOf(`(?:[+-]?[1-9][0-9]?)?${WEEKDAY}`)}`,
+  `BYMONTHDAY=${listOf("[+-]?[1-9][0-9]?")}`,
+  `BYMONTH=${listOf("[1-9][0-9]?")}`,
+  `BYYEARDAY=${listOf("[+-]?[1-9][0-9]{0,2}")}`,
+  `BYWEEKNO=${listOf("[+-]?[1-9][0-9]?")}`,
+  `BYSETPOS=${listOf("[+-]?[1-9][0-9]{0,2}")}`,
+  `WKST=${WEEKDAY}`,
+];
+
+/** The rules the app can read. Same shape as `private.is_valid_rrule` in the database. */
+export const RRULE_PATTERN = new RegExp(`^FREQ=(?:DAILY|WEEKLY|MONTHLY|YEARLY)(?:;(?:${RULE_PARTS.join("|")}))*$`);
+
+/** Whether the database takes the rule: its shape, no part twice, and an UNTIL on a day that exists. */
+export function isRrule(rrule: string): boolean {
+  if (rrule.length > 500 || !RRULE_PATTERN.test(rrule)) return false;
+  const names = rrule.split(";").map((part) => part.slice(0, part.indexOf("=")));
+  if (new Set(names).size !== names.length) return false;
+  const until = /;UNTIL=(\d{4})(\d{2})(\d{2})/.exec(rrule);
+  return until === null || isoDate.safeParse(until.slice(1).join("-")).success;
+}
 
 export const itemKind = z.enum(["task", "habit", "event"]);
 export const visibility = z.enum(["private", "friends", "members"]);
@@ -31,7 +56,7 @@ const itemFields = {
   dtstart: z.union([isoDate, localDateTime]),
   tzid: timeZone,
   duration_minutes: z.int().min(0).max(525600),
-  rrule: z.string().max(500).regex(RRULE_PATTERN).nullable(),
+  rrule: z.string().max(500).regex(RRULE_PATTERN).refine(isRrule, "Not a repeat rule").nullable(),
   series_end: isoDate.nullable(),
   visibility,
 };

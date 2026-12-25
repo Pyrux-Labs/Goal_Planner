@@ -332,7 +332,7 @@ select is(
 );
 reset role;
 
--- A private item opens up when someone joins: an older edit undone on top would close it again.
+-- A private item opens up when someone joins: undoing an older edit must not close it again.
 set local role authenticated;
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
 insert into ids select 'closed', (public.create_item('{"kind": "habit", "title": "Privada", "dtstart": "2030-01-01", "rrule": "FREQ=DAILY"}') #>> '{item,id}')::uuid;
@@ -345,9 +345,10 @@ select is(
   0, 'who joins gets nothing of the item in their history'
 );
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
-select throws_ok(
-  $$ select public.undo((select action from ids where k = 'closed')) $$,
-  'P0001', 'action_superseded', 'and the owner can''t undo an older edit over it'
+select public.undo((select action from ids where k = 'closed'));
+select is(
+  (select title || ' ' || visibility from public.items where id = pg_temp.id('closed')),
+  'Privada members', 'and the owner undoes an older edit without closing it'
 );
 reset role;
 

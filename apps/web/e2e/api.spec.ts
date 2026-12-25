@@ -65,6 +65,15 @@ test("REST: tokens, idempotency, read-only scope, undo and the OpenAPI contract"
   expect(invalid.status()).toBe(400);
   expect(((await invalid.json()) as { error: { issues: unknown[] } }).error.issues.length).toBeGreaterThan(0);
 
+  // The last day of a COUNT rule is worked out here: the database can't.
+  const single = await request.post("/api/v1/items", { headers: auth(rw), data: { item: { kind: "task", title: "Curso", dtstart: "2027-01-01" } } });
+  const course = `/api/v1/items/${((await single.json()) as { item: { id: string } }).item.id}`;
+  const repeat = (rrule: string) => request.patch(course, { headers: auth(rw), data: { patch: { rrule } } });
+  expect(await (await repeat("FREQ=DAILY;COUNT=5")).json()).toMatchObject({ item: { series_end: "2027-01-05" } });
+  expect(await (await repeat("FREQ=DAILY;COUNT=10")).json()).toMatchObject({ item: { series_end: "2027-01-10" } });
+  expect((await repeat("FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=31;COUNT=5")).status()).toBe(400);
+  expect((await request.delete(course, { headers: auth(rw) })).ok()).toBe(true);
+
   expect((await request.post("/api/v1/undo", { headers: auth(rw), data: { action_id: created.action_id } })).ok()).toBe(true);
   const after = await request.get(`/api/v1/agenda?from=${day}&to=${day}`, { headers: auth(rw) });
   expect(((await after.json()) as { days: { items: unknown[] }[] }).days[0]?.items).toEqual([]);
@@ -101,6 +110,9 @@ test("the history says why a change can't be undone yet", async ({ page, request
   await expect(undo).toHaveCount(2);
   await undo.first().click();
   await expect(undo).toHaveCount(1);
+  // Nothing newer is left on the item, so its creation can go too.
+  await undo.first().click();
+  await expect(undo).toHaveCount(0);
 });
 
 test("rate limit answers 429 with Retry-After", async ({ page, request }) => {

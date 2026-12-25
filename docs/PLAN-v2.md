@@ -403,7 +403,7 @@ Cada fase:
 
 Medidas de diseño para entrar en el free:
 - Guardar series y no ocurrencias.
-- Retención del `audit_log` de 90 días (pg_cron).
+- Retención del `audit_log` de 15 días (pg_cron).
 - Avatares redimensionados a 256 px en WebP.
 - Rate limits.
 

@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { createUser, login, signedInUser, todayHeading, uniqueEmail } from "./support";
+import { createUser, login, signedInUser, todayHeading, uniqueEmail, uniqueName } from "./support";
 
 const A11Y_TAGS = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"];
 
@@ -33,7 +33,7 @@ for (const theme of ["dark", "light"] as const) {
 
     test("the first run, and the screens of a goal, a habit and a person, have no axe violations", async ({ page }) => {
       const email = uniqueEmail(`axe${theme.slice(0, 1)}`);
-      const username = `x${theme.slice(0, 1)}${String(Date.now()).slice(-9)}`;
+      const username = uniqueName(`x${theme.slice(0, 1)}`);
       const submit = page.locator("main button[type=submit]").last();
       await createUser(email);
       await login(page, email);

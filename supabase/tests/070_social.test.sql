@@ -1,7 +1,7 @@
 -- F9: friends, blocks, invites, shared items, feed, kudos, social pushes.
 -- One test per visibility case: friend, not a friend, blocked, ex member.
 begin;
-select plan(26);
+select plan(27);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000a1', 'ana@test.local'),
@@ -26,6 +26,7 @@ select results_eq(
   $$ values ('zz_beto'::text, 'none'::text) $$,
   'search finds people by username prefix'
 );
+select is((select count(*)::int from public.search_profiles('z_bet')), 0, 'an underscore is a letter like any other');
 select is(public.send_friend_request('zz_beto'), 'requested', 'ana asks beto');
 
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000b1');

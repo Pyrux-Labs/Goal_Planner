@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Temporal, parseDate } from "./dates";
-import { expandSeries, rruleFrom, seriesEnd, type DateRange, type Series, type SeriesException } from "./recurrence";
+import { expandSeries, occursOn, rruleFrom, seriesEnd, type DateRange, type Series, type SeriesException } from "./recurrence";
+import { isRrule } from "./schemas";
 
 const AR = "America/Argentina/Buenos_Aires";
 
@@ -210,5 +211,53 @@ describe("DST gaps", () => {
       "2027-03-28 03:30:00",
       "2027-03-29 02:30:00",
     ]);
+  });
+});
+
+describe("odd rules", () => {
+  const RANGE = range("2026-02-01", "2026-03-31");
+
+  it("one that can't be worked out leaves only the first day", () => {
+    const s = series({ dtstart: "2026-02-02T10:00:00", rrule: "FREQ=DAILY;UNTIL=20260231" });
+    expect(dates(expandSeries(s, RANGE))).toEqual(["2026-02-02"]);
+    expect(occursOn(s, parseDate("2026-02-02"))).toBe(true);
+    expect(occursOn(s, parseDate("2026-02-03"))).toBe(false);
+  });
+
+  it("one that takes too long to count to today shows nothing there", () => {
+    const s = series({ dtstart: "1970-01-01T10:00:00", rrule: "FREQ=DAILY;BYMONTHDAY=29,30,31;BYWEEKNO=43;COUNT=9999" });
+    expect(expandSeries(s, RANGE)).toEqual([]);
+  });
+
+  it("no rule that can be saved breaks the screens that show it", () => {
+    // Same rules on every run (a small seeded generator).
+    let state = 20261225;
+    const random = (n: number) => {
+      state = (state * 1103515245 + 12345) % 2147483648;
+      return Math.floor((state / 2147483648) * n);
+    };
+    const pick = (list: readonly string[]) => list[random(list.length)] ?? "";
+    const some = (list: readonly string[]) => [...new Set(Array.from({ length: 1 + random(3) }, () => pick(list)))].join(",");
+    const parts: readonly (() => string)[] = [
+      () => `INTERVAL=${pick(["1", "2", "7", "53", "999", "9999"])}`,
+      () => pick(["COUNT=1", "COUNT=3", "COUNT=9999", "UNTIL=20260301", "UNTIL=20260228T235959Z", "UNTIL=99991231"]),
+      () => `BYDAY=${some(["MO", "TU", "SU", "1MO", "-1FR", "5SU", "53WE"])}`,
+      () => `BYMONTHDAY=${some(["1", "15", "30", "31", "-1", "-31"])}`,
+      () => `BYMONTH=${some(["1", "2", "6", "12"])}`,
+      () => `BYYEARDAY=${some(["1", "366", "-366", "60"])}`,
+      () => `BYWEEKNO=${some(["1", "53", "-53", "20"])}`,
+      () => `BYSETPOS=${some(["1", "-1", "5", "366"])}`,
+      () => `WKST=${pick(["MO", "SU"])}`,
+    ];
+    let saved = 0;
+    for (let i = 0; i < 1500; i++) {
+      const rrule = [`FREQ=${pick(["DAILY", "WEEKLY", "MONTHLY", "YEARLY"])}`, ...parts.filter(() => random(4) === 0).map((part) => part())].join(";");
+      if (!isRrule(rrule)) continue;
+      saved++;
+      for (const dtstart of ["2026-02-02T10:00:00", "1970-01-01T10:00:00"]) {
+        expect(() => expandSeries(series({ dtstart, rrule }), RANGE), `${dtstart} ${rrule}`).not.toThrow();
+      }
+    }
+    expect(saved).toBeGreaterThan(1000);
   });
 });
