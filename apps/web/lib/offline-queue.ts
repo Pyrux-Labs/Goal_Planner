@@ -35,16 +35,30 @@ export function setQueueOwner(userId: string): void {
 
 type NewOp = Omit<OfflineOp, "idem">;
 
-export async function enqueue(op: NewOp): Promise<void> {
-  const d = await db();
-  const target = `${op.itemId}:${op.occurrence}`;
-  const tx = d.transaction("ops", "readwrite");
-  // The same check queued before ops had an owner: this one is newer.
-  await tx.store.delete(target);
-  await tx.store.put({ ...op, idem: crypto.randomUUID(), userId: owner, target: `${owner ?? ""}:${target}` });
+async function put(op: NewOp, onlyOver: boolean): Promise<boolean> {
+  const bare = `${op.itemId}:${op.occurrence}`; // The key before ops had an owner.
+  const target = `${owner ?? ""}:${bare}`;
+  const tx = (await db()).transaction("ops", "readwrite");
+  const older = (await tx.store.getKey(target)) ?? (await tx.store.getKey(bare));
+  const write = !onlyOver || older !== undefined;
+  if (write) {
+    await tx.store.delete(bare);
+    await tx.store.put({ ...op, idem: crypto.randomUUID(), userId: owner, target });
+  }
   await tx.done;
-  window.dispatchEvent(new Event(QUEUE_EVENT));
+  if (write) window.dispatchEvent(new Event(QUEUE_EVENT));
+  return write;
 }
+
+export async function enqueue(op: NewOp): Promise<void> {
+  await put(op, false);
+}
+
+/**
+ * With network, a check goes straight to the server unless an older one of the same box is still here: sent later, it
+ * would win. Then this one takes its place in the queue. Returns whether it did.
+ */
+export const replaceQueued = (op: NewOp): Promise<boolean> => put(op, true).catch(() => false);
 
 /** The idempotency keys of the ops the server took. */
 async function send(userId: string, ops: readonly StoredOp[]): Promise<Set<string>> {
@@ -61,8 +75,7 @@ async function send(userId: string, ops: readonly StoredOp[]): Promise<Set<strin
   return new Set(applied);
 }
 
-/** Sends what the person on this page has queued; returns how many ops the server took. The rest stays. */
-export async function flush(): Promise<number> {
+async function sendQueued(): Promise<number> {
   const me = owner;
   if (!me) return 0;
   const d = await db();
@@ -85,6 +98,18 @@ export async function flush(): Promise<number> {
     if (done.size < batch.length) break;
   }
   return taken;
+}
+
+let last: Promise<unknown> = Promise.resolve();
+
+/**
+ * Sends what the person on this page has queued; returns how many ops the server took. The rest stays. One send at a
+ * time: what was queued during one goes out after it, never before.
+ */
+export function flush(): Promise<number> {
+  const run = last.then(sendQueued, sendQueued);
+  last = run;
+  return run;
 }
 
 /** A server action that never reached the server (offline, DNS, captive portal…). */

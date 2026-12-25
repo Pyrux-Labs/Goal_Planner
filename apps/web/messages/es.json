@@ -66,6 +66,7 @@
     "expiredBody": "Para seguir, volvé a entrar. No se perdió nada.",
     "expiredAction": "Entrar de nuevo",
     "signOut": "Cerrar sesión",
+    "signOutFailed": "No pudimos cerrar la sesión. Revisá la conexión y probá de nuevo.",
     "asideTitle": "Cada día que cumplís, se enciende una estrella",
     "asideBody": "Un objetivo para el año, hábitos chicos para cada día y un cielo que se va llenando."
   },
@@ -505,6 +506,7 @@
     "back": "← Amigos",
     "friendsCount": "{count, plural, one {# amigo} other {# amigos}}",
     "unfriend": "Dejar de ser amigos",
+    "unfriendHint": "Si dejan de ser amigos, los links de amistad que mandaste dejan de funcionar.",
     "block": "Bloquear",
     "profileItems": "Lo que comparte",
     "profileNothing": "Nada compartido con amigos todavía.",

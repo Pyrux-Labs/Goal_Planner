@@ -32,17 +32,14 @@ export function OfflineSync({ userId, today, warmUrls }: { userId: string; today
   // Subscribes to browser events (online / queue changes); not data fetching for render.
   useEffect(() => {
     setQueueOwner(userId);
-    let running = false;
     async function sync() {
-      if (running || !navigator.onLine) return;
-      running = true;
+      if (!navigator.onLine) return;
       setSyncing(true);
       try {
         if ((await flush()) > 0) router.refresh();
       } catch {
         // Stays queued; next "online" or queue event retries.
       } finally {
-        running = false;
         setSyncing(false);
       }
     }

@@ -43,9 +43,26 @@ export async function dropOthersPush(userId: string): Promise<void> {
     if (!sub) return;
     const mine = await isMine(sub);
     if (mine) localStorage.setItem(OWNER_KEY, userId);
-    if (mine === false) await sub.unsubscribe();
+    if (mine === false) await dropPush();
   } catch {
     // Private mode, or no push service: nothing to stop.
+  }
+}
+
+/** The browser's half alone: with its subscription gone, whatever is sent to it is refused. */
+export async function dropPush(): Promise<void> {
+  await (await subscriptionHere())?.unsubscribe();
+  set("off");
+}
+
+/** The subscription to stop when signing out, if there is one. Whoever signs in next, same person or not, is checked again. */
+export async function pushToLeave(): Promise<string | null> {
+  started = false;
+  try {
+    localStorage.removeItem(OWNER_KEY);
+    return (await subscriptionHere())?.endpoint ?? null;
+  } catch {
+    return null;
   }
 }
 

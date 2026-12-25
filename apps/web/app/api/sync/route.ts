@@ -4,7 +4,8 @@ import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient, getUserId } from "@/lib/supabase/server";
 
-const base = { idem: z.uuid(), itemId: z.uuid(), occurrence: z.iso.date() };
+// Pages open since before checks had an owner send whatever is stored in the browser, with the owner written on each one.
+const base = { idem: z.uuid(), itemId: z.uuid(), occurrence: z.iso.date(), userId: z.uuid().nullish() };
 const body = z.object({
   /** Whose checks they are. Pages open since before this existed don't say. */
   userId: z.uuid().optional(),
@@ -32,6 +33,7 @@ export async function POST(request: Request) {
   const applied: string[] = [];
 
   for (const op of parsed.data.ops) {
+    if (op.userId && op.userId !== userId) continue; // Someone else's: not taken, so it stays there for them.
     if (admin) {
       const { data: seen, error: readError } = await admin.from("idempotency_keys").select("key").eq("user_id", userId).eq("key", op.idem).maybeSingle();
       if (readError) break; // transient, like below
