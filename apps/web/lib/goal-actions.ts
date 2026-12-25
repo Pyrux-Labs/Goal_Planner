@@ -2,10 +2,10 @@
 
 import { isGoalIcon, schemas, suggestIcon } from "@gp/core";
 import { DomainError, type Json } from "@gp/db";
-import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { FormState } from "@/lib/auth-errors";
 import { getViewer } from "@/lib/profile";
+import { refreshApp } from "@/lib/refresh-app";
 import { createClient } from "@/lib/supabase/server";
 
 const text = (fd: FormData, key: string) => {
@@ -41,7 +41,7 @@ export async function saveGoal(_prev: FormState, fd: FormData): Promise<FormStat
     : await supabase.rpc("create_goal", { p_goal: payload });
   if (error) return { error: error.code === DomainError.notFound ? "not_found" : "invalid" };
 
-  revalidatePath("/", "layout");
+  refreshApp();
   const next = text(fd, "next");
   redirect(next.startsWith("/") && !next.startsWith("//") ? next : "/goals");
 }
@@ -53,6 +53,6 @@ export async function deleteGoal(_prev: FormState, fd: FormData): Promise<FormSt
   const supabase = await createClient();
   const { error } = await supabase.rpc("delete_goal", { p_id: id, p_delete_items: fd.get("delete_items") === "on" });
   if (error) return { error: error.code === DomainError.notFound ? "not_found" : "unknown" };
-  revalidatePath("/", "layout");
+  refreshApp();
   redirect("/goals");
 }

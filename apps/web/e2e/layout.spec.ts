@@ -32,3 +32,34 @@ test("a collapsed sidebar stays collapsed after a reload", async ({ page, isMobi
   await page.reload();
   await expect(sidebar.getByRole("button", { name: /^(achicar menú|collapse menu)$/i })).toBeVisible();
 });
+
+test("on phones the floating new button stays off the screens with their own Save", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "desktop has it in the sidebar");
+  await signedInUser(page, "fab");
+  const floating = page.getByRole("button", { name: /^(nuevo|new)$/i }).filter({ visible: true });
+  await expect(floating).toHaveCount(1);
+  for (const path of ["/settings", "/goals/new", "/items/new"]) {
+    await page.goto(path);
+    await expect(page.getByRole("button", { name: /^(guardar|save)$/i }).first()).toBeVisible();
+    await expect(floating).toHaveCount(0);
+  }
+});
+
+test("a tap on the new button before its dialog is ready opens it all the same", async ({ page }) => {
+  await signedInUser(page, "earlytap");
+  await expect(todayHeading(page)).toBeVisible();
+  await page.addInitScript(() => {
+    // Taps the moment the button works (React has put its props on it). Its dialog wakes up later, on its own.
+    const { port1, port2 } = new MessageChannel();
+    port1.onmessage = () => {
+      const button = [...document.querySelectorAll("button")].find(
+        (b) => /^(nuevo|new)/i.test(b.ariaLabel ?? b.textContent) && b.checkVisibility() && Object.keys(b).some((key) => key.startsWith("__reactProps")),
+      );
+      if (button) button.click();
+      else port2.postMessage(null);
+    };
+    port2.postMessage(null);
+  });
+  await page.goto("/calendar");
+  await expect(page.getByRole("dialog", { name: /^(agregar|add)$/i })).toBeVisible();
+});

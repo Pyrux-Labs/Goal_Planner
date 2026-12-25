@@ -15,6 +15,7 @@ import { SubmitButton } from "@/components/ui/submit-button";
 import { buttonClass } from "@/components/ui/button";
 import type { FormState } from "@/lib/auth-errors";
 import { saveItem } from "@/lib/item-actions";
+import { onQuickAdd } from "./open-quick-add";
 
 type Draft = ReturnType<typeof quickAddDraft>;
 type DraftFn = (input: string, locale: "es" | "en", today: string) => Draft;
@@ -40,7 +41,7 @@ const chip =
 /**
  * One box, one title. Whatever the parser understands (kind, day, time,
  * repetition) shows up as editable chips under it; the rest is the title.
- * Opened from the sidebar, the floating button, ⌘K or the "gp:quick-add" event.
+ * Opened with openQuickAdd (./open-quick-add).
  */
 export function QuickAdd({ today, locale, goals }: QuickAddProps) {
   const t = useTranslations("quickAdd");
@@ -83,16 +84,8 @@ export function QuickAdd({ today, locale, goals }: QuickAddProps) {
     setEdits({});
   }
 
-  // Subscribes to the app-wide "open quick add" event (sidebar, FAB, ⌘K).
-  useEffect(() => {
-    const open = () => {
-      show();
-    };
-    window.addEventListener("gp:quick-add", open);
-    return () => {
-      window.removeEventListener("gp:quick-add", open);
-    };
-  });
+  // Everything that opens the dialog lives outside of it (sidebar, floating button, ⌘K).
+  useEffect(() => onQuickAdd(show));
 
   const [state, action] = useActionState(async (prev: FormState, fd: FormData) => {
     const result = await saveItem(prev, fd);
@@ -125,7 +118,6 @@ export function QuickAdd({ today, locale, goals }: QuickAddProps) {
 
   return (
     <dialog ref={dialogRef} aria-labelledby="quick-add-title" onClose={reset} className={`${DIALOG} sm:mt-[12vh] sm:max-w-2xl`}>
-      <button id="quick-add-open" type="button" hidden onClick={show} />
       <div className={DIALOG_PANEL}>
         <span aria-hidden="true" className="mx-auto h-1.5 w-10 shrink-0 rounded-full bg-ghost sm:hidden" />
         <div className="flex items-center justify-between gap-3">

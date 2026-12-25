@@ -1,8 +1,8 @@
 "use server";
 
 import { cookies } from "next/headers";
-import { revalidatePath } from "next/cache";
 import { LOCALE_COOKIE, isLocale } from "@/i18n/config";
+import { refreshApp } from "@/lib/refresh-app";
 import { createClient, getUserId } from "@/lib/supabase/server";
 
 const ONE_YEAR = 60 * 60 * 24 * 365;
@@ -16,5 +16,5 @@ export async function setLocale(locale: string): Promise<void> {
     const supabase = await createClient();
     await supabase.from("profiles").update({ locale }).eq("id", userId);
   }
-  revalidatePath("/", "layout");
+  refreshApp();
 }

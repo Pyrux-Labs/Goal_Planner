@@ -41,7 +41,7 @@ export function AvatarUploader({ userId, avatarUrl, initials, supabaseUrl, supab
       try {
         const blob = await toWebp(file);
         const path = `${userId}/avatar-${String(Date.now())}.webp`;
-        const supabase = getBrowserClient(supabaseUrl, supabaseKey);
+        const supabase = await getBrowserClient(supabaseUrl, supabaseKey);
         const { error } = await supabase.storage.from("avatars").upload(path, blob, { contentType: "image/webp" });
         if (error) throw error;
         const result = await setAvatar(path);

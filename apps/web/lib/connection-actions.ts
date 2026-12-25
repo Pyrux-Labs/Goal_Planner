@@ -8,6 +8,7 @@ import { TOKEN_PREFIX } from "@/lib/api/principal";
 import type { ErrorKey } from "@/lib/auth-errors";
 import { errorKey } from "@/lib/domain-errors";
 import { hashFeedToken } from "@/lib/feed-token";
+import { refreshApp } from "@/lib/refresh-app";
 import { must } from "@/lib/supabase/must";
 import { createClient, getUserId } from "@/lib/supabase/server";
 
@@ -70,7 +71,7 @@ export async function undoConnectionAction(_prev: ErrorKey | null, fd: FormData)
   const supabase = await createClient();
   const { error } = await supabase.rpc("undo", { p_action_id: actionId.data });
   if (error) return errorKey(error.code);
-  revalidatePath("/", "layout");
+  refreshApp();
   return null;
 }
 

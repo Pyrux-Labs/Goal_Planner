@@ -99,6 +99,14 @@ test("manifest and icons are served", async ({ request }) => {
   expect((await request.get("/serwist/sw.js")).headers()["service-worker-allowed"]).toBe("/");
 });
 
+test("saving something leaves the offline file as the deploy built it", async ({ page, request }) => {
+  const cache = async () => (await request.get("/serwist/sw.js")).headers()["x-nextjs-cache"];
+  await signedInUser(page, "swjs");
+  expect(await cache()).toBe("HIT");
+  await createEvent(page, "Turno médico", iso(new Date()));
+  expect(await cache()).toBe("HIT");
+});
+
 test.describe("offline", () => {
   test.skip(({ browserName }) => browserName !== "chromium", "offline + service worker checks run on Chromium");
 
@@ -260,8 +268,9 @@ test.describe("offline", () => {
     await box.click();
     await box.click();
     await expect.poll(() => sent).toEqual([false]);
-    // The server has the first one, and this page knows. The second is on its way.
     await expect(page.getByText(/guardado sin conexión|saved offline/i)).toBeVisible();
+    // The server has the first one, and this page knows (the title is struck out). The second is on its way.
+    await expect(page.locator("main:visible").getByText("Regar plantas", { exact: true })).toHaveCSS("text-decoration-line", "line-through");
     await expect(box).toHaveAttribute("aria-checked", "false");
     release();
     await page.waitForLoadState("networkidle");

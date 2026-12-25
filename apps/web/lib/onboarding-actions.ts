@@ -1,12 +1,12 @@
 "use server";
 
 import { isGoalIcon, schemas, suggestIcon, todayIn } from "@gp/core";
-import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { FormState } from "@/lib/auth-errors";
 import { createPayload } from "@/lib/item-form";
 import { goalYear } from "@/lib/onboarding";
 import { getViewer } from "@/lib/profile";
+import { refreshApp } from "@/lib/refresh-app";
 import { createClient } from "@/lib/supabase/server";
 
 const text = (fd: FormData, key: string) => {
@@ -86,6 +86,6 @@ export async function finishOnboarding(): Promise<void> {
     console.error("onboarding: saving onboarded_at failed", error.code, error.message);
     throw new Error("onboarding_not_saved");
   }
-  revalidatePath("/", "layout");
+  refreshApp();
   redirect("/");
 }

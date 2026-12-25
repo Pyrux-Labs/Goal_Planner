@@ -70,6 +70,19 @@ export function GoogleButton({ clientId, next, locale, supabaseUrl, supabaseKey,
   const slot = useRef<HTMLDivElement>(null);
   const [error, setError] = useState(false);
 
+  async function signIn(token: string, raw: string) {
+    setError(false);
+    try {
+      const supabase = await getBrowserClient(supabaseUrl, supabaseKey);
+      const { error: signInError } = await supabase.auth.signInWithIdToken({ provider: "google", token, nonce: raw });
+      if (signInError) throw signInError;
+      // A full load so the server reads the new session cookies (and sends new people to onboarding).
+      window.location.assign(next);
+    } catch {
+      setError(true);
+    }
+  }
+
   async function render() {
     const google = window.google;
     const el = slot.current;
@@ -80,16 +93,7 @@ export function GoogleButton({ clientId, next, locale, supabaseUrl, supabaseKey,
       nonce: await sha256Hex(raw),
       use_fedcm_for_button: true,
       itp_support: true,
-      callback: ({ credential }) => {
-        setError(false);
-        void getBrowserClient(supabaseUrl, supabaseKey)
-          .auth.signInWithIdToken({ provider: "google", token: credential, nonce: raw })
-          .then(({ error: signInError }) => {
-            if (signInError) setError(true);
-            // A full load so the server reads the new session cookies (and sends new people to onboarding).
-            else window.location.assign(next);
-          });
-      },
+      callback: ({ credential }) => void signIn(credential, raw),
     });
     google.accounts.id.renderButton(el, {
       type: "standard",
