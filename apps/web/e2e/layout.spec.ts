@@ -44,3 +44,22 @@ test("on phones the floating new button stays off the screens with their own Sav
     await expect(floating).toHaveCount(0);
   }
 });
+
+test("a tap on the new button before its dialog is ready opens it all the same", async ({ page }) => {
+  await signedInUser(page, "earlytap");
+  await expect(todayHeading(page)).toBeVisible();
+  await page.addInitScript(() => {
+    // Taps the moment the button works (React has put its props on it). Its dialog wakes up later, on its own.
+    const { port1, port2 } = new MessageChannel();
+    port1.onmessage = () => {
+      const button = [...document.querySelectorAll("button")].find(
+        (b) => /^(nuevo|new)/i.test(b.ariaLabel ?? b.textContent) && b.checkVisibility() && Object.keys(b).some((key) => key.startsWith("__reactProps")),
+      );
+      if (button) button.click();
+      else port2.postMessage(null);
+    };
+    port2.postMessage(null);
+  });
+  await page.goto("/calendar");
+  await expect(page.getByRole("dialog", { name: /^(agregar|add)$/i })).toBeVisible();
+});

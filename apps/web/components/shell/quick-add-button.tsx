@@ -2,8 +2,8 @@
 
 import { Plus } from "lucide-react";
 import type { ReactNode } from "react";
+import { openQuickAdd } from "@/components/today/open-quick-add";
 import { buttonClass, type ButtonVariant } from "@/components/ui/button";
-import { openQuickAdd } from "./app-frame";
 
 /** Any "add something" call to action opens the same quick-add dialog. */
 export function QuickAddButton({ children, variant = "primary" }: { children: ReactNode; variant?: ButtonVariant }) {

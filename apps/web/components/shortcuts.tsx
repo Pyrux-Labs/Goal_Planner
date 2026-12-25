@@ -3,6 +3,7 @@
 import type { Route } from "next";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
+import { openQuickAdd } from "@/components/today/open-quick-add";
 
 const typing = (el: EventTarget | null) =>
   el instanceof HTMLElement && (el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName));
@@ -21,7 +22,7 @@ export function Shortcuts({ today }: { today: string }) {
     function onKey(e: KeyboardEvent) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        window.dispatchEvent(new Event("gp:quick-add"));
+        openQuickAdd();
         return;
       }
       if (e.metaKey || e.ctrlKey || e.altKey || typing(e.target) || document.querySelector("dialog[open]")) return;
@@ -30,7 +31,7 @@ export function Shortcuts({ today }: { today: string }) {
         e.preventDefault();
         const focused = document.activeElement?.closest<HTMLElement>("[data-date]")?.dataset.date;
         if (focused) router.push(`/items/new?date=${focused}` as Route);
-        else window.dispatchEvent(new Event("gp:quick-add"));
+        else openQuickAdd();
       } else if (key === "t") {
         e.preventDefault();
         if (pathname === "/calendar") {

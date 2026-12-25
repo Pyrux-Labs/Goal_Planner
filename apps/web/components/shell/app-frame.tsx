@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
+import { openQuickAdd } from "@/components/today/open-quick-add";
 import { LogoMark } from "@/components/ui/logo";
 import { Tooltip } from "@/components/ui/tooltip";
 import { LanguageSwitcher } from "./language-switcher";
@@ -34,11 +35,6 @@ const isActive = (pathname: string, href: string) => (href === "/" ? pathname ==
 
 /** Settings and the full-page forms have a "Save" of their own: on phones the floating "new" would sit on top of it. */
 const hasOwnSave = (pathname: string) => /^\/(settings|goals\/|items\/)/.test(pathname);
-
-/** Opens the global quick-add dialog (components/today/quick-add). */
-export const openQuickAdd = () => {
-  window.dispatchEvent(new Event("gp:quick-add"));
-};
 
 /**
  * Desktop: a left rail that expands to icons + labels (the choice is kept in
