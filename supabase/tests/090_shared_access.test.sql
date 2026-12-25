@@ -1,7 +1,7 @@
 -- J1: shared data changes only through its functions, splitting a shared series carries
 -- everyone, one browser belongs to one person, a connected AI's token stays out.
 begin;
-select plan(69);
+select plan(80);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000a1', 'ana@test.local'),
@@ -348,6 +348,125 @@ select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
 select throws_ok(
   $$ select public.undo((select action from ids where k = 'closed')) $$,
   'P0001', 'action_superseded', 'and the owner can''t undo an older edit over it'
+);
+reset role;
+
+-- ------------------------------------------ someone else's item as a "part"
+set local role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
+insert into ids select 'hers', (public.create_item('{"kind": "event", "title": "De Ana", "all_day": true, "dtstart": "2030-02-10"}') #>> '{item,id}')::uuid;
+insert into public.invites (kind, item_id, token_hash, max_uses) values ('item', pg_temp.id('hers'), repeat('5', 64), 10);
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000b1');
+select public.accept_invite(repeat('5', 64));
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000e1');
+insert into ids select 'mine', (public.create_item('{"kind": "event", "title": "De Elsa", "all_day": true, "dtstart": "2030-02-10"}') #>> '{item,id}')::uuid;
+insert into public.invites (kind, item_id, token_hash, max_uses) values ('item', pg_temp.id('mine'), repeat('6', 64), 10);
+select throws_ok(
+  $$ update public.items set split_from = pg_temp.id('hers') where id = pg_temp.id('mine') $$,
+  '42501', null, 'an item can''t be made a part of someone else''s'
+);
+reset role;
+-- One made so before that rule.
+update public.items set split_from = pg_temp.id('hers') where id = pg_temp.id('mine');
+set local role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000d1');
+select public.accept_invite(repeat('6', 64));
+select is(
+  (select string_agg(title, ', ') from public.items where id in (pg_temp.id('hers'), pg_temp.id('mine'))),
+  'De Elsa', 'who joins one doesn''t get into the other'
+);
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000b1');
+select public.accept_invite(repeat('6', 64));
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000e1');
+delete from public.item_members where item_id = pg_temp.id('mine') and user_id = '00000000-0000-0000-0000-0000000000b1';
+reset role;
+select results_eq(
+  $$ select m.item_id, i.revoked_at is null from public.item_members m join public.invites i on i.token_hash = repeat('5', 64)
+     where m.user_id = '00000000-0000-0000-0000-0000000000b1' and m.item_id in (pg_temp.id('hers'), pg_temp.id('mine')) $$,
+  $$ values (pg_temp.id('hers'), true) $$,
+  'and taking someone out of one leaves the other and its links alone'
+);
+
+-- ------------------------------------------------------------- friend links
+set local role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000c1');
+insert into public.invites (kind, token_hash, max_uses) values ('friend', repeat('7', 64), 10);
+select public.send_friend_request('zz_dani');
+select public.remove_friend('00000000-0000-0000-0000-0000000000d1');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000e1');
+select lives_ok($$ select public.accept_invite(repeat('7', 64)) $$, 'taking back a request leaves the friend links working');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000c1');
+select public.remove_friend('00000000-0000-0000-0000-0000000000e1');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000e1');
+select throws_ok(
+  $$ select public.accept_invite(repeat('7', 64)) $$,
+  'P0002', 'invite_invalid', 'a removed friend can''t come back with the old one'
+);
+
+-- -------------------------------------------- undoing what others are part of
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
+insert into ids select 'both', (r #>> '{item,id}')::uuid, (r ->> 'action_id')::bigint
+from public.create_item('{"kind": "habit", "title": "Juntas", "dtstart": "2030-01-01", "rrule": "FREQ=DAILY", "visibility": "members"}') r;
+insert into public.invites (kind, item_id, token_hash) values ('item', pg_temp.id('both'), repeat('8', 64));
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000b1');
+select public.accept_invite(repeat('8', 64));
+select public.set_entry(pg_temp.id('both'), '2030-01-12', 'done');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
+select throws_ok(
+  $$ select public.undo((select action from ids where k = 'both')) $$,
+  'P0001', 'action_superseded', 'the creation of an item others are in can''t be undone'
+);
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000b1');
+insert into ids select 'skipped', null, (public.set_entry(pg_temp.id('both'), '2030-01-12', 'skipped') ->> 'action_id')::bigint;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
+insert into ids select 'both2', (public.update_item(pg_temp.id('both'), '{"title": "Juntas v2"}', 'following', '2030-01-10') #>> '{item,id}')::uuid;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000b1');
+select public.undo((select action from ids where k = 'skipped'));
+select results_eq(
+  $$ select item_id, status from public.entries where item_id in (pg_temp.id('both'), pg_temp.id('both2')) $$,
+  $$ values (pg_temp.id('both2'), 'done') $$,
+  'undoing a record moved by a split brings back its state, not its old part'
+);
+delete from public.item_members where item_id = pg_temp.id('both') and user_id = '00000000-0000-0000-0000-0000000000b1';
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
+insert into ids select 'left', (r #>> '{item,id}')::uuid, (r ->> 'action_id')::bigint
+from public.create_item('{"kind": "habit", "title": "Dejada", "dtstart": "2030-01-01", "rrule": "FREQ=DAILY", "visibility": "members"}') r;
+insert into public.invites (kind, item_id, token_hash) values ('item', pg_temp.id('left'), repeat('9', 64));
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000b1');
+select public.accept_invite(repeat('9', 64));
+select public.set_entry(pg_temp.id('left'), '2030-01-02', 'done');
+delete from public.item_members where item_id = pg_temp.id('left') and user_id = '00000000-0000-0000-0000-0000000000b1';
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
+select throws_ok(
+  $$ select public.undo((select action from ids where k = 'left')) $$,
+  'P0001', 'action_superseded', 'nor when they left and what they recorded is still there'
+);
+
+-- A split undone and done again: what was changed in its days stays with the part they are in.
+insert into ids select 'days', (public.create_item('{"kind": "habit", "title": "Días", "dtstart": "2030-01-01", "rrule": "FREQ=DAILY"}') #>> '{item,id}')::uuid;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
+select public.set_entry(pg_temp.id('days'), '2030-01-14', 'done');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
+insert into public.item_exceptions (item_id, occurrence_date, cancelled) values (pg_temp.id('days'), '2030-01-15', true);
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
+insert into ids select 'days2', (r #>> '{item,id}')::uuid, (r ->> 'action_id')::bigint
+from public.update_item(pg_temp.id('days'), '{"title": "Días v2"}', 'following', '2030-01-10') r;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
+insert into public.item_exceptions (item_id, occurrence_date, cancelled) values (pg_temp.id('days2'), '2030-01-16', true);
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
+insert into ids select 'undone', null, (public.undo((select action from ids where k = 'days2')) ->> 'action_id')::bigint;
+select results_eq(
+  $$ select occurrence_date from public.item_exceptions where item_id = pg_temp.id('days') order by 1 $$,
+  $$ values ('2030-01-15'::date), ('2030-01-16'::date) $$,
+  'undoing a split keeps the days cancelled before and after it'
+);
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
+select lives_ok($$ select public.undo((select action from ids where k = 'undone')) $$, 'and the split can be done again');
+select results_eq(
+  $$ select occurrence_date, item_id from public.item_exceptions where item_id in (pg_temp.id('days'), pg_temp.id('days2'))
+     union all select occurrence_date, item_id from public.entries where item_id in (pg_temp.id('days'), pg_temp.id('days2')) order by 1 $$,
+  $$ values ('2030-01-14'::date, pg_temp.id('days2')), ('2030-01-15'::date, pg_temp.id('days2')), ('2030-01-16'::date, pg_temp.id('days2')) $$,
+  'with its days and records in the new part'
 );
 reset role;
 

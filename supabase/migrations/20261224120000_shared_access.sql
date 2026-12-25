@@ -1,11 +1,12 @@
 -- J1 · Who can reach shared data. Closes what the API allowed and the app never did:
 --   1. Friendships change only through their functions: whoever got a request could rewrite
 --      it to come from anyone, already accepted, and see that person's friends-only items.
+--      Ending one closes the friend links of whoever ends it.
 --   2. A member row is edited only by its own person, and only the notify switch: an owner
 --      could put a stranger in an item, and someone removed could walk back in.
 --   3. Out of an item means out of its reminders and of every part of its series, and whoever
---      the owner takes out can't come back with an old link. An item in the trash is gone for
---      its members too.
+--      the owner takes out can't come back with an old link. The parts of a series are always
+--      the same person's. An item in the trash is gone for its members too.
 --   4. "This and following" works on a shared series (RLS refused the members' rows, so it
 --      always failed), undoing it keeps what the others recorded, and joining a series split
 --      ahead of time means all of it.
@@ -13,11 +14,37 @@
 --      is signed in. 20 devices per person.
 --   6. Tokens issued to a connected AI open the API and MCP only, where "read only" and
 --      "revoked" are enforced. They also opened the Data API and the avatars bucket.
+--   7. Undo puts back only what its action changed, and never deletes an item others are in.
 
 -- ------------------------------------------------------------- friendships
 drop policy friendships_insert on public.friendships;
 drop policy friendships_update on public.friendships;
 revoke insert, update on public.friendships from authenticated;
+
+/**
+ * Unfriend, cancel my request or decline theirs. Ending a friendship closes my friend links
+ * too: the one that made us friends would do it again.
+ */
+create or replace function public.remove_friend(p_user_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_uid uuid := private.require_uid();
+  v_status text;
+begin
+  delete from public.friendships
+  where least(requester_id, addressee_id) = least(p_user_id, v_uid)
+    and greatest(requester_id, addressee_id) = greatest(p_user_id, v_uid)
+  returning status into v_status;
+  if v_status = 'accepted' then
+    update public.invites set revoked_at = now()
+    where inviter_id = v_uid and kind = 'friend' and revoked_at is null;
+  end if;
+end;
+$$;
 
 -- ----------------------------------------------------------------- members
 revoke insert, update on public.item_members from authenticated;
@@ -46,7 +73,10 @@ as $$
   );
 $$;
 
-/** Every part of the series an item belongs to: splits link each part to the one before it. */
+/**
+ * Every part of the series an item belongs to: splits link each part to the one before it. Only
+ * those of the same owner: a link to someone else's item would open it to whoever is in this one.
+ */
 create function private.series_parts(p_item_id uuid)
 returns setof uuid
 language sql
@@ -55,16 +85,26 @@ security definer
 set search_path = ''
 as $$
   with recursive earlier as (
-    select id, split_from from public.items where id = p_item_id
+    select id, split_from, user_id from public.items where id = p_item_id
     union
-    select i.id, i.split_from from public.items i join earlier e on i.id = e.split_from
+    select i.id, i.split_from, i.user_id from public.items i
+    join earlier e on i.id = e.split_from and i.user_id = e.user_id
   ), parts as (
-    select id from earlier
+    select id, user_id from earlier
     union
-    select i.id from public.items i join parts p on i.split_from = p.id
+    select i.id, i.user_id from public.items i
+    join parts p on i.split_from = p.id and i.user_id = p.user_id
   )
   select id from parts;
 $$;
+
+-- Creating an item already asked for this; changing one didn't.
+alter policy items_update on public.items
+  with check (
+    user_id = (select auth.uid())
+    and (goal_id is null or private.is_goal_owner(goal_id))
+    and (split_from is null or private.is_item_owner(split_from))
+  );
 
 /**
  * Left, removed or blocked: out of every part of the series, with no more reminders of its
@@ -246,6 +286,11 @@ begin
   insert into public.reminders (item_id, user_id, offset_minutes)
   select v_old, user_id, offset_minutes from public.reminders where item_id = v_new
   on conflict do nothing;
+  update public.item_exceptions e set item_id = v_old
+  where e.item_id = v_new and not exists (
+    select 1 from public.item_exceptions x
+    where x.item_id = v_old and x.occurrence_date = e.occurrence_date
+  );
   update public.entries e set item_id = v_old
   where e.item_id = v_new and not exists (
     select 1 from public.entries x
@@ -457,6 +502,21 @@ begin
       hint = 'Something changed these rows after the action.';
   end if;
 
+  -- Undoing the creation of an item others are in would delete what they recorded in it.
+  if exists (
+    select 1
+    from public.audit_log c
+    join public.items i on i.id = c.row_id and i.split_from is null
+    where c.action_id = p_action_id and c.table_name = 'items' and c.op = 'INSERT'
+      and (
+        exists (select 1 from public.item_members m where m.item_id = i.id and m.user_id <> v_uid)
+        or exists (select 1 from public.entries e where e.item_id = i.id and e.user_id <> v_uid)
+      )
+  ) then
+    raise exception 'action_superseded' using errcode = 'P0001',
+      hint = 'Other people are in it: delete the item instead.';
+  end if;
+
   -- The undo of a split took the others back to the first part: the second would return without them.
   if exists (
     select 1
@@ -471,20 +531,16 @@ begin
   v_action := private.begin_action('undo');
   perform private.return_split(p_action_id);
 
-  -- Updates and inserts newest first; deleted rows come back parents first.
+  -- Newest first: a row that others hang from is logged after them, so it comes back before them.
   for a in
-    select *
-    from public.audit_log
-    where action_id = p_action_id
-    order by
-      (op = 'DELETE'),
-      case when op = 'DELETE' then
-        case table_name when 'goals' then 1 when 'items' then 2 else 3 end
-      end,
-      case when op = 'DELETE' then id end,
-      id desc
+    select * from public.audit_log where action_id = p_action_id order by id desc
   loop
     v_cols := private.writable_columns(a.table_name);
+    if a.op = 'UPDATE' then
+      -- Only what the action changed: a split may have moved the row to another part since.
+      v_cols := array(select c from unnest(v_cols) c where a.before -> c is distinct from a.after -> c);
+      continue when cardinality(v_cols) = 0;
+    end if;
     v_list := array_to_string(v_cols, ', ');
     if a.op = 'INSERT' then
       execute format('delete from public.%I where id = $1', a.table_name) using a.row_id;
