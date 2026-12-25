@@ -1,0 +1,148 @@
+-- J1: several changes undone one after the other. Undoing or redoing leaves a later entry
+-- on the same row, so what counts is whether the change is still there.
+begin;
+select plan(38);
+
+insert into auth.users (id, email) values
+  ('00000000-0000-0000-0000-0000000000a1', 'ana@test.local'),
+  ('00000000-0000-0000-0000-0000000000b1', 'beto@test.local');
+
+create function pg_temp.as_user(p_id text) returns void language sql as $$
+  select set_config('request.jwt.claims', json_build_object('sub', p_id, 'role', 'authenticated')::text, true),
+    set_config('app.action_id', '', true), set_config('app.action', '', true);
+$$;
+-- What each change answered, by name; undoing "x" is remembered as "x undone".
+create temp table did (k text primary key, id uuid, action bigint);
+create function pg_temp.note(p_k text, p_answer jsonb) returns void language sql as $$
+  insert into pg_temp.did values (p_k, (p_answer #>> '{item,id}')::uuid, (p_answer ->> 'action_id')::bigint);
+$$;
+create function pg_temp.back(p_k text) returns text language plpgsql as $$
+begin
+  insert into pg_temp.did
+  select p_k || ' undone', null, (public.undo(d.action) ->> 'action_id')::bigint from pg_temp.did d where d.k = p_k;
+  return 'ok';
+exception when others then
+  return sqlerrm;
+end;
+$$;
+create function pg_temp.id(p_k text) returns uuid language sql as $$ select id from pg_temp.did where k = p_k $$;
+create function pg_temp.seen(p_k text) returns text language sql as $$
+  select coalesce((
+    select title || coalesce(' · ' || notes, '') || case when deleted_at is null then '' else ' (trash)' end
+    from public.items where id = (select id from pg_temp.did where k = p_k)
+  ), 'gone');
+$$;
+grant all on did to authenticated;
+grant execute on function pg_temp.as_user(text), pg_temp.note(text, jsonb), pg_temp.back(text), pg_temp.id(text), pg_temp.seen(text) to authenticated;
+
+set local role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
+
+-- ------------------------------------------------------- back to the start
+select pg_temp.note('new', public.create_item('{"kind": "habit", "title": "Leer", "dtstart": "2030-01-01", "rrule": "FREQ=DAILY"}'));
+select pg_temp.note('20', public.update_item(pg_temp.id('new'), '{"title": "Leer 20"}'));
+select pg_temp.note('30', public.update_item(pg_temp.id('new'), '{"title": "Leer 30"}'));
+select pg_temp.note('night', public.update_item(pg_temp.id('new'), '{"notes": "De noche"}'));
+
+select is(pg_temp.back('20'), 'action_superseded', 'a change with a newer one on top stays');
+select is(pg_temp.back('30'), 'ok', 'a later change to something else does not get in the way');
+select is(pg_temp.seen('new'), 'Leer 20 · De noche', 'and it is kept');
+select is(pg_temp.back('new'), 'action_superseded', 'the creation waits until everything else is undone');
+select is(pg_temp.back('20'), 'ok', 'once the newer one is undone, the one before can be');
+select is(pg_temp.back('night'), 'ok', 'and the next');
+select is(pg_temp.seen('new'), 'Leer', 'the item is as it was created');
+-- The log keeps times as text: another time zone writes them differently.
+set local timezone = 'Asia/Tokyo';
+select is(pg_temp.back('new'), 'ok', 'so the creation can be undone too');
+select is(pg_temp.seen('new'), 'gone', 'and nothing is left');
+
+-- ----------------------------------------------------------- and forward
+select is(pg_temp.back('new undone'), 'ok', 'each undo can be undone: the item is back');
+set local timezone = 'UTC';
+select is(pg_temp.back('night undone'), 'ok', 'then the notes');
+select is(pg_temp.back('30 undone'), 'action_superseded', 'not out of order');
+select is(pg_temp.back('20 undone'), 'ok', 'the first title');
+select is(pg_temp.back('30 undone'), 'ok', 'the second one');
+select is(pg_temp.seen('new'), 'Leer 30 · De noche', 'and everything is as before the first undo');
+select is(pg_temp.back('30'), 'action_not_found', 'what was undone is not undone twice');
+
+-- ---------------------------------------------------------------- a record
+select pg_temp.note('tick', public.set_entry(pg_temp.id('new'), '2030-01-05', 'done'));
+select pg_temp.note('untick', public.set_entry(pg_temp.id('new'), '2030-01-05', 'undone'));
+select is(pg_temp.back('tick'), 'action_superseded', 'a tick taken away later stays');
+select is(pg_temp.back('untick') || ', ' || pg_temp.back('tick'), 'ok, ok', 'both go, newest first');
+select is((select count(*)::int from public.entries where item_id = pg_temp.id('new')), 0, 'and the day has no record');
+
+-- ------------------------------------------------- the schedule is one thing
+select pg_temp.note('shift', public.create_item('{"kind": "event", "title": "Turno", "all_day": false, "dtstart": "2030-02-01T10:00", "tzid": "UTC", "duration_minutes": 30}'));
+select pg_temp.note('later', public.update_item(pg_temp.id('shift'), '{"dtstart": "2030-02-01T11:00"}'));
+select pg_temp.note('daily', public.update_item(pg_temp.id('shift'), '{"rrule": "FREQ=DAILY"}'));
+select is(pg_temp.back('later'), 'action_superseded', 'the time does not go back under a rule set for the new one');
+select is(pg_temp.back('daily') || ', ' || pg_temp.back('later'), 'ok, ok', 'the rule first, then the time');
+select is(
+  (select dtstart || ' ' || series_end || ' ' || coalesce(rrule, 'once') from public.items where id = pg_temp.id('shift')),
+  '2030-02-01 10:00:00 2030-02-01 once', 'and the schedule is the first one'
+);
+
+-- --------------------------------------------------------------- the trash
+select pg_temp.note('long', public.update_item(pg_temp.id('shift'), '{"duration_minutes": 45}'));
+select pg_temp.note('trash', public.delete_item(pg_temp.id('shift')));
+select is(pg_temp.back('shift'), 'action_superseded', 'something in the trash is not erased by undoing its creation');
+select is(
+  pg_temp.back('trash') || ', ' || pg_temp.back('long') || ', ' || pg_temp.back('shift'), 'ok, ok, ok',
+  'out of the trash, the change, the creation'
+);
+select is(pg_temp.seen('shift'), 'gone', 'and it is gone');
+select is(
+  (select count(*)::int from public.reminders where item_id = pg_temp.id('shift')), 0, 'with its reminder'
+);
+
+-- ------------------------------------------------------------ a split series
+select pg_temp.note('serie', public.create_item('{"kind": "habit", "title": "Correr", "dtstart": "2030-03-01", "rrule": "FREQ=DAILY"}'));
+select pg_temp.note('ran', public.set_entry(pg_temp.id('serie'), '2030-03-12', 'done'));
+select pg_temp.note('split', public.update_item(pg_temp.id('serie'), '{"title": "Correr 5k"}', 'following', '2030-03-10'));
+select pg_temp.note('10k', public.update_item(pg_temp.id('split'), '{"title": "Correr 10k"}'));
+select is(pg_temp.back('split'), 'action_superseded', 'a split whose new part was edited stays');
+select is(pg_temp.back('10k') || ', ' || pg_temp.back('split'), 'ok, ok', 'the edit first, then the split');
+select is(
+  (select title || ' ' || coalesce(series_end::text, 'open') from public.items where id = pg_temp.id('serie')),
+  'Correr open', 'the series is one again'
+);
+select is(
+  (select count(*)::int from public.entries where item_id = pg_temp.id('serie') and occurrence_date = '2030-03-12'),
+  1, 'with its record'
+);
+select is(pg_temp.back('ran') || ', ' || pg_temp.back('serie'), 'ok, ok', 'and it can be undone up to its creation');
+
+-- ----------------------------------------------------------------- a goal
+select public.create_goal('{"title": "Maratón", "start_date": "2030-04-01", "end_date": "2030-12-31"}');
+select pg_temp.note('plan', public.create_item(jsonb_build_object(
+  'kind', 'habit', 'title', 'Fondo', 'dtstart', '2030-04-01', 'rrule', 'FREQ=WEEKLY',
+  'goal_id', (select id from public.goals where title = 'Maratón'))));
+select pg_temp.note('goal gone', public.delete_goal((select id from public.goals where title = 'Maratón'), true));
+select is(pg_temp.back('plan'), 'action_superseded', 'an item deleted with its goal waits for it');
+select is(pg_temp.back('goal gone') || ', ' || pg_temp.back('plan'), 'ok, ok', 'the goal back, then the item');
+
+-- --------------------------------------- what comes back finds its place taken
+select pg_temp.note('call', public.create_item('{"kind": "event", "title": "Llamar", "all_day": false, "dtstart": "2030-05-01T10:00", "tzid": "UTC", "duration_minutes": 15}'));
+select set_config('app.action_id', '-91', true);
+delete from public.reminders where item_id = pg_temp.id('call');
+insert into did values ('silent', null, -91);
+select set_config('app.action_id', '-92', true);
+insert into public.reminders (item_id, offset_minutes) values (pg_temp.id('call'), 60);
+insert into did values ('again', null, -92);
+select is(pg_temp.back('silent'), 'action_superseded', 'a reminder set again is not brought back twice: said as such');
+select is(
+  (select count(*)::int from public.reminders where item_id = pg_temp.id('call')), 1, 'and the one there stays'
+);
+select is(pg_temp.back('again') || ', ' || pg_temp.back('silent'), 'ok, ok', 'without the new one it is back');
+select is(
+  (select array_agg(offset_minutes) from public.reminders where item_id = pg_temp.id('call')), array[60], 'once'
+);
+
+-- ----------------------------------------------------------- someone else's
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000b1');
+select is(pg_temp.back('call'), 'action_not_found', 'nobody undoes what another person did');
+
+select * from finish();
+rollback;
