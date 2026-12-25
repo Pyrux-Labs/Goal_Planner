@@ -1,7 +1,7 @@
 -- J1: several changes undone one after the other. Undoing or redoing leaves a later entry
 -- on the same row, so what counts is whether the change is still there.
 begin;
-select plan(81);
+select plan(95);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000a1', 'ana@test.local'),
@@ -281,6 +281,71 @@ select pg_temp.note('off', public.delete_item(pg_temp.id('guard'), 'this', '2030
 select is(pg_temp.back('off'), 'ok', 'a day off taken back');
 select pg_temp.note('guard 2', public.update_item(pg_temp.id('guard'), '{"title": "Guardia nueva"}', 'following', '2030-07-11'));
 select is(pg_temp.back('off undone'), 'action_superseded', 'is not given again to the old part, where nobody would see it');
+
+-- Undone a second time, the history tells the split in other rows. Done again, it moves only
+-- what it moved before: whatever came to the series in between would stay in the first part.
+select pg_temp.note('diary', public.create_item('{"kind": "habit", "title": "Diario", "dtstart": "2030-08-01", "rrule": "FREQ=DAILY", "visibility": "friends"}'));
+select pg_temp.note('nights', public.update_item(pg_temp.id('diary'), '{"title": "Diario de noche"}', 'following', '2030-08-10'));
+select is(
+  pg_temp.back('nights') || ', ' || pg_temp.back('nights undone') || ', ' || pg_temp.back('nights undone undone'), 'ok, ok, ok',
+  'a split undone, done again and undone once more'
+);
+insert into did select 'nights again', null, action from did where k = 'nights undone undone undone';
+select pg_temp.note('diary hidden', public.update_item(pg_temp.id('diary'), '{"visibility": "private"}'));
+select is(
+  pg_temp.back('nights again') || ', ' || pg_temp.back('diary hidden'), 'action_superseded, ok',
+  'a series made private since does not get back a part open to friends'
+);
+select pg_temp.note('diary gone', public.delete_item(pg_temp.id('diary')));
+select is(
+  pg_temp.back('nights again') || ', ' || pg_temp.back('diary gone'), 'action_superseded, ok',
+  'nor one in the trash a part in use'
+);
+reset role;
+insert into public.item_members (item_id, user_id) values (pg_temp.id('diary'), '00000000-0000-0000-0000-0000000000b1');
+set local role authenticated;
+select is(pg_temp.back('nights again'), 'action_superseded', 'nor is it split without someone who joined since');
+reset role;
+delete from public.item_members where item_id = pg_temp.id('diary');
+insert into public.reactions (from_user_id, to_user_id, item_id, occurrence_date, kind)
+values ('00000000-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-0000000000a1', pg_temp.id('diary'), '2030-08-12', 'kudos');
+set local role authenticated;
+select is(pg_temp.back('nights again'), 'action_superseded', 'without a cheer');
+reset role;
+delete from public.reactions where item_id = pg_temp.id('diary');
+set local role authenticated;
+select pg_temp.note('diary 12', public.set_entry(pg_temp.id('diary'), '2030-08-12', 'done'));
+select is(
+  pg_temp.back('nights again') || ', ' || pg_temp.back('diary 12'), 'action_superseded, ok', 'without a day recorded'
+);
+select pg_temp.note('no 12', public.delete_item(pg_temp.id('diary'), 'this', '2030-08-12'));
+select is(
+  pg_temp.back('nights again') || ', ' || pg_temp.back('no 12'), 'action_superseded, ok', 'or without a day off'
+);
+select pg_temp.note('diary 9', public.set_entry(pg_temp.id('diary'), '2030-08-09', 'done'));
+select is(pg_temp.back('nights again'), 'ok', 'what is in the days of the first part stays there and is not in the way');
+select results_eq(
+  $$ select title, series_end from public.items where pg_temp.id('diary') in (id, split_from) order by dtstart $$,
+  $$ values ('Diario', '2030-08-09'::date), ('Diario de noche', null) $$, 'and there are two parts again'
+);
+
+select pg_temp.note('walk', public.create_item('{"kind": "habit", "title": "Caminar", "dtstart": "2030-08-01", "rrule": "FREQ=DAILY"}'));
+select pg_temp.note('after a rest', public.update_item(pg_temp.id('walk'), '{"dtstart": "2030-08-15"}', 'following', '2030-08-10'));
+select is(pg_temp.back('after a rest'), 'ok', 'a second part that starts days after the first one ends');
+select pg_temp.note('walk 12', public.set_entry(pg_temp.id('walk'), '2030-08-12', 'done'));
+select is(pg_temp.back('after a rest undone'), 'action_superseded', 'does not leave out what was recorded between them');
+select is(pg_temp.back('walk 12') || ', ' || pg_temp.back('after a rest undone'), 'ok, ok', 'that one first');
+
+select pg_temp.note('pills', public.create_item('{"kind": "habit", "title": "Pastillas", "dtstart": "2030-08-01", "rrule": "FREQ=DAILY"}'));
+select pg_temp.note('pills later', public.update_item(pg_temp.id('pills'), '{"title": "Pastillas nuevas"}', 'following', '2030-08-10'));
+insert into public.reminders (item_id, offset_minutes) values (pg_temp.id('pills later'), 5);
+select is(
+  pg_temp.back('pills later') || ', ' || pg_temp.back('pills later undone') || ', ' || pg_temp.back('pills later undone undone'),
+  'ok, ok, ok', 'a reminder added to the second part is not in the way of undoing it, doing it again and undoing it'
+);
+select is(
+  (select array_agg(offset_minutes) from public.reminders where item_id = pg_temp.id('pills')), array[5], 'and the first part has it, once'
+);
 
 -- ------------------------------------------ what a new item had goes with it
 select pg_temp.note('dentist', public.create_item(

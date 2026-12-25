@@ -102,7 +102,7 @@ begin
       select 1 from public.audit_log x
       where x.action_id = p_action_id and x.table_name = 'items'
         and x.before ->> 'split_from' is distinct from x.after ->> 'split_from'
-        and coalesce(x.after, x.before) ->> 'split_from' = r.row_id::text
+        and coalesce(x.after ->> 'split_from', x.before ->> 'split_from') = r.row_id::text
     ) then
       v_cols := array(
         select distinct c
@@ -183,14 +183,32 @@ begin
       hint = 'Other people are in it: delete the item instead.';
   end if;
 
-  -- The undo of a split took the others back to the first part: the second would return without them.
+  -- The undo of a split took everything back to the first part, and doing it again moves only what
+  -- this history has. The others in it, and the days recorded, changed or cheered since, would stay
+  -- behind: past the end of that part nobody sees them.
   if exists (
     with d as materialized (
-      select (x.before ->> 'split_from')::uuid as split_from
+      select (x.before ->> 'split_from')::uuid as item_id, (
+        select private.rrule_until_local(o.before ->> 'rrule', o.before ->> 'tzid', (o.before ->> 'dtstart')::timestamp::time)::date
+        from public.audit_log o
+        where o.action_id = p_action_id and o.table_name = 'items' and o.op = 'UPDATE'
+          and o.row_id = (x.before ->> 'split_from')::uuid
+        order by o.id limit 1
+      ) as last_day
       from public.audit_log x
-      where x.action_id = p_action_id and x.table_name = 'items' and x.op = 'DELETE'
+      where x.action_id = p_action_id and x.table_name = 'items' and x.op <> 'INSERT'
+        and x.before ->> 'split_from' is not null and x.after ->> 'split_from' is null
+    ), left_behind as (
+      select null::uuid as id from d join public.item_members m on m.item_id = d.item_id and m.user_id <> v_uid
+      union all
+      select e.id from d join public.entries e on e.item_id = d.item_id and e.occurrence_date > d.last_day
+      union all
+      select c.id from d join public.item_exceptions c on c.item_id = d.item_id and c.occurrence_date > d.last_day
+      union all
+      select r.id from d join public.reactions r on r.item_id = d.item_id and r.occurrence_date > d.last_day
     )
-    select 1 from d join public.item_members m on m.item_id = d.split_from and m.user_id <> v_uid
+    select 1 from left_behind l
+    where not exists (select 1 from public.audit_log y where y.action_id = p_action_id and y.row_id = l.id)
   ) then
     raise exception 'action_superseded' using errcode = 'P0001',
       hint = 'Split the series again instead.';
@@ -205,6 +223,13 @@ begin
       select * from public.audit_log where action_id = p_action_id
       order by (op = 'DELETE' and table_name = 'goals') desc, (op = 'DELETE' and table_name = 'items') desc, id desc
     loop
+      -- The second part of a split has just brought this same reminder back.
+      continue when a.op = 'DELETE' and a.table_name = 'reminders' and exists (
+        select 1 from public.audit_log x
+        where x.action_id = v_action and x.table_name = 'reminders' and x.op = 'INSERT'
+          and x.after -> 'item_id' = a.before -> 'item_id'
+          and x.after -> 'offset_minutes' = a.before -> 'offset_minutes'
+      );
       v_cols := private.writable_columns(a.table_name);
       if a.op = 'UPDATE' then
         -- Only what the action changed: a split may have moved the row to another part since.
