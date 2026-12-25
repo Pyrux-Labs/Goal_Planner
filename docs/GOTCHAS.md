@@ -24,3 +24,5 @@
 - Social visibility lives in SECURITY DEFINER helpers (`private.are_friends`, `blocked_between`, `can_view_item`) and functions (`friend_feed`, `profile_card`…); other people's profiles are never selectable directly. "X is done" pushes: trigger → `social_pushes` → the same per-minute job as reminders.
 - Payments: only webhooks credit (`record_purchase`, service_role, idempotent and monotonic). MP's notification body is never trusted: the route fetches the payment from MP's API (`MP_API_URL`, mocked in e2e on port 54699). `paywall_enabled` in `app_config` stays false until launch.
 - `supabase test db` needs `pnpm db:reset` first after editing a migration (it does not re-apply them).
+- Server actions that change what the app shows call `refreshApp()` (`lib/refresh-app.ts`), never `revalidatePath("/", "layout")`: the root one also marks the prebuilt files as old (the offline file `/serwist/sw.js`, manifest, icons), and rebuilding that one on the server fails.
+- `@types/react` must be the same version in `apps/web` and `apps/mobile`: Next's `tw` prop attaches to the shared copy, so with two versions `lib/app-icon.tsx` stops compiling.
