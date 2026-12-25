@@ -1,7 +1,7 @@
 -- J1: shared data changes only through its functions, splitting a shared series carries
 -- everyone, one browser belongs to one person, a connected AI's token stays out.
 begin;
-select plan(80);
+select plan(86);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000a1', 'ana@test.local'),
@@ -453,6 +453,7 @@ insert into ids select 'days2', (r #>> '{item,id}')::uuid, (r ->> 'action_id')::
 from public.update_item(pg_temp.id('days'), '{"title": "Días v2"}', 'following', '2030-01-10') r;
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
 insert into public.item_exceptions (item_id, occurrence_date, cancelled) values (pg_temp.id('days2'), '2030-01-16', true);
+insert into public.reminders (item_id, user_id, offset_minutes) values (pg_temp.id('days2'), '00000000-0000-0000-0000-0000000000a1', 30);
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
 insert into ids select 'undone', null, (public.undo((select action from ids where k = 'days2')) ->> 'action_id')::bigint;
 select results_eq(
@@ -468,6 +469,28 @@ select results_eq(
   $$ values ('2030-01-14'::date, pg_temp.id('days2')), ('2030-01-15'::date, pg_temp.id('days2')), ('2030-01-16'::date, pg_temp.id('days2')) $$,
   'with its days and records in the new part'
 );
+select results_eq(
+  $$ select r.item_id, i.split_from from public.reminders r join public.items i on i.id = r.item_id where i.id in (pg_temp.id('days'), pg_temp.id('days2')) $$,
+  $$ values (pg_temp.id('days2'), pg_temp.id('days')) $$,
+  'its reminder too, and the part still knows where it comes from'
+);
+
+-- Both parts deleted in one go, as the Data API allows.
+select set_config('app.action_id', '-90', true);
+delete from public.items where id in (pg_temp.id('days'), pg_temp.id('days2'));
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
+select lives_ok($$ insert into ids select 'back', null, (public.undo(-90) ->> 'action_id')::bigint $$, 'two parts deleted together come back together');
+select is((select split_from from public.items where id = pg_temp.id('days2')), pg_temp.id('days'), 'still as one series');
+select results_eq(
+  $$ select occurrence_date, item_id from public.item_exceptions where item_id in (pg_temp.id('days'), pg_temp.id('days2'))
+     union all select occurrence_date, item_id from public.entries where item_id in (pg_temp.id('days'), pg_temp.id('days2')) order by 1 $$,
+  $$ values ('2030-01-14'::date, pg_temp.id('days2')), ('2030-01-15'::date, pg_temp.id('days2')), ('2030-01-16'::date, pg_temp.id('days2')) $$,
+  'with its days and records'
+);
+select is((select item_id from public.reminders where offset_minutes = 30), pg_temp.id('days2'), 'and its reminder');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
+select public.undo((select action from ids where k = 'back'));
+select is((select count(*)::int from public.items where id in (pg_temp.id('days'), pg_temp.id('days2'))), 0, 'and doing it again deletes both');
 reset role;
 
 -- -------------------------------------------------------- deleting accounts

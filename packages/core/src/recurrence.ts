@@ -131,10 +131,17 @@ function startsAround(series: Series, range: DateRange): Temporal.ZonedDateTime[
   return rule.between(wall(after), wall(before), true).map(inZone(series));
 }
 
+/** Whether the series happens that day. */
+function occursOn(series: Series, date: Temporal.PlainDate): boolean {
+  return startsAround(series, { from: date, to: date, timeZone: seriesZone(series) }).some((s) => s.toPlainDate().equals(date));
+}
+
 /**
  * Occurrences of a series visible in the range, with exceptions applied:
  * cancelled ones are dropped, moved/edited ones are replaced, and moved-in
  * occurrences whose original date is outside the range are included.
+ * An exception outlives its day when the rule changes or a split is undone:
+ * those are ignored.
  */
 export function expandSeries(
   series: Series,
@@ -160,7 +167,7 @@ export function expandSeries(
     if (exception.cancelled || exception.dtstart === null || result.has(exception.occurrenceDate)) continue;
     const occurrenceDate = parseDate(exception.occurrenceDate);
     const occ = applyOverride(series, occurrenceDate, startOf(series), exception);
-    if (overlaps(occ, range)) result.set(exception.occurrenceDate, occ);
+    if (overlaps(occ, range) && occursOn(series, occurrenceDate)) result.set(exception.occurrenceDate, occ);
   }
 
   return [...result.values()].sort((a, b) => Temporal.ZonedDateTime.compare(a.start, b.start));

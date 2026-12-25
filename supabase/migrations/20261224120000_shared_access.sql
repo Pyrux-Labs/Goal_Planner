@@ -275,7 +275,9 @@ begin
   join public.items n on n.id = a.row_id
   join public.items o on o.id = n.split_from
   where a.action_id = p_action_id and a.table_name = 'items' and a.op = 'INSERT'
-    and n.user_id = (select auth.uid()) and o.user_id = (select auth.uid());
+    and n.user_id = (select auth.uid()) and o.user_id = (select auth.uid())
+  -- What someone is recording right now is waited for: missed here, it would go with the new part.
+  for update of n, o;
   if not found then
     return;
   end if;
@@ -531,9 +533,10 @@ begin
   v_action := private.begin_action('undo');
   perform private.return_split(p_action_id);
 
-  -- Newest first: a row that others hang from is logged after them, so it comes back before them.
+  -- Newest first, but what others hang from comes back before them.
   for a in
-    select * from public.audit_log where action_id = p_action_id order by id desc
+    select * from public.audit_log where action_id = p_action_id
+    order by (op = 'DELETE' and table_name = 'goals') desc, (op = 'DELETE' and table_name = 'items') desc, id desc
   loop
     v_cols := private.writable_columns(a.table_name);
     if a.op = 'UPDATE' then
@@ -553,9 +556,15 @@ begin
       execute format(
         'insert into public.%I (id, %s) select id, %s from jsonb_populate_record(null::public.%I, $1)',
         a.table_name, v_list, v_list, a.table_name
-      ) using a.before;
+      ) using a.before - 'split_from';
     end if;
   end loop;
+  -- Parts of a series deleted together come back in any order: joined once all are here.
+  update public.items i
+  set split_from = (d.before ->> 'split_from')::uuid
+  from public.audit_log d
+  where d.action_id = p_action_id and d.table_name = 'items' and d.op = 'DELETE' and i.id = d.row_id
+    and exists (select 1 from public.items o where o.id = (d.before ->> 'split_from')::uuid);
 
   perform private.mark_action_reverted(p_action_id);
   return jsonb_build_object('action_id', v_action);
