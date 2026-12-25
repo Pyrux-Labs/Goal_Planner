@@ -1,6 +1,6 @@
 import type { ItemRow } from "@gp/db";
 import { describe, expect, it } from "vitest";
-import { createPayload, movePlan, parseItemForm, updatePlan, type ItemFormValues } from "./item-form";
+import { createPayload, movePlan, parseItemForm, patchEnd, updatePlan, type ItemFormValues } from "./item-form";
 
 const BA = "America/Argentina/Buenos_Aires";
 
@@ -27,6 +27,9 @@ const series = {
   duration_minutes: 15,
   rrule: "FREQ=WEEKLY;COUNT=9",
 } as ItemRow;
+
+// The 31st of February never comes, so the fifth time doesn't either.
+const NEVER = "FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=31;COUNT=5";
 
 describe("parseItemForm", () => {
   it("rejects a missing title and a bad time", () => {
@@ -85,10 +88,52 @@ describe("updatePlan", () => {
     expect(plan.ok && plan.patch.series_end).toBe("2027-01-11");
   });
 
+  it("refuses to split repetitions that never end", () => {
+    const v = values({ kind: "task", title: "Inyección", date: "2026-11-30" });
+    const plan = updatePlan({ ...v, repeat: { kind: "custom", rrule: NEVER } }, { ...series, rrule: NEVER }, "following", "2026-11-30");
+    expect(plan).toEqual({ ok: false, error: "invalid" });
+  });
+
   it("treats single items as 'all'", () => {
     const single = { ...series, rrule: null } as ItemRow;
     const plan = updatePlan(values({ kind: "task", title: "x", date: "2026-12-02" }), single, "this", "2026-11-16");
     expect(plan.ok && plan.scope).toBe("all");
+  });
+});
+
+describe("patchEnd", () => {
+  const single = { ...series, dtstart: "2026-12-20T09:00:00", rrule: null } as ItemRow;
+
+  it("works out the last day of the COUNT the patch leaves", () => {
+    expect(patchEnd(single, { rrule: "FREQ=DAILY;COUNT=5" }, "all", null)).toEqual({ series_end: "2026-12-24" });
+    const daily = { ...single, rrule: "FREQ=DAILY;COUNT=5" } as ItemRow;
+    expect(patchEnd(daily, { rrule: "FREQ=DAILY;COUNT=10" }, "all", null)).toEqual({ series_end: "2026-12-29" });
+    // The rule stays and its start moves.
+    expect(patchEnd(daily, { dtstart: "2027-01-01" }, "all", null)).toEqual({ series_end: "2027-01-05" });
+    // From 23:00 on, two hours reach the next day.
+    expect(patchEnd(daily, { dtstart: "2026-12-20T23:00", duration_minutes: 120 }, "all", null)).toEqual({ series_end: "2026-12-25" });
+  });
+
+  it("reads the scope as the database does", () => {
+    const left = { rrule: "FREQ=WEEKLY;COUNT=7" };
+    expect(patchEnd(series, left, "following", "2026-11-30")).toEqual({ series_end: "2027-01-11" });
+    expect(patchEnd(series, { ...left, dtstart: "2026-12-01T09:00:00" }, "following", "2026-11-30")).toEqual({ series_end: "2027-01-12" });
+    // From the first day on it is the whole series, and a one-off is always whole.
+    expect(patchEnd(series, { duration_minutes: 30 }, "following", "2026-11-16")).toEqual({ series_end: "2027-01-11" });
+    expect(patchEnd(single, { rrule: "FREQ=DAILY;COUNT=5" }, "this", "2026-12-20")).toEqual({ series_end: "2026-12-24" });
+    // Nothing to send: one occurrence, or a split the database refuses without its rule.
+    expect(patchEnd(series, { dtstart: "2026-11-30T10:00:00" }, "this", "2026-11-30")).toEqual({});
+    expect(patchEnd(series, { duration_minutes: 30 }, "following", "2026-11-30")).toEqual({});
+  });
+
+  it("leaves other rules to the database", () => {
+    expect(patchEnd(series, { rrule: "FREQ=WEEKLY" }, "all", null)).toEqual({});
+    expect(patchEnd(series, { rrule: null }, "all", null)).toEqual({});
+  });
+
+  it("is null when the repetitions never end", () => {
+    expect(patchEnd(single, { rrule: NEVER }, "all", null)).toBeNull();
+    expect(patchEnd({ ...series, rrule: NEVER }, { duration_minutes: 30 }, "all", null)).toBeNull();
   });
 });
 
@@ -109,6 +154,10 @@ describe("movePlan", () => {
   it("starts a new series with the COUNT left under 'following'", () => {
     const plan = movePlan(series, "2026-11-30", "2026-12-01", undefined, "following");
     expect(plan.ok && plan.patch).toMatchObject({ dtstart: "2026-12-01T09:00:00", rrule: "FREQ=WEEKLY;COUNT=7" });
+  });
+
+  it("refuses to split repetitions that never end", () => {
+    expect(movePlan({ ...series, rrule: NEVER }, "2026-11-30", "2026-12-01", undefined, "following")).toEqual({ ok: false, error: "invalid" });
   });
 
   it("moves single items whatever the scope", () => {

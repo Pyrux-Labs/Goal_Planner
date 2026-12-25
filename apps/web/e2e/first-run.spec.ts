@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { PASSWORD, readCode, todayHeading, uniqueEmail } from "./support";
+import { PASSWORD, readCode, todayHeading, uniqueEmail, uniqueName } from "./support";
 
 /** A brand-new person: sign up, confirm the code, go through onboarding and land on Today (never a 404). */
 test.describe("first run", () => {
@@ -20,7 +20,7 @@ test.describe("first run", () => {
     for (let i = 0; i < 2; i++) await page.getByRole("button", { name: /siguiente|next/i }).click();
     await page.getByRole("link", { name: /arrancar|start/i }).click();
 
-    await page.getByLabel(/usuario|username/i).fill(`f${String(Date.now()).slice(-9)}`);
+    await page.getByLabel(/usuario|username/i).fill(uniqueName("f"));
     await page.locator("main button[type=submit]").click();
 
     await expect(page).toHaveURL(/\/onboarding\/goal$/);
@@ -52,7 +52,7 @@ test.describe("first run", () => {
     await page.goto("/onboarding/goal");
     // The profile can't be skipped.
     await expect(page).toHaveURL(/\/onboarding\/profile$/);
-    await page.getByLabel(/usuario|username/i).fill(`s${String(Date.now()).slice(-9)}`);
+    await page.getByLabel(/usuario|username/i).fill(uniqueName("s"));
     await page.locator("main button[type=submit]").click();
     await expect(page).toHaveURL(/\/onboarding\/goal$/);
     await page.getByRole("link", { name: /saltear por ahora|skip for now/i }).click();
@@ -66,7 +66,7 @@ test.describe("first run", () => {
   test("quick add asks for the title once", async ({ page }) => {
     await signUp(page);
     await page.goto("/onboarding/profile");
-    await page.getByLabel(/usuario|username/i).fill(`q${String(Date.now()).slice(-9)}`);
+    await page.getByLabel(/usuario|username/i).fill(uniqueName("q"));
     await page.locator("main button[type=submit]").click();
     await expect(page).toHaveURL(/\/onboarding\/goal$/);
     await page.goto("/onboarding/done");

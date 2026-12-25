@@ -11,6 +11,7 @@ import {
   signOutEverywhere,
   todayHeading,
   uniqueEmail,
+  uniqueName,
 } from "./support";
 
 const A11Y_TAGS = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"];
@@ -27,7 +28,7 @@ test.describe("guards", () => {
     await page.getByLabel(/contraseña|password/i).fill(PASSWORD);
     await page.getByRole("button", { name: /^(entrar|sign in)$/i }).click();
     // No username yet: onboarding first, then the app.
-    await completeOnboarding(page, `g${String(Date.now()).slice(-8)}`);
+    await completeOnboarding(page, uniqueName("g"));
   });
 
   for (const path of ["/login", "/signup", "/legal/privacy", "/legal/terms"]) {
@@ -82,7 +83,7 @@ test.describe("account lifecycle", () => {
 
   test("sign up with a code, onboard, export, sign out, sign in, delete", async ({ page }) => {
     const email = uniqueEmail("life");
-    const username = `u${String(Date.now()).slice(-9)}`;
+    const username = uniqueName("u");
 
     await page.goto("/signup");
     await page.getByLabel(/^email$/i).fill(email);
@@ -132,7 +133,7 @@ test.describe("account lifecycle", () => {
     const email = uniqueEmail("expired");
     await createUser(email);
     await login(page, email);
-    await completeOnboarding(page, `e${String(Date.now()).slice(-9)}`);
+    await completeOnboarding(page, uniqueName("e"));
 
     await context.clearCookies();
     await page.goto("/settings");

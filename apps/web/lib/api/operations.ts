@@ -2,7 +2,7 @@ import "server-only";
 import { buildAgenda, Temporal, parseQuickAdd, schemas, todayIn } from "@gp/core";
 import type { EntryRow, GoalRow, ItemExceptionRow, ItemRow, Json } from "@gp/db";
 import { z } from "zod";
-import { countEnd, movePlan, type MovableItem } from "@/lib/item-form";
+import { countEnd, movePlan, patchEnd, type MovableItem } from "@/lib/item-form";
 import { ApiError, fromDbError } from "./errors";
 import { asPrincipal, type Principal } from "./principal";
 
@@ -40,6 +40,16 @@ async function call(p: Principal, fn: string, args: Record<string, unknown>, ide
   if (error) throw fromDbError(error);
   return data;
 }
+
+/** The item as it is now, for changes that depend on its schedule. */
+async function readMovable(p: Principal, itemId: string): Promise<MovableItem> {
+  const row = movable.safeParse(await call(p, "get_item", { id: itemId }));
+  if (!row.success) throw new ApiError(404, "not_found");
+  return row.data;
+}
+
+/** Patch fields that can move the end of a series. */
+const SCHEDULE = ["all_day", "dtstart", "tzid", "duration_minutes", "rrule", "series_end"] as const;
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
@@ -177,8 +187,11 @@ export const OPERATIONS = [
       scope: schemas.scope.default("all"),
       occurrence: date.optional(),
     }),
-    run: (p, { id: itemId, patch, scope, occurrence }, key) =>
-      call(p, "update_item", { id: itemId, patch, scope, ...(occurrence ? { occurrence } : {}) }, key),
+    run: async (p, { id: itemId, patch, scope, occurrence }, key) => {
+      const end = SCHEDULE.some((f) => patch[f] !== undefined) ? patchEnd(await readMovable(p, itemId), patch, scope, occurrence ?? null) : {};
+      if (end === null) throw new ApiError(400, "invalid_input", "The repetitions never end");
+      return call(p, "update_item", { id: itemId, patch: { ...patch, ...end }, scope, ...(occurrence ? { occurrence } : {}) }, key);
+    },
   }),
   op({
     name: "move_item",
@@ -194,9 +207,7 @@ export const OPERATIONS = [
       scope: schemas.scope.default("this"),
     }),
     run: async (p, input, key) => {
-      const row = movable.safeParse(await call(p, "get_item", { id: input.id }));
-      if (!row.success) throw new ApiError(404, "not_found");
-      const plan = movePlan(row.data, input.occurrence, input.date, input.time, input.scope);
+      const plan = movePlan(await readMovable(p, input.id), input.occurrence, input.date, input.time, input.scope);
       if (!plan.ok) throw new ApiError(400, "invalid_input", plan.error);
       return call(
         p,

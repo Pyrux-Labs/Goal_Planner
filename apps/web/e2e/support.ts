@@ -10,6 +10,9 @@ export function uniqueEmail(tag: string): string {
   return `${tag}-${String(Date.now())}-${Math.random().toString(36).slice(2, 8)}@e2e.local`;
 }
 
+/** A username nobody has. The clock alone repeats between two runs at once. */
+export const uniqueName = (tag: string) => `${tag}${Math.random().toString(36).slice(2, 11)}`;
+
 interface MailpitList {
   messages: { ID: string; To: { Address: string }[] }[];
 }
@@ -112,7 +115,7 @@ export async function completeOnboarding(page: Page, username: string): Promise<
 /** A fresh, onboarded user signed in on `page`, with its username. */
 export async function onboardedUser(page: Page, tag: string): Promise<{ id: string; email: string; username: string }> {
   const email = uniqueEmail(tag);
-  const username = `${tag.slice(0, 6)}${String(Date.now()).slice(-7)}${String(Math.floor(Math.random() * 100))}`;
+  const username = uniqueName(tag.slice(0, 6));
   const id = await createUser(email);
   await login(page, email);
   await completeOnboarding(page, username);

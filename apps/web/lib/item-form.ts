@@ -8,6 +8,7 @@ import {
   shiftByDay,
   toRrule,
   type Repeat,
+  type Series,
   type Weekday,
 } from "@gp/core";
 import type { ItemRow, Json } from "@gp/db";
@@ -147,6 +148,51 @@ export function countEnd(
   }
 }
 
+/** The series fields a change needs (the API passes rows it read itself). */
+export type MovableItem = Pick<ItemRow, "id" | "all_day" | "dtstart" | "tzid" | "duration_minutes" | "rrule">;
+
+const seriesOf = (i: MovableItem): Series => ({
+  id: i.id,
+  allDay: i.all_day,
+  dtstart: i.dtstart,
+  tzid: i.tzid,
+  durationMinutes: i.duration_minutes,
+  rrule: i.rrule,
+});
+
+/**
+ * `countEnd` for a patch as the API gets it. It reads the scope the way
+ * update_item does: a one-off changes whole, and so does a series from its
+ * first day on.
+ */
+export function patchEnd(old: MovableItem, patch: schemas.ItemPatch, scope: Scope, occurrence: string | null): ReturnType<typeof countEnd> {
+  if (old.rrule !== null && scope === "this") return {};
+  const start = Temporal.PlainDateTime.from(old.dtstart);
+  const splits = old.rrule !== null && scope === "following" && occurrence !== null && occurrence > start.toPlainDate().toString();
+  // How many are left is for the caller to say: the database refuses a COUNT split without its rule.
+  if (splits && patch.rrule === undefined) return {};
+
+  let dtstart = splits ? localStart(occurrence, start.toPlainTime().toString().slice(0, 5)) : old.dtstart;
+  if (patch.dtstart !== undefined) dtstart = patch.dtstart.length === 10 ? localStart(patch.dtstart, null) : patch.dtstart;
+  return countEnd(
+    dtstart,
+    patch.all_day ?? old.all_day,
+    patch.tzid ?? old.tzid,
+    patch.duration_minutes ?? old.duration_minutes,
+    patch.rrule === undefined ? old.rrule : patch.rrule,
+  );
+}
+
+/** What is left of a rule from a day on. Nobody can tell for a COUNT that never ends (see `countEnd`). */
+function rruleLeft(old: MovableItem, occurrence: string): { ok: true; rrule: string } | { ok: false; error: ErrorKey } {
+  try {
+    const rrule = rruleFrom(seriesOf(old), parseDate(occurrence));
+    return rrule === null ? { ok: false, error: "nothing_left" } : { ok: true, rrule };
+  } catch {
+    return { ok: false, error: "invalid" };
+  }
+}
+
 /** Payload for create_item. */
 export function createPayload(v: ItemFormValues, tzid: string): Payload {
   const dtstart = localStart(v.date, v.time);
@@ -204,11 +250,9 @@ export function updatePlan(v: ItemFormValues, old: ItemRow, scope: Scope, occurr
 
   let rrule = toRrule(v.repeat);
   if (effective === "following" && occurrence !== null && rrule === old.rrule && rrule !== null) {
-    rrule = rruleFrom(
-      { id: old.id, allDay: old.all_day, dtstart: old.dtstart, tzid: old.tzid, durationMinutes: old.duration_minutes, rrule },
-      parseDate(occurrence),
-    );
-    if (rrule === null) return { ok: false, error: "nothing_left" };
+    const left = rruleLeft(old, occurrence);
+    if (!left.ok) return left;
+    rrule = left.rrule;
   }
 
   const end = countEnd(dtstart, v.time === null, old.tzid, v.durationMinutes, rrule);
@@ -239,9 +283,6 @@ export function updatePlan(v: ItemFormValues, old: ItemRow, scope: Scope, occurr
  * it). "all" shifts the series start and its weekdays by the same number of
  * days; "following" starts a new series there with the repetitions left.
  */
-/** The series fields a move needs (the API passes rows it read itself). */
-export type MovableItem = Pick<ItemRow, "id" | "all_day" | "dtstart" | "tzid" | "duration_minutes" | "rrule">;
-
 export function movePlan(
   old: MovableItem,
   occurrence: string,
@@ -260,21 +301,14 @@ export function movePlan(
     return { ok: true, scope: "this", occurrence, patch: { dtstart: localStart(date, newTime) } };
   }
 
-  const series = {
-    id: old.id,
-    allDay: old.all_day,
-    dtstart: old.dtstart,
-    tzid: old.tzid,
-    durationMinutes: old.duration_minutes,
-    rrule: old.rrule,
-  };
   let rrule = old.rrule;
   let dtstart: string;
   if (effective === "all") {
     dtstart = localStart(start.toPlainDate().add({ days: delta }).toString(), newTime);
   } else {
-    rrule = rruleFrom(series, parseDate(occurrence));
-    if (rrule === null) return { ok: false, error: "nothing_left" };
+    const left = rruleLeft(old, occurrence);
+    if (!left.ok) return left;
+    rrule = left.rrule;
     dtstart = localStart(date, newTime);
   }
   rrule = shiftByDay(rrule, delta);

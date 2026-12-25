@@ -15,7 +15,8 @@
 /**
  * Whether something changed what an action wrote. Two things have to be true for one of its
  * rows: another action touched it later, and it is no longer as this one left it. An undone
- * change meets only the first. Runs as the caller, who reads only their own history.
+ * change meets only the first. A later split counts too: it copied the change to another part.
+ * Runs as the caller, who reads only their own history.
  */
 create function private.changed_since(p_action_id bigint)
 returns boolean
@@ -31,6 +32,26 @@ declare
   v_now jsonb;
   v_left jsonb;
 begin
+  -- The series was split since: the new part has its own copy of the item and its reminders,
+  -- and the days from there on. Undone in the old part alone, the change would stay in the new one.
+  if exists (
+    select 1
+    from public.audit_log d
+    join public.items o on o.id = case
+      when d.table_name = 'items' then d.row_id else (coalesce(d.before, d.after) ->> 'item_id')::uuid
+    end
+    join public.items n on n.split_from = o.id
+    join public.audit_log y on y.table_name = 'items' and y.row_id = n.id and y.op = 'INSERT'
+      and y.id > d.id and y.action_id <> p_action_id
+    where d.action_id = p_action_id and (
+      d.table_name in ('items', 'reminders')
+      -- A record or a changed day moves with the split; one deleted before it has no row to move.
+      or (d.op = 'DELETE' and not coalesce(o.span @> (d.before ->> 'occurrence_date')::date, false))
+    )
+  ) then
+    return true;
+  end if;
+
   for r in
     select x.table_name, x.row_id, bool_or(x.op = 'INSERT') as created,
       (array_agg(x.op order by x.id desc))[1] as last_op,
@@ -52,15 +73,26 @@ begin
     continue when v_now is null;
 
     v_cols := private.writable_columns(r.table_name);
-    if not r.created then
+    -- Only what it changed, unless it made or undid a split of this item: the other part is a
+    -- copy of the whole of it, so all of it counts.
+    if not r.created and not exists (
+      select 1 from public.audit_log x
+      where x.action_id = p_action_id and x.table_name = 'items'
+        and x.before ->> 'split_from' is distinct from x.after ->> 'split_from'
+        and coalesce(x.after, x.before) ->> 'split_from' = r.row_id::text
+    ) then
       v_cols := array(
         select distinct c
         from public.audit_log x, unnest(v_cols) c
         where x.action_id = p_action_id and x.table_name = r.table_name and x.row_id = r.row_id
           and x.op = 'UPDATE' and x.before -> c is distinct from x.after -> c
       );
-      if r.table_name = 'items' and v_cols && v_schedule then
-        v_cols := v_cols || v_schedule;
+      if r.table_name = 'items' then
+        -- In the trash since: its deletion is undone first.
+        v_cols := v_cols || 'deleted_at'::text;
+        if v_cols && v_schedule then
+          v_cols := v_cols || v_schedule;
+        end if;
       end if;
     end if;
     -- Typed again: the time zone of the session may not be the one it was logged with.
@@ -179,7 +211,7 @@ begin
       and exists (select 1 from public.items o where o.id = (d.before ->> 'split_from')::uuid);
   exception
     -- A day recorded again, a goal that is gone: what it brings back no longer fits.
-    when unique_violation or check_violation or foreign_key_violation then
+    when unique_violation or check_violation or foreign_key_violation or insufficient_privilege then
       raise exception 'action_superseded' using errcode = 'P0001',
         hint = 'What it would bring back clashes with a later change.';
   end;

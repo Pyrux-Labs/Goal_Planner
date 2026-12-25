@@ -1,7 +1,7 @@
 -- J1: several changes undone one after the other. Undoing or redoing leaves a later entry
 -- on the same row, so what counts is whether the change is still there.
 begin;
-select plan(38);
+select plan(61);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000a1', 'ana@test.local'),
@@ -139,6 +139,87 @@ select is(pg_temp.back('again') || ', ' || pg_temp.back('silent'), 'ok, ok', 'wi
 select is(
   (select array_agg(offset_minutes) from public.reminders where item_id = pg_temp.id('call')), array[60], 'once'
 );
+
+-- ------------------------------------------------- what a split takes with it
+-- The new part is a copy of the old one and keeps the days from there on. So a change made
+-- before the split waits for it, and the split waits for what was done to the old part since.
+select pg_temp.note('pill', public.create_item('{"kind": "habit", "title": "Pastilla", "all_day": false, "dtstart": "2030-06-01T23:00", "tzid": "America/Argentina/Buenos_Aires", "duration_minutes": 15, "rrule": "FREQ=DAILY"}'));
+select pg_temp.note('new pill', public.update_item(pg_temp.id('pill'), '{"title": "Pastilla nueva"}', 'following', '2030-06-10'));
+select pg_temp.note('pill gone', public.delete_item(pg_temp.id('pill')));
+select is(pg_temp.back('new pill'), 'action_superseded', 'a split stays while its old part is in the trash');
+select is(pg_temp.seen('new pill'), 'Pastilla nueva', 'so the part in use is not lost');
+select is(pg_temp.back('pill gone') || ', ' || pg_temp.back('new pill'), 'ok, ok', 'the old part back, then the split');
+select is(pg_temp.seen('pill') || ', ' || pg_temp.seen('new pill'), 'Pastilla, gone', 'and it is one series, not in the trash');
+
+insert into did select 'fit', (r #>> '{goal,id}')::uuid, (r ->> 'action_id')::bigint
+from (select public.create_goal('{"title": "En forma", "start_date": "2030-06-01", "end_date": "2030-12-31"}') as r) g;
+select pg_temp.note('swim', public.create_item(jsonb_build_object(
+  'kind', 'habit', 'title', 'Nadar', 'dtstart', '2030-06-01', 'rrule', 'FREQ=DAILY', 'goal_id', pg_temp.id('fit'))));
+select pg_temp.note('swim on', public.update_item(pg_temp.id('swim'), '{"goal_id": null}', 'following', '2030-06-10'));
+select pg_temp.note('fit gone', public.delete_goal(pg_temp.id('fit'), true));
+select is(pg_temp.back('swim on'), 'action_superseded', 'the same when the old part went with its goal');
+select is(pg_temp.back('fit gone') || ', ' || pg_temp.back('swim on'), 'ok, ok', 'the goal back, then the split');
+
+select pg_temp.note('therapy', public.create_item('{"kind": "habit", "title": "Terapia", "dtstart": "2030-06-01", "rrule": "FREQ=DAILY", "visibility": "private"}'));
+select pg_temp.note('shown', public.update_item(pg_temp.id('therapy'), '{"visibility": "friends"}'));
+select pg_temp.note('evening', public.update_item(pg_temp.id('therapy'), '{"title": "Terapia 18 h"}', 'following', '2030-06-10'));
+select is(pg_temp.back('shown'), 'action_superseded', 'hiding only the old part would leave the days ahead open to friends');
+select is(pg_temp.back('evening'), 'ok', 'the split first');
+select pg_temp.note('hidden', public.update_item(pg_temp.id('therapy'), '{"visibility": "private"}'));
+select is(pg_temp.back('evening undone'), 'action_superseded', 'doing it again would open them once more');
+select is(pg_temp.back('hidden') || ', ' || pg_temp.back('shown'), 'ok, ok', 'then the change');
+select results_eq(
+  $$ select visibility from public.items where pg_temp.id('therapy') in (id, split_from) $$,
+  $$ values ('private') $$, 'and all of it is private'
+);
+select pg_temp.note('morning', public.update_item(pg_temp.id('therapy'), '{"title": "Terapia 9 h"}', 'following', '2030-06-10'));
+select pg_temp.note('past shown', public.update_item(pg_temp.id('therapy'), '{"visibility": "friends"}'));
+select is(pg_temp.back('morning'), 'action_superseded', 'days ahead do not join a past that was opened since');
+select is(pg_temp.back('past shown') || ', ' || pg_temp.back('morning'), 'ok, ok', 'they do once it is closed');
+
+select pg_temp.note('yoga', public.create_item('{"kind": "habit", "title": "Yoga", "dtstart": "2030-06-01", "rrule": "FREQ=DAILY"}'));
+select pg_temp.note('yoga 5', public.set_entry(pg_temp.id('yoga'), '2030-06-05', 'done'));
+select pg_temp.note('yoga 20', public.set_entry(pg_temp.id('yoga'), '2030-06-20', 'done'));
+select pg_temp.note('long 20', public.update_item(pg_temp.id('yoga'), '{"title": "Yoga largo"}', 'this', '2030-06-20'));
+select pg_temp.note('no 5', public.delete_item(pg_temp.id('yoga'), 'this', '2030-06-05'));
+select pg_temp.note('no 20', public.delete_item(pg_temp.id('yoga'), 'this', '2030-06-20'));
+select pg_temp.note('home', public.update_item(pg_temp.id('yoga'), '{"title": "Yoga en casa"}', 'following', '2030-06-10'));
+select is(pg_temp.back('no 20'), 'action_superseded', 'a deleted day that is in the new part now waits for the split');
+select is(pg_temp.back('no 5'), 'ok', 'one that stayed in the old part does not');
+select is(pg_temp.back('home') || ', ' || pg_temp.back('no 20'), 'ok, ok', 'the split first, then the day');
+select results_eq(
+  $$ select occurrence_date from public.entries where item_id = pg_temp.id('yoga') order by 1 $$,
+  $$ values ('2030-06-05'::date), ('2030-06-20'::date) $$, 'and both records are where they were'
+);
+
+select pg_temp.note('bike', public.create_item('{"kind": "habit", "title": "Bici", "dtstart": "2030-06-01", "rrule": "FREQ=DAILY"}'));
+select pg_temp.note('bike 8', public.set_entry(pg_temp.id('bike'), '2030-06-08', 'done'));
+select pg_temp.note('road bike', public.update_item(pg_temp.id('bike'), '{"title": "Bici de ruta"}', 'following', '2030-06-15'));
+select pg_temp.note('no more', public.delete_item(pg_temp.id('bike'), 'following', '2030-06-05'));
+select is(pg_temp.back('no more'), 'ok', 'days deleted in the old part after a split come back to it');
+select is(
+  (select count(*)::int from public.entries where item_id = pg_temp.id('bike') and occurrence_date = '2030-06-08'), 1, 'with their records'
+);
+
+select pg_temp.note('class', public.create_item('{"kind": "event", "title": "Clase", "all_day": false, "dtstart": "2030-06-01T10:00", "tzid": "UTC", "duration_minutes": 30, "rrule": "FREQ=DAILY"}'));
+select set_config('app.action_id', '-93', true);
+delete from public.reminders where item_id = pg_temp.id('class');
+insert into did values ('no warning', null, -93);
+select pg_temp.note('class 2', public.update_item(pg_temp.id('class'), '{"title": "Clase nueva"}', 'following', '2030-06-10'));
+select is(pg_temp.back('no warning'), 'action_superseded', 'a reminder would come back only to the old part');
+select is(pg_temp.back('class 2') || ', ' || pg_temp.back('no warning'), 'ok, ok', 'so it waits too');
+
+-- ------------------------------------------------------- a goal that is gone
+insert into did select k, (r #>> '{goal,id}')::uuid, (r ->> 'action_id')::bigint
+from (
+  select k, public.create_goal(jsonb_build_object('title', k, 'start_date', '2030-06-01', 'end_date', '2030-12-31')) as r
+  from unnest(array['10 km', '21 km']) k
+) g;
+select pg_temp.note('pace', public.create_item(jsonb_build_object(
+  'kind', 'task', 'title', 'Ritmo', 'dtstart', '2030-06-01', 'goal_id', pg_temp.id('10 km'))));
+select pg_temp.note('to 21', public.update_item(pg_temp.id('pace'), jsonb_build_object('goal_id', pg_temp.id('21 km'))));
+select is(pg_temp.back('10 km'), 'ok', 'a goal with nothing left in it can be undone');
+select is(pg_temp.back('to 21'), 'action_superseded', 'then its item can not go back to it: said as such');
 
 -- ----------------------------------------------------------- someone else's
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000b1');
