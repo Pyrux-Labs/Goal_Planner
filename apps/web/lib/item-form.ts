@@ -92,10 +92,14 @@ export function parseItemForm(fd: FormData): Parsed<ItemFormValues> {
       break;
     case "custom":
       repeat = { kind: "custom", rrule: str(fd, "rrule") };
-      if (toRrule(repeat) === null || !schemas.RRULE_PATTERN.test(toRrule(repeat) ?? "")) fields.rrule = "invalid";
+      if (!schemas.isRrule(toRrule(repeat) ?? "")) fields.rrule = "invalid";
       break;
     default:
       repeat = { kind: "none" };
+  }
+
+  if (Object.keys(fields).length === 0 && countEnd(localStart(date, time), time === null, "UTC", durationMinutes, toRrule(repeat)) === null) {
+    fields[repeat.kind === "custom" ? "rrule" : "count"] = "invalid";
   }
 
   const reminderRaw = fd.get("reminder");
@@ -123,10 +127,24 @@ export function parseItemForm(fd: FormData): Parsed<ItemFormValues> {
 
 const localStart = (date: string, time: string | null) => `${date}T${time ?? "00:00"}:00`;
 
-export function countEnd(dtstart: string, allDay: boolean, tzid: string, durationMinutes: number, rrule: string | null) {
+/**
+ * The last day of a rule with COUNT, which the database can't work out. null
+ * when nobody can ("5 times, every February 31st"): that isn't saved.
+ */
+export function countEnd(
+  dtstart: string,
+  allDay: boolean,
+  tzid: string,
+  durationMinutes: number,
+  rrule: string | null,
+): { series_end?: string } | null {
   if (rrule === null || !/COUNT=/.test(rrule)) return {};
-  const end = seriesEnd({ id: "new", allDay, dtstart, tzid, durationMinutes, rrule });
-  return end === null ? {} : { series_end: end.toString() };
+  try {
+    const end = seriesEnd({ id: "new", allDay, dtstart, tzid, durationMinutes, rrule });
+    return end === null ? {} : { series_end: end.toString() };
+  } catch {
+    return null;
+  }
 }
 
 /** Payload for create_item. */
@@ -193,6 +211,9 @@ export function updatePlan(v: ItemFormValues, old: ItemRow, scope: Scope, occurr
     if (rrule === null) return { ok: false, error: "nothing_left" };
   }
 
+  const end = countEnd(dtstart, v.time === null, old.tzid, v.durationMinutes, rrule);
+  if (end === null) return { ok: false, error: "invalid" };
+
   return {
     ok: true,
     scope: effective,
@@ -204,7 +225,7 @@ export function updatePlan(v: ItemFormValues, old: ItemRow, scope: Scope, occurr
       dtstart,
       duration_minutes: v.durationMinutes,
       rrule,
-      ...countEnd(dtstart, v.time === null, old.tzid, v.durationMinutes, rrule),
+      ...end,
       location: v.location,
       notes: v.notes,
       goal_id: v.goalId,
@@ -257,6 +278,8 @@ export function movePlan(
     dtstart = localStart(date, newTime);
   }
   rrule = shiftByDay(rrule, delta);
+  const end = countEnd(dtstart, allDay, old.tzid, old.duration_minutes, rrule);
+  if (end === null) return { ok: false, error: "invalid" };
 
   return {
     ok: true,
@@ -266,7 +289,7 @@ export function movePlan(
       dtstart,
       all_day: allDay,
       ...(rrule === null ? {} : { rrule }),
-      ...countEnd(dtstart, allDay, old.tzid, old.duration_minutes, rrule),
+      ...end,
     },
   };
 }

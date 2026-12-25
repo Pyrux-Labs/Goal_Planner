@@ -1,13 +1,14 @@
 import "server-only";
-import { Temporal, nextFire, outsideQuietHours } from "@gp/core";
+import { Temporal } from "@gp/core";
 import type { Database } from "@gp/db";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createTranslator } from "next-intl";
 import { isLocale } from "@/i18n/config";
 import en from "@/messages/en.json";
 import es from "@/messages/es.json";
-import { reminderFromRow } from "@/lib/reminder-rows";
+import { nextJob, parkedJob } from "@/lib/reminder-rows";
 import { deliver, type PushPayload } from "@/lib/push";
+import { reportServerError } from "@/lib/telemetry/server";
 
 type Admin = SupabaseClient<Database>;
 
@@ -66,20 +67,20 @@ async function sendDue(admin: Admin, now: Temporal.Instant, report: JobReport) {
 async function schedule(admin: Admin, now: Temporal.Instant, report: JobReport) {
   const { data: rows, error } = await admin.rpc("reminders_to_schedule", { p_limit: 500 });
   if (error) throw new Error(error.message);
-  const jobs: Database["public"]["Tables"]["reminder_jobs"]["Insert"][] = [];
-  for (const row of rows) {
-    const input = reminderFromRow(row);
-    if (!input) continue;
-    const fire = nextFire({ ...input, after: now, timeZone: row.timezone });
-    if (!fire) continue;
-    const fireAt = outsideQuietHours(fire.fireAt, row.timezone, row.quiet_start, row.quiet_end);
-    jobs.push({ reminder_id: row.reminder_id, user_id: row.user_id, occurrence_date: fire.occurrenceDate, fire_at: fireAt.toString() });
-  }
-  if (jobs.length > 0) {
-    const { error: upsertError } = await admin.from("reminder_jobs").upsert(jobs, { onConflict: "reminder_id" });
-    if (upsertError) throw new Error(upsertError.message);
-  }
-  report.scheduled = jobs.length;
+  const jobs = rows.map((row) => {
+    let job: ReturnType<typeof nextJob> = null;
+    try {
+      job = nextJob(row, now);
+    } catch (thrown) {
+      // One item that can't be worked out must not stop everybody's reminders.
+      reportServerError(thrown, { place: "jobs/reminders", kind: "route" });
+    }
+    if (job) report.scheduled += 1;
+    return job ?? parkedJob(row, now);
+  });
+  if (jobs.length === 0) return;
+  const { error: upsertError } = await admin.from("reminder_jobs").upsert(jobs, { onConflict: "reminder_id" });
+  if (upsertError) throw new Error(upsertError.message);
 }
 
 /** One run: send what's due, then compute next fires for anything unscheduled. */

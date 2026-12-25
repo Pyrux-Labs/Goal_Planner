@@ -39,6 +39,14 @@ describe("parseItemForm", () => {
     expect(v).toMatchObject({ time: null, durationMinutes: 0, reminder: null });
     expect(v.repeat).toEqual({ kind: "daily", interval: 1, count: null });
   });
+
+  it("refuses repetitions whose end can't be worked out", () => {
+    const base = { kind: "task", title: "X", date: "2026-12-01" };
+    // The 30th of February never comes, so the third time doesn't either.
+    const never = "FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=30;COUNT=3";
+    expect(parseItemForm(form({ ...base, repeat: "custom", rrule: never }))).toEqual({ ok: false, fields: { rrule: "invalid" } });
+    expect(parseItemForm(form({ ...base, repeat: "custom", rrule: "FREQ=DAILY;UNTIL=20260231" }))).toEqual({ ok: false, fields: { rrule: "invalid" } });
+  });
 });
 
 describe("createPayload", () => {

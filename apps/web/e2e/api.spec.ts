@@ -101,6 +101,9 @@ test("the history says why a change can't be undone yet", async ({ page, request
   await expect(undo).toHaveCount(2);
   await undo.first().click();
   await expect(undo).toHaveCount(1);
+  // Nothing newer is left on the item, so its creation can go too.
+  await undo.first().click();
+  await expect(undo).toHaveCount(0);
 });
 
 test("rate limit answers 429 with Retry-After", async ({ page, request }) => {

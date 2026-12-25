@@ -117,22 +117,29 @@ function overlaps(occ: Occurrence, range: DateRange): boolean {
   return startsBeforeEnd && endsAfterStart;
 }
 
-/** Raw starts of the series in a padded window around the range. */
+/**
+ * Raw starts of the series in a padded window around the range. A rule that
+ * can't be worked out ("5 times, every February 31st") counts as no rule: one
+ * item like that must not take the whole agenda down.
+ */
 function startsAround(series: Series, range: DateRange): Temporal.ZonedDateTime[] {
   const first = startOf(series);
-  const rule = ruleFor(series);
-  if (rule === null) return [first];
+  if (series.rrule === null) return [first];
   const zone = seriesZone(series);
   // Pad by the duration (an occurrence can start before the range and end in
   // it) and by a day each side to absorb zone differences with the viewer.
   const padMinutes = durationOf(series.durationMinutes, series.allDay).total("minutes") + 1440;
   const after = range.from.subtract({ days: 1 }).toZonedDateTime({ timeZone: zone }).subtract({ minutes: padMinutes });
   const before = range.to.add({ days: 2 }).toZonedDateTime({ timeZone: zone });
-  return rule.between(wall(after), wall(before), true).map(inZone(series));
+  try {
+    return (ruleFor(series)?.between(wall(after), wall(before), true) ?? []).map(inZone(series));
+  } catch {
+    return [first];
+  }
 }
 
 /** Whether the series happens that day. */
-function occursOn(series: Series, date: Temporal.PlainDate): boolean {
+export function occursOn(series: Series, date: Temporal.PlainDate): boolean {
   return startsAround(series, { from: date, to: date, timeZone: seriesZone(series) }).some((s) => s.toPlainDate().equals(date));
 }
 

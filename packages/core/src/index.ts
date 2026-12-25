@@ -13,6 +13,7 @@ export { LAUNCH_MODES, parseLaunchMode, type LaunchMode } from "./launch-mode";
 export { Temporal, eachDay, isValidTimeZone, parseDate, parseLocalDateTime, startOfWeek, todayIn } from "./dates";
 export {
   expandSeries,
+  occursOn,
   rruleFrom,
   seriesEnd,
   type DateRange,
