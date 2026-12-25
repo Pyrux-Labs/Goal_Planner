@@ -70,8 +70,8 @@ flowchart LR
 
 | | |
 |---|---|
-| Unit tests (Vitest) | 263 in `@gp/core` and 158 in the web app |
-| Database tests (pgTAP) | 289 assertions: RLS, every visibility case, undo, payments |
+| Unit tests (Vitest) | 263 in `@gp/core` and 164 in the web app |
+| Database tests (pgTAP) | 332 assertions: RLS, every visibility case, undo, payments |
 | End-to-end (Playwright) | Desktop, iPhone and Pixel, in 3 time zones, with axe accessibility checks |
 | Lighthouse (mobile, local production build) | 99–100 performance on app screens; 100 accessibility, best practices and SEO everywhere |
 | Landing vs v1 | LCP 26.5 s → 3.2 s on simulated slow 4G; page weight 5 MB → 0.4 MB |

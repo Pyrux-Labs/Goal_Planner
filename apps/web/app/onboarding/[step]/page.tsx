@@ -48,7 +48,7 @@ function Frame({ step, title, body, children, wide = false }: { step: Onboarding
 export default async function OnboardingStepPage({ params, searchParams }: PageProps<"/onboarding/[step]">) {
   const { step } = await params;
   if (!isOnboardingStep(step)) notFound();
-  const { profile } = await getViewer();
+  const { id: userId, profile } = await getViewer();
   if (profile.onboarded_at && profile.username) redirect("/");
   if (needsProfile(step) && !profile.username) redirect("/onboarding/profile");
   const t = await getTranslations("onboarding");
@@ -110,7 +110,7 @@ export default async function OnboardingStepPage({ params, searchParams }: PageP
   const today = todayIn(profile.timezone);
   const [{ count: goals }, { count: habits }] = await Promise.all([
     supabase.from("goals").select("id", { count: "exact", head: true }).is("deleted_at", null),
-    supabase.from("items").select("id", { count: "exact", head: true }).eq("kind", "habit").is("deleted_at", null),
+    supabase.from("items").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("kind", "habit").is("deleted_at", null),
   ]);
   const ts = await getTranslations("stats");
   return (

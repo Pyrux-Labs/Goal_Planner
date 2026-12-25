@@ -1,7 +1,7 @@
 -- J1: several changes undone one after the other. Undoing or redoing leaves a later entry
 -- on the same row, so what counts is whether the change is still there.
 begin;
-select plan(61);
+select plan(81);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000a1', 'ana@test.local'),
@@ -220,6 +220,81 @@ select pg_temp.note('pace', public.create_item(jsonb_build_object(
 select pg_temp.note('to 21', public.update_item(pg_temp.id('pace'), jsonb_build_object('goal_id', pg_temp.id('21 km'))));
 select is(pg_temp.back('10 km'), 'ok', 'a goal with nothing left in it can be undone');
 select is(pg_temp.back('to 21'), 'action_superseded', 'then its item can not go back to it: said as such');
+
+-- ------------------------------------------------------ while in the trash
+insert into did select 'sea', (r #>> '{goal,id}')::uuid, (r ->> 'action_id')::bigint
+from (select public.create_goal('{"title": "Cruzar a nado", "start_date": "2030-07-01", "end_date": "2030-12-31"}') as r) g;
+select pg_temp.note('laps', public.create_item(jsonb_build_object(
+  'kind', 'habit', 'title', 'Largos', 'dtstart', '2030-07-01', 'rrule', 'FREQ=DAILY', 'goal_id', pg_temp.id('sea'))));
+select pg_temp.note('laps 50', public.update_item(pg_temp.id('laps'), '{"title": "Largos de 50"}'));
+select pg_temp.note('sea gone', public.delete_goal(pg_temp.id('sea'), false));
+select pg_temp.note('laps gone', public.delete_item(pg_temp.id('laps')));
+select is(pg_temp.back('laps 50'), 'ok', 'a change to something in the trash can be undone');
+select is(pg_temp.back('sea gone'), 'ok', 'and a goal comes back even if one of its items was deleted since');
+select is(
+  pg_temp.seen('laps') || case when (select goal_id from public.items where id = pg_temp.id('laps')) = pg_temp.id('sea') then ', in its goal' else '' end,
+  'Largos (trash), in its goal', 'the item stays in the trash, with both undone'
+);
+select is(pg_temp.back('laps gone'), 'ok', 'and it still comes out');
+select pg_temp.note('laps out', public.delete_item(pg_temp.id('laps')));
+select pg_temp.note('sea out', public.delete_goal(pg_temp.id('sea'), false));
+select is(pg_temp.back('laps out') || ', ' || pg_temp.back('sea out'), 'ok, ok', 'also when the item was deleted before its goal');
+select is(
+  pg_temp.seen('laps') || case when (select goal_id from public.items where id = pg_temp.id('laps')) = pg_temp.id('sea') then ', in its goal' else '' end,
+  'Largos, in its goal', 'and everything is where it was'
+);
+
+-- ------------------------------------------ a split, all the way there and back
+select pg_temp.note('guitar', public.create_item('{"kind": "habit", "title": "Guitarra", "dtstart": "2030-07-01", "rrule": "FREQ=DAILY"}'));
+select pg_temp.note('band', public.update_item(pg_temp.id('guitar'), '{"title": "Ensayo"}', 'following', '2030-07-20'));
+select pg_temp.note('break', public.delete_item(pg_temp.id('guitar'), 'following', '2030-07-10'));
+select is(
+  pg_temp.back('break') || ', ' || pg_temp.back('band') || ', ' || pg_temp.back('guitar'), 'ok, ok, ok',
+  'a split series goes back to nothing'
+);
+select is(
+  pg_temp.back('guitar undone') || ', ' || pg_temp.back('band undone') || ', ' || pg_temp.back('break undone'), 'ok, ok, ok',
+  'and forward to the last change: the new part was already there when that one was made'
+);
+select results_eq(
+  $$ select title, series_end from public.items where pg_temp.id('guitar') in (id, split_from) order by dtstart $$,
+  $$ values ('Guitarra', '2030-07-09'::date), ('Ensayo', null) $$, 'with both parts as they were'
+);
+
+select pg_temp.note('plank', public.create_item('{"kind": "habit", "title": "Plancha", "dtstart": "2030-07-01", "rrule": "FREQ=DAILY"}'));
+select pg_temp.note('plank 12', public.set_entry(pg_temp.id('plank'), '2030-07-12', 'done'));
+select pg_temp.note('2 min', public.update_item(pg_temp.id('plank'), '{"title": "Plancha 2 min"}', 'following', '2030-07-10'));
+select is(pg_temp.back('plank 12'), 'ok', 'a record is undone in the part where the split left it');
+select is(
+  (select count(*)::int from public.entries where item_id in (pg_temp.id('plank'), pg_temp.id('2 min'))), 0, 'and neither part has it'
+);
+select is(pg_temp.back('plank 12 undone') || ', ' || pg_temp.back('2 min'), 'ok, ok', 'back again, and the split undone');
+select is(
+  (select count(*)::int from public.entries where item_id = pg_temp.id('plank') and occurrence_date = '2030-07-12'), 1,
+  'it is in the one series left'
+);
+select is(pg_temp.back('plank 12 undone undone') || ', ' || pg_temp.back('plank'), 'ok, ok', 'from where it can be undone too');
+
+-- The last shift of the old part ends on the first day of the new one.
+select pg_temp.note('guard', public.create_item('{"kind": "event", "title": "Guardia", "all_day": false, "dtstart": "2030-07-01T08:00", "tzid": "UTC", "duration_minutes": 1500, "rrule": "FREQ=DAILY"}'));
+select pg_temp.note('off', public.delete_item(pg_temp.id('guard'), 'this', '2030-07-11'));
+select is(pg_temp.back('off'), 'ok', 'a day off taken back');
+select pg_temp.note('guard 2', public.update_item(pg_temp.id('guard'), '{"title": "Guardia nueva"}', 'following', '2030-07-11'));
+select is(pg_temp.back('off undone'), 'action_superseded', 'is not given again to the old part, where nobody would see it');
+
+-- ------------------------------------------ what a new item had goes with it
+select pg_temp.note('dentist', public.create_item(
+  '{"kind": "event", "title": "Dentista", "all_day": false, "dtstart": "2030-07-03T10:00", "tzid": "UTC", "duration_minutes": 30}', '{60,1440}'));
+select set_config('app.action_id', '-94', true);
+delete from public.reminders where item_id = pg_temp.id('dentist') and offset_minutes = 60;
+insert into did values ('one less', null, -94);
+select is(pg_temp.back('dentist'), 'ok', 'a creation can be undone after taking away one of its reminders');
+select is(pg_temp.back('one less'), 'action_superseded', 'which has nowhere to come back to');
+select is(pg_temp.back('dentist undone') || ', ' || pg_temp.back('one less'), 'ok, ok', 'until the item is back');
+select is(
+  (select array_agg(offset_minutes order by offset_minutes) from public.reminders where item_id = pg_temp.id('dentist')), array[60, 1440],
+  'with both'
+);
 
 -- ----------------------------------------------------------- someone else's
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000b1');

@@ -31,26 +31,48 @@ declare
   v_cols text[];
   v_now jsonb;
   v_left jsonb;
+  v_made text[];
 begin
   -- The series was split since: the new part has its own copy of the item and its reminders,
   -- and the days from there on. Undone in the old part alone, the change would stay in the new one.
+  -- The ids are read apart: with a cast in the join, RLS makes Postgres go through every item.
   if exists (
+    with d as materialized (
+      select x.id, x.table_name, x.op, (x.before ->> 'occurrence_date')::date as day,
+        case when x.table_name = 'items' then x.row_id
+          else (coalesce(x.before, x.after) ->> 'item_id')::uuid end as item_id
+      from public.audit_log x
+      where x.action_id = p_action_id
+    )
     select 1
-    from public.audit_log d
-    join public.items o on o.id = case
-      when d.table_name = 'items' then d.row_id else (coalesce(d.before, d.after) ->> 'item_id')::uuid
-    end
+    from d
+    join public.items o on o.id = d.item_id
     join public.items n on n.split_from = o.id
-    join public.audit_log y on y.table_name = 'items' and y.row_id = n.id and y.op = 'INSERT'
-      and y.id > d.id and y.action_id <> p_action_id
-    where d.action_id = p_action_id and (
+    where (
       d.table_name in ('items', 'reminders')
       -- A record or a changed day moves with the split; one deleted before it has no row to move.
-      or (d.op = 'DELETE' and not coalesce(o.span @> (d.before ->> 'occurrence_date')::date, false))
+      -- By the end of the rule: `span` also covers the hours of the last day that run into the next.
+      or (d.op = 'DELETE'
+        and d.day > coalesce(private.rrule_until_local(o.rrule, o.tzid, o.dtstart::time), o.dtstart)::date)
+    )
+    -- That part wasn't there yet: the first thing that happened to it since is that it appeared.
+    and 'INSERT' = (
+      select y.op from public.audit_log y
+      where y.table_name = 'items' and y.row_id = n.id and y.op <> 'UPDATE'
+        and y.id > d.id and y.action_id <> p_action_id
+      order by y.id limit 1
     )
   ) then
     return true;
   end if;
+
+  -- What hangs from an item it created goes away with it, however it is now.
+  v_made := array(
+    select i.id::text
+    from public.audit_log x
+    join public.items i on i.id = x.row_id and i.split_from is null
+    where x.action_id = p_action_id and x.table_name = 'items' and x.op = 'INSERT'
+  );
 
   for r in
     select x.table_name, x.row_id, bool_or(x.op = 'INSERT') as created,
@@ -58,6 +80,7 @@ begin
       (array_agg(x.after order by x.id desc))[1] as after
     from public.audit_log x
     where x.action_id = p_action_id
+      and (coalesce(x.after, x.before) ->> 'item_id' = any (v_made)) is not true
     group by x.table_name, x.row_id
     having exists (
       select 1 from public.audit_log y
@@ -87,12 +110,8 @@ begin
         where x.action_id = p_action_id and x.table_name = r.table_name and x.row_id = r.row_id
           and x.op = 'UPDATE' and x.before -> c is distinct from x.after -> c
       );
-      if r.table_name = 'items' then
-        -- In the trash since: its deletion is undone first.
-        v_cols := v_cols || 'deleted_at'::text;
-        if v_cols && v_schedule then
-          v_cols := v_cols || v_schedule;
-        end if;
+      if r.table_name = 'items' and v_cols && v_schedule then
+        v_cols := v_cols || v_schedule;
       end if;
     end if;
     -- Typed again: the time zone of the session may not be the one it was logged with.
@@ -101,6 +120,8 @@ begin
     if exists (
       select 1 from unnest(v_cols) c
       where c <> 'updated_at' and r.after ? c and v_now -> c is distinct from v_left -> c
+        -- What it created is the same row in whichever part of the series a split left it.
+        and not (r.created and c = 'item_id')
     ) then
       return true;
     end if;
@@ -164,10 +185,12 @@ begin
 
   -- The undo of a split took the others back to the first part: the second would return without them.
   if exists (
-    select 1
-    from public.audit_log d
-    join public.item_members m on m.item_id = (d.before ->> 'split_from')::uuid and m.user_id <> v_uid
-    where d.action_id = p_action_id and d.table_name = 'items' and d.op = 'DELETE'
+    with d as materialized (
+      select (x.before ->> 'split_from')::uuid as split_from
+      from public.audit_log x
+      where x.action_id = p_action_id and x.table_name = 'items' and x.op = 'DELETE'
+    )
+    select 1 from d join public.item_members m on m.item_id = d.split_from and m.user_id <> v_uid
   ) then
     raise exception 'action_superseded' using errcode = 'P0001',
       hint = 'Split the series again instead.';
@@ -204,11 +227,14 @@ begin
       end if;
     end loop;
     -- Parts of a series deleted together come back in any order: joined once all are here.
-    update public.items i
-    set split_from = (d.before ->> 'split_from')::uuid
-    from public.audit_log d
-    where d.action_id = p_action_id and d.table_name = 'items' and d.op = 'DELETE' and i.id = d.row_id
-      and exists (select 1 from public.items o where o.id = (d.before ->> 'split_from')::uuid);
+    with d as materialized (
+      select x.row_id, (x.before ->> 'split_from')::uuid as split_from
+      from public.audit_log x
+      where x.action_id = p_action_id and x.table_name = 'items' and x.op = 'DELETE'
+    )
+    update public.items i set split_from = o.id
+    from d join public.items o on o.id = d.split_from
+    where i.id = d.row_id;
   exception
     -- A day recorded again, a goal that is gone: what it brings back no longer fits.
     when unique_violation or check_violation or foreign_key_violation or insufficient_privilege then

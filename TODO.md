@@ -5,7 +5,7 @@
 - Errors go to Sentry (org `pyrux`, project `goalplanner`, env vars from Vercel's integration, Production only) through `lib/telemetry`; numbers in `docs/perf/error-reports.md`.
 - Shared items, friends, connected apps and undo: rules in `20261224120000_shared_access.sql`, applied to prod on 2026-12-25; tests in `090_shared_access.test.sql`.
 - Speed and accessibility: numbers in `docs/perf/first-screen.md`; `e2e/a11y.spec.ts` checks the main screens in both themes.
-- History kept 15 days, undo of several changes in a row, safer reminders, faster friends feed: `20261225120000_history_and_reminders.sql`, tests in `100_undo_chain.test.sql` and `110_odd_data.test.sql`, numbers in `docs/perf/database.md`. Not in prod yet: apply the database first, then merge.
+- History kept 15 days, undo of several changes in a row, safer reminders, faster friends feed: `20261225120000_history_and_reminders.sql`, tests in `100_undo_chain.test.sql` and `110_odd_data.test.sql`, numbers in `docs/perf/database.md`. Applied to prod before the merge.
 - Mobile app: postponed by Gino on 2026-12-24. Leave #58 (needs NativeWind 5), #59, `@types/react` (one version for web and mobile) and `minimatch` through `@expo/fingerprint` until he says so.
 - Waiting on Gino: Expo token → EAS env → FCM → APK → Android SHA-1 → Play Console (steps in "❓ Gino").
 - Verify: `~/.claude/bin/check` · DB: `pnpm db:start && pnpm db:reset && pnpm db:test` · e2e: `cd apps/web && pnpm e2e --project desktop-ar --project pixel-auckland`.
