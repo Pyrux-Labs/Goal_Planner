@@ -12,12 +12,14 @@ export async function GET(request: NextRequest) {
   const supabase = await createClient();
   const stamp = new Date().toISOString().slice(0, 10);
 
-  let items, exceptions, entries;
+  let items, exceptions, entries, goals, reminders;
   try {
-    [items, exceptions, entries] = await Promise.all([
+    [items, exceptions, entries, goals, reminders] = await Promise.all([
       readAll((a, b) => supabase.from("items").select("*").eq("user_id", userId).is("deleted_at", null).order("id").range(a, b)),
       readAll((a, b) => supabase.from("item_exceptions").select("*").eq("user_id", userId).order("id").range(a, b)),
       format === "json" ? readAll((a, b) => supabase.from("entries").select("*").eq("user_id", userId).order("id").range(a, b)) : [],
+      format === "json" ? readAll((a, b) => supabase.from("goals").select("*").eq("user_id", userId).is("deleted_at", null).order("id").range(a, b)) : [],
+      format === "json" ? readAll((a, b) => supabase.from("reminders").select("*").eq("user_id", userId).order("id").range(a, b)) : [],
     ]);
   } catch {
     return NextResponse.json({ error: "export_failed" }, { status: 500 });
@@ -33,24 +35,18 @@ export async function GET(request: NextRequest) {
     });
   }
 
-  const [profile, goals, reminders] = await Promise.all([
-    supabase.from("profiles").select("*").eq("id", userId).single(),
-    supabase.from("goals").select("*").eq("user_id", userId),
-    supabase.from("reminders").select("*").eq("user_id", userId),
-  ]);
-  if (profile.error || goals.error || reminders.error) {
-    return NextResponse.json({ error: "export_failed" }, { status: 500 });
-  }
+  const profile = await supabase.from("profiles").select("*").eq("id", userId).single();
+  if (profile.error) return NextResponse.json({ error: "export_failed" }, { status: 500 });
 
   const body = {
     exported_at: new Date().toISOString(),
     format_version: 1,
     profile: profile.data,
-    goals: goals.data,
+    goals,
     items,
     item_exceptions: exceptions,
     entries,
-    reminders: reminders.data,
+    reminders,
   };
   return new NextResponse(JSON.stringify(body, null, 2), {
     headers: {

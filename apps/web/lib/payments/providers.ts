@@ -106,6 +106,7 @@ const polarEvent = z.object({
   data: z
     .object({
       id: z.string(),
+      product_id: z.string().nullable().optional(),
       total_amount: z.number().nullable().optional(),
       currency: z.string().nullable().optional(),
       metadata: z.record(z.string(), z.unknown()).nullable().optional(),
@@ -123,7 +124,9 @@ export function polarVerdict(body: unknown): Verdict | null {
   if (!status) return null;
   const fromMeta = data.metadata?.user_id;
   const userId = [fromMeta, data.customer?.external_id].find((v): v is string => typeof v === "string" && z.uuid().safeParse(v).success);
-  if (!userId || (data.metadata?.product !== undefined && data.metadata.product !== PRODUCT)) return null;
+  // Polar notifies every order of the account, whatever was bought: ours carries the checkout's mark, or at least our product.
+  const ours = data.metadata?.product === PRODUCT || (!!data.product_id && data.product_id === serverEnv.polar?.productId);
+  if (!userId || !ours) return null;
   return {
     userId,
     ref: data.id,
