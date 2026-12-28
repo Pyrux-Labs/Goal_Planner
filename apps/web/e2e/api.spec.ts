@@ -78,6 +78,14 @@ test("REST: tokens, idempotency, read-only scope, undo and the OpenAPI contract"
   const after = await request.get(`/api/v1/agenda?from=${day}&to=${day}`, { headers: auth(rw) });
   expect(((await after.json()) as { days: { items: unknown[] }[] }).days[0]?.items).toEqual([]);
 
+  // The download leaves out what is in the trash, goals too.
+  const exported = async () => ((await (await page.request.get("/api/export?format=json")).json()) as { goals: { title: string }[] }).goals.map((g) => g.title);
+  const goal = await request.post("/api/v1/goals", { headers: auth(rw), data: { goal: { title: "Correr", start_date: "2027-01-01", end_date: "2027-03-01" } } });
+  expect(goal.status()).toBe(201);
+  expect(await exported()).toEqual(["Correr"]);
+  expect((await request.delete(`/api/v1/goals/${((await goal.json()) as { goal: { id: string } }).goal.id}`, { headers: auth(rw) })).ok()).toBe(true);
+  expect(await exported()).toEqual([]);
+
   // Settings history shows the token's writes, already undone.
   await page.goto("/settings/connections");
   await page.getByRole("listitem").filter({ hasText: "Script" }).getByText(/historial|history/i).click();
