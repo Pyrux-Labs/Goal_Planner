@@ -20,7 +20,8 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
 test.describe("calendar", () => {
   test("month grid: arrows move between days, Enter opens the day, no a11y violations", async ({ page }) => {
     await signedInUser(page, "mon");
-    await page.goto("/calendar");
+    // The 15th, not today: in the last week of a month the day below is outside the grid.
+    await page.goto(`/calendar?d=${iso(new Date()).slice(0, 8)}15`);
     const grid = page.getByRole("grid").filter({ visible: true });
     await expect(grid).toBeVisible();
     const results = await new AxeBuilder({ page }).withTags(A11Y_TAGS).analyze();
