@@ -18,7 +18,7 @@ function projectId(): string | null {
   if (typeof extra !== "object" || extra === null) return null;
   const eas: unknown = (extra as { eas?: unknown }).eas;
   if (typeof eas !== "object" || eas === null) return null;
-  const id: unknown = (eas as { projectId?: unknown }).projectId;
+  const id = (eas as { projectId?: unknown }).projectId;
   return typeof id === "string" ? id : null;
 }
 
