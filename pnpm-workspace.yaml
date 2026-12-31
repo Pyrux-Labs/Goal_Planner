@@ -7,3 +7,5 @@ allowBuilds:
 overrides:
   # It asks for exactly 7.8.5 (GHSA-rfgr-cjwv-66j6). Remove once it asks for a newer one.
   '@serwist/turbopack>semver': 7.8.6
+  # React Native asks for its own version; pnpm would take the newest. Keep equal to react-native.
+  '@react-native/metro-config': 0.88.2
